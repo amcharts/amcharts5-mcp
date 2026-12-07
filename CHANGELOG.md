@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.11.2] - 2026-12-07
+
+amCharts 5.25.1. Checked in Chromium on the 5.25.1 CDN.
+
+### Changed
+- **The skill covers amCharts 5.25.1** (SKILL.md, the references, cursorrules). The "New in 5.25.1" list, which also covers 5.24.1 and 5.25.0, replaces 5.24.0's.
+  - Exporting: the rebuilt Annotator (opening and closing, saving and restoring `annotations`, pinning, a menu entry; the marker.js settings are deprecated), and the built-in XLSX writer, with `xlsxLib` for SheetJS.
+  - Accessibility: SPACE also clicks items that toggle, such as pie slices. `ariaLabel` on elements that aren't focusable. A `hoverOnFocus` tooltip is read as the element's description.
+  - The stock `DateRangeSelector`'s own calendars: keyboard use, `am5-datepicker-*` class names, `allowInput`, `disableWeekDays`, `minDate` and `maxDate` (stock.md).
+  - ResponsiveMax: more room for task names on Gantt charts 600 px wide or less (SKILL.md, gantt.md).
+  - react-native 5.0.8. The npm CDN pins say 5.25.1. The lazy parts in `deps/` are PDF and Excel export and the annotator.
+- **Bundling sizes re-measured on 5.25.1** (esbuild 0.28.2, gzip -9, split builds loaded in Chromium). The exporting plugin's lazy parts are about 750 KB (were about 1 MB). A stock chart with the drawing, indicator or settings controls loads about 290 KB split, against 1.2 MB as one file (were 300 KB and 1.4 MB). `stock.js` adds 265 KB (was 278). A one-file build with those parts also takes in the other chart types, through the JSON plugin.
+- API reference regenerated from 5.25.1: the Annotator's settings and methods, `xlsxLib`, and the date picker and XLSX writer types. JSON config examples pin 5.25.1.
+- The amcharts.com demos were scraped again: no demo's code changed since 1.11.1.
+- Docs copy: 7 changed pages re-imported, and their code checked against the docs source: the Annotator, exporting data (the built-in XLSX writer and SheetJS through `xlsxLib`), the date range selector, accessibility (elements that aren't focusable, SPACE on toggles, `hoverOnFocus`), Gantt, ResponsiveMax and getting-started. The `getting-started` and `ai` pages pin 5.25.1 by hand, because the live getting-started page still says 5.22.0. The date range selector demo loads its data from the website's new address.
+
 ## [1.11.1] - 2026-11-25
 
 amCharts 5.24.0. Checked in Chromium on the 5.24.0 CDN.

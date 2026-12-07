@@ -73,6 +73,6 @@
     "demo_recording_url": "https://drive.google.com/file/d/1cNVv96IurF51xnC3CxDe0wbnxKTiHfbj/view?usp=sharing"
   },
   "publication": {
-    "release_notes": "1.11.1: The skill covers amCharts 5.24.0: screen reader summaries and data tables, a date axis that works out its interval, map lines filled down to the map, and the logo in any corner. All amcharts.com demos and the changed docs pages are re-imported. 1.11.0: The hosted server answers each request on its own, with no sessions, and keeps no request content. Assistants load one exact amCharts version for every file: the project's, else the newest. A very long tool argument gets a short error."
+    "release_notes": "1.11.2: The skill covers amCharts 5.25.1: the new annotator, whose annotations move and zoom with the chart, Excel export without SheetJS, the stock chart's keyboard-friendly date range calendars, and more screen reader fixes. Bundle sizes are re-measured, and the changed docs pages are re-imported. 1.11.1: The skill covers amCharts 5.24.0: screen reader summaries and data tables, a date axis that works out its interval, map lines filled down to the map, and the logo in any corner."
   }
 }
