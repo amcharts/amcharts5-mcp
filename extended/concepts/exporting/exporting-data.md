@@ -1,12 +1,14 @@
 ---
 title: "Exporting data"
 source: "https://docs.amcharts.com/v5/concepts/exporting/exporting-data/"
-scraped: "2026-11-25"
+scraped: "2026-12-07"
 ---
 
 > This tutorial looks at configuration options for data export with Exporting plugin.
 
 This tutorial looks at configuration options for data export with [Exporting](https://docs.amcharts.com/v5/concepts/exporting/) plugin.
+
+> **Note:** Since 5.25.0, XLSX files are written by amCharts' own module instead of the SheetJS library. Most `workbookready` code keeps working. See "[What the built-in writer supports](#what-the-built-in-writer-supports)", and "[Using SheetJS](#using-sheetjs)" to plug SheetJS back in.
 
 ## Setting data to export
 
@@ -208,13 +210,7 @@ exporting.events.on("dataprocessed", function(ev) {
 
 ### Modifying XLSX
 
-Export plugin uses [SheetJS js-xlsx](https://github.com/sheetjs/sheetjs) library to generate XLSX documents.
-
-When export is initiated, an xlsx workbook is created and populated with formatting options and data.
-
-Before it is converted to an actual xlsx file and streamed to user, an event kicks in: `workbookready`.
-
-At this point, we can still modify contents of the document.
+Before the XLSX file is written, the plugin dispatches the `workbookready` event. Its handler can still change the document.
 
 TypeScript:
 
@@ -234,17 +230,13 @@ exporting.events.on("workbookready", function(event) {
 });
 ```
 
-The event object passed into `workbookready` handler will contain three properties, that we may need to modify the output:
+The event object has:
 
-* `workbook` - an XLSX [workbook object](https://github.com/sheetjs/sheetjs#workbook-object).
-* `workbookOptions` - XLSX [workbook options](https://github.com/sheetjs/sheetjs#writing-options).
-* `xlsx` - an instance of XLSX library itself.
+* `workbook`: the workbook, in the [SheetJS workbook format](https://docs.sheetjs.com/docs/csf/book).
+* `workbookOptions`: options for writing it, as in [SheetJS](https://docs.sheetjs.com/docs/api/write-options).
+* `xlsx`: the library that writes the file, with the SheetJS API.
 
-To modify contents of the output document, we'll need to modify properties of the `event.workbook`.
-
-For complete information on how to populate workbook object, refer to [SheetJS docs](https://github.com/sheetjs/sheetjs#workbook-object).
-
-The following will add additional work sheet to output document:
+This adds a second sheet:
 
 TypeScript:
 
@@ -273,3 +265,68 @@ exporting.events.on("workbookready", function(event) {
 ```
 
 Example: [Custom XLSX export](https://docs.amcharts.com/embeds/v5/custom-xlsx-export/). Its code: get_example(path: "examples/docs-demos/custom-xlsx-export").
+
+### What the built-in writer supports
+
+Since 5.25.0, XLSX files are written by amCharts' own module, which follows the SheetJS API but only writes XLSX. Earlier versions included SheetJS.
+
+| Supported | Logs a console warning and does nothing |
+| --- | --- |
+| `write`, `writeFile` (XLSX only) | Other `bookType` values, `compression`, macros, `writeFileAsync` |
+| `utils`: `aoa_to_sheet`, `json_to_sheet`, `sheet_add_aoa`, `sheet_add_json`, `sheet_new`, `book_new`, `book_append_sheet`, `encode_*`, `decode_*`, `cell_set_number_format`, `cell_set_hyperlink`, `cell_set_internal_link` | `read`, `readFile`, `sheet_to_*`, `table_to_*`, `sheet_add_dom`, `format_cell`, `book_set_sheet_visibility`, `cell_add_comment`, `sheet_set_array_formula` |
+| Cells: values, types (including dates), number formats (`z`), formulas (`f`), hyperlinks (`l`) | Comments (`c`), array formulas |
+| Sheets: `!ref`, `!cols`, `!rows`, `!merges` | `!autofilter`, `!protect`, `!margins` |
+| Workbook: `SheetNames`, `Sheets`, `Props` | `Workbook` (defined names, views, sheet visibility), `Custprops` |
+
+### Using SheetJS
+
+For anything the built-in writer doesn't do, load [SheetJS](https://docs.sheetjs.com/) yourself and pass it in the `xlsxLib` setting. `event.xlsx` is then SheetJS.
+
+TypeScript:
+
+```ts
+import * as XLSX from "xlsx";
+
+let exporting = am5plugins_exporting.Exporting.new(root, {
+  menu: am5plugins_exporting.ExportingMenu.new(root, {}),
+  dataSource: data,
+  xlsxLib: XLSX
+});
+```
+
+JavaScript:
+
+```js
+// <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+var exporting = am5plugins_exporting.Exporting.new(root, {
+  menu: am5plugins_exporting.ExportingMenu.new(root, {}),
+  dataSource: data,
+  xlsxLib: XLSX
+});
+```
+
+To load SheetJS only when XLSX is first exported, set `xlsxLib` to a function that returns it:
+
+TypeScript:
+
+```ts
+let exporting = am5plugins_exporting.Exporting.new(root, {
+  menu: am5plugins_exporting.ExportingMenu.new(root, {}),
+  dataSource: data,
+  xlsxLib: () => import("xlsx")
+});
+```
+
+JavaScript:
+
+```js
+var exporting = am5plugins_exporting.Exporting.new(root, {
+  menu: am5plugins_exporting.ExportingMenu.new(root, {}),
+  dataSource: data,
+  xlsxLib: function() {
+    return import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+  }
+});
+```
+
+> **Note:** SheetJS isn't on npm. Install it from its CDN: `npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`.

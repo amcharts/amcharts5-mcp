@@ -1,7 +1,7 @@
 ---
 title: "ResponsiveMax theme"
 source: "https://docs.amcharts.com/v5/concepts/responsive-max/"
-scraped: "2026-11-25"
+scraped: "2026-12-07"
 ---
 
 > ResponsiveMax fits charts into small spaces: axis labels, pie labels, legends and scrollbars adapt to the room they have.
@@ -89,7 +89,7 @@ The theme turns on these settings. They act on large charts too: a desktop chart
 
 A stock chart's scrollbars go by the size of the whole stock chart, not the panel. Gantt charts:
 
-* 600 px wide or less: the expand, collapse and color buttons are hidden. The row of day letters stays.
+* 600 px wide or less: the expand, collapse and color buttons are hidden. The row of day letters stays. Since 5.24.1, task names also get more room: no drag grips (the row still drags), no up and down buttons by the duration, a narrower expand and collapse triangle, a smaller indent for subtasks, and less padding around names and durations.
 * 500 px wide or less: both scrollbars are hidden. At 400 px tall or less, the horizontal one too.
 
 ## Turning parts off

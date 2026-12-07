@@ -1,7 +1,7 @@
 ---
 title: "Gantt Chart"
 source: "https://docs.amcharts.com/v5/charts/gantt/"
-scraped: "2026-11-25"
+scraped: "2026-12-07"
 ---
 
 > A Gantt chart is a project management tool that visually represents a project's schedule. It uses horizontal bars to show the timeline, dependencies, and progress of tasks, making it easy to track and manage projects from start to finish.
@@ -193,6 +193,8 @@ var chart = root.container.children.push(
 Normally, the width of the left area of the chart which contains categories and related controls takes up 30% of the whole chart.
 
 We can change that using Gantt chart's setting `sidebarWidth`. The setting accepts fixed numeric values in pixels or relative width as `Percent`.
+
+On charts 600 px wide or less, the [ResponsiveMax theme](https://docs.amcharts.com/v5/concepts/responsive-max/#on-small-charts) gives task names more room: it removes the drag grips and duration buttons, and tightens the indent and padding. Since version 5.24.1.
 
 TypeScript:
 

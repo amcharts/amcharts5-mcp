@@ -1,7 +1,7 @@
 ---
 title: "Accessibility"
 source: "https://docs.amcharts.com/v5/concepts/accessibility/"
-scraped: "2026-11-25"
+scraped: "2026-12-07"
 ---
 
 This tutorial will go through amCharts 5 built-in accessibility features as well as how to configure them.
@@ -215,7 +215,7 @@ series.columns.template.setAll({
 });
 ```
 
-A tooltip shown this way is also read out by screen readers, unless its text repeats the element's `ariaLabel`. Tooltips shown by mouse hover are not read out.
+A tooltip shown this way is also read out by screen readers, as the element's description after its label, unless its text repeats the element's `ariaLabel`. Before 5.25.1 it was read as an alert, which cut off what the screen reader was reading. Tooltips shown by mouse hover are not read out.
 
 Pressing ESC hides the tooltip, while the element stays focused.
 
@@ -308,6 +308,38 @@ series.columns.template.setAll({
 The above code will make columns in series focusable, as well as add reader text to each one with its own dynamic values.
 
 > **More info:** For more information on binding data to text, refer to "[Data placeholders](https://docs.amcharts.com/v5/concepts/formatters/data-placeholders/)" tutorial.
+
+### Reading elements that aren't focusable
+
+To have a non-interactive element read, such as an axis title or a chart title label, set `ariaLabel` on it. Screen readers read it in reading order, and it isn't a TAB stop. Use `focusable` only for elements keyboard users should stop on.
+
+TypeScript:
+
+```ts
+yAxis.children.unshift(am5.Label.new(root, {
+  text: "Sales",
+  rotation: -90,
+  y: am5.p50,
+  centerX: am5.p50,
+  ariaLabel: "Value axis: Sales"
+}));
+```
+
+JavaScript:
+
+```js
+yAxis.children.unshift(am5.Label.new(root, {
+  text: "Sales",
+  rotation: -90,
+  y: am5.p50,
+  centerX: am5.p50,
+  ariaLabel: "Value axis: Sales"
+}));
+```
+
+With no `role`, the element is read as plain text. With a `role`, it's read as that role with its label. Labels set by themes or by the library itself don't make an element read.
+
+> **Note:** Available since version 5.24.1.
 
 ### Setting a description
 
@@ -854,7 +886,7 @@ scrollbar.startGrip.setAll({
 
 Using TAB key, when we focus an element that has `"click"` event attached to it, we can press ENTER to actually trigger that event.
 
-SPACE does the same for elements that act as buttons: those with a `role` of `"button"`, `"checkbox"`, `"switch"`, `"radio"`, `"tab"`, `"option"`, or one of the menu item roles. This is how such controls work elsewhere on a page.
+SPACE does the same for elements that act as buttons: those with a `role` of `"button"`, `"checkbox"`, `"switch"`, `"radio"`, `"tab"`, `"option"`, or one of the menu item roles, and elements that toggle, such as pie slices and hierarchy nodes (since version 5.24.1). This is how such controls work elsewhere on a page.
 
 For example, focusing on a legend item and pressing ENTER will toggle related series or item.
 
