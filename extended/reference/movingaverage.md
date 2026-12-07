@@ -2,7 +2,7 @@
 title: "MovingAverage"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/movingaverage/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Moving Average indicator: a line over the main series, averaging `field` over the last `period` data items.

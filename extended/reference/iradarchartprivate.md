@@ -2,7 +2,7 @@
 title: "IRadarChartPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iradarchartprivate/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -23,4 +23,4 @@ Names only — see the declaring interface's page (e.g. `get_api_reference("IXYC
 
 - _IXYChartPrivate_: otherCharts, tooltipSeries
 - _IContainerPrivate_: htmlElement, htmlElementWrapper, wrapperContainer
-- _ISpritePrivate_: customData, deform, drawHidden, focusable, focusDisabled, focusElement, focusExcluded, focusGroupVertical, focusOutOfView, height, lastTooltipCoords, list, maxHeight, maxWidth, minHeight, minWidth, showingTooltip, tooltipTarget, touchHovering, trustBounds, visible, width, x, y
+- _ISpritePrivate_: ariaPressed, customData, deform, drawHidden, focusable, focusDisabled, focusElement, focusExcluded, focusGroupVertical, focusOutOfView, height, lastTooltipCoords, list, maxHeight, maxWidth, minHeight, minWidth, showingTooltip, tooltipTarget, touchHovering, trustBounds, visible, width, x, y

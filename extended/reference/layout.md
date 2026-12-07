@@ -2,7 +2,7 @@
 title: "Layout"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/layout/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Base class for `Container` layouts.
@@ -16,7 +16,7 @@ import * as am5 from "@amcharts/amcharts5";
 ## Inheritance
 
 Extends: Entity → Settings
-Extended by: GridLayout, HorizontalLayout, VerticalLayout
+Extended by: AnnotatorFlowLayout, GridLayout, HorizontalLayout, VerticalLayout
 
 ## Settings and related interfaces
 

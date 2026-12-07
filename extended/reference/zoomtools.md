@@ -2,7 +2,7 @@
 title: "ZoomTools"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/zoomtools/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Home, zoom-in and zoom-out buttons for a zoomable `target`.

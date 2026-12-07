@@ -2,7 +2,7 @@
 title: "Grid"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/grid/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A grid line of an axis, drawn across the plot area.

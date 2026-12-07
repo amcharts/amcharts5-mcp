@@ -2,7 +2,7 @@
 title: "Measure"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/measure/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Measure drawing tool: a rectangle between two points that shows the price change and the time between them.

@@ -2,7 +2,7 @@
 title: "ArcDiagramLink"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/arcdiagramlink/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A link element of an `ArcDiagram` series: an arc from one node to another.

@@ -2,7 +2,7 @@
 title: "MapPolygonSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/mappolygonseries/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A map series of polygons, such as countries or regions.

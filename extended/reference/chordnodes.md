@@ -2,7 +2,7 @@
 title: "ChordNodes"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/chordnodes/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Holds the nodes of a `Chord` series. Dragging a node rotates the whole chord.

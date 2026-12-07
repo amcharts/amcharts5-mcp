@@ -2,7 +2,7 @@
 title: "IconControl"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/iconcontrol/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A dropdown of icons for the icon drawing tool. Created by `DrawingControl`; not meant to be used on its own.

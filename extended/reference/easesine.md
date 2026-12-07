@@ -1,7 +1,7 @@
 ---
 title: "ease.sine"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Starts gently and speeds up, following a sine curve.

@@ -1,7 +1,7 @@
 ---
 title: "defineChartElement"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Registers `<am5-chart>`, or the element under another name. Loading the module does this already; call it for a different name.

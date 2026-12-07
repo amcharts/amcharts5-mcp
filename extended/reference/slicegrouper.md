@@ -2,7 +2,7 @@
 title: "SliceGrouper"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/slicegrouper/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A plugin that can be used to automatically group small slices on percent charts into a single slice.

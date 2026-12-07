@@ -2,7 +2,7 @@
 title: "IExportingSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iexportingsettings/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -37,6 +37,7 @@ TypeScript: not exported by name from the package.
 - **pdfOptions** (`IExportingPDFOptions`) — default `{ fontSize: 14, imageFormat: "png", align: "left", addURL: true }` _(class default)_ — PDF format options.
 - **pdfdataOptions** (`IExportingDataOptions`) — default `{ emptyAs: "", addColumnNames: true }` _(class default)_ — Options for the PDF with a data table.
 - **xlsxOptions** (`IExportingXLSXOptions`) — default `{ emptyAs: "", addColumnNames: true }` _(class default)_ — XLSX format options.
+- **xlsxLib** (`any`) — A library to write XLSX files with instead of the built-in one, e.g. SheetJS for its features the built-in one doesn't have. Either the library itself, or a function that loads it, called on first XLSX export. _Since 5.25.0._ Docs: https://docs.amcharts.com/v5/concepts/exporting/exporting-data/#using-sheetjs
 - **csvOptions** (`IExportingCSVOptions`) — default `{ separator: ",", addColumnNames: true, emptyAs: "", addBOM: true }` _(class default)_ — CSV format options.
 - **jsonOptions** (`IExportingJSONOptions`) — default `{ indent: 2, renameFields: true }` _(class default)_ — JSON format options.
 - **htmlOptions** (`IExportingHTMLOptions`) — default `{ emptyAs: "-", addColumnNames: true }` _(class default)_ — HTML format options.

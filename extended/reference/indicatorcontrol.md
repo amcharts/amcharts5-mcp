@@ -2,7 +2,7 @@
 title: "IndicatorControl"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/indicatorcontrol/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A `StockToolbar` control for adding indicators to a `StockChart`.

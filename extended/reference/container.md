@@ -2,7 +2,7 @@
 title: "Container"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/container/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 An element that holds child elements, arranges them with a layout, and can have a background.
@@ -22,7 +22,7 @@ am5.Container.new(root, { /* settings */ });
 ## Inheritance
 
 Extends: Sprite → Entity → Settings
-Extended by: BreadcrumbBar, Button, Chart, ClockHand, ColorPicker, ColorPickerButton, Component, FlowNode, Gantt, HeatLegend, HierarchyNode, Indicator, Label, Link, NumericStepper, PanelControls, ProgressPie, Scrollbar, SpriteResizer, StockChart, Tooltip, XYCursor, ZoomTools, ZoomableContainer
+Extended by: AnnotationElement, BreadcrumbBar, Button, Chart, ClockHand, ColorPicker, ColorPickerButton, Component, FlowNode, Gantt, HeatLegend, HierarchyNode, Indicator, Label, Link, NumericStepper, PanelControls, ProgressPie, Scrollbar, SpriteResizer, StockChart, Tooltip, XYCursor, ZoomTools, ZoomableContainer
 
 ## Settings and related interfaces
 

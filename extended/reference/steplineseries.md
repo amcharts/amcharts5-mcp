@@ -2,7 +2,7 @@
 title: "StepLineSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/steplineseries/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A line series drawn as steps: flat across each cell, with risers joining one step to the next. Its fill below makes a stepped area.

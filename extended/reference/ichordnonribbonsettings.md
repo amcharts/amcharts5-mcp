@@ -2,7 +2,7 @@
 title: "IChordNonRibbonSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ichordnonribbonsettings/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -14,7 +14,7 @@ TypeScript: `am5flow.IChordNonRibbonSettings` (`import type { IChordNonRibbonSet
 
 ## Settings
 
-- **linkType** (`"curve" | "line"`) — default `"curve"` _(theme)_ — Shape of the links: `"curve"` bends them toward the center, `"line"` draws them straight.
+- **linkType** (`"line" | "curve"`) — default `"curve"` _(theme)_ — Shape of the links: `"curve"` bends them toward the center, `"line"` draws them straight.
 
 ## Inherited settings with a different default on ChordNonRibbon
 

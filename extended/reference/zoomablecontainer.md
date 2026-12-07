@@ -2,7 +2,7 @@
 title: "ZoomableContainer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/zoomablecontainer/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A `Container` whose `contents` can be zoomed with the wheel, a pinch or `ZoomTools`, and panned by dragging.

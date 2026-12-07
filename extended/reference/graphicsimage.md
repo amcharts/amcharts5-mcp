@@ -2,7 +2,7 @@
 title: "GraphicsImage"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/graphicsimage/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Drawn by the backend while tracing, in op order.

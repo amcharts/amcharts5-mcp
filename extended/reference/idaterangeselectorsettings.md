@@ -2,7 +2,7 @@
 title: "IDateRangeSelectorSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idaterangeselectorsettings/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -15,7 +15,7 @@ TypeScript: `am5stock.IDateRangeSelectorSettings` (`import type { IDateRangeSele
 ## Settings
 
 - **dateFormat** (`string`) — Date format of the input fields and the button label, such as `"yyyy-MM-dd"`. Uses the format of the root's date formatter if not set.
-- **useDefaultCSS** (`boolean`) — default `true` — Loads the default CSS of the date pickers (Flatpickr). Without it, they need CSS of your own. _Since 5.2.4._
+- **useDefaultCSS** (`boolean`) — default `true` — Loads the default CSS of the date pickers. Without it, they need CSS of your own. _Since 5.2.4._
 - **minDate** (`"auto" | Date`) — default `"auto"` _(theme)_ — Earliest date that can be picked: a `Date`, `"auto"` for the first date of the data, or `null` for no limit. _Since 5.3.7._
 - **maxDate** (`"auto" | Date`) — default `"auto"` _(theme)_ — Latest date that can be picked: a `Date`, `"auto"` for the last date of the data, or `null` for no limit. _Since 5.3.7._
 - **disableWeekDays** (`number[]`) — default `[]` — Days of the week that can't be picked: `0` is Sunday, `1` Monday, and so on. _Since 5.11.1._

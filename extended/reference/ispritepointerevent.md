@@ -2,7 +2,7 @@
 title: "ISpritePointerEvent"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ispritepointerevent/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Event object of a pointer interaction.

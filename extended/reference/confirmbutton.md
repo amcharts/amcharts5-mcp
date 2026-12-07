@@ -2,7 +2,7 @@
 title: "ConfirmButton"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/confirmbutton/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A button that asks for confirmation: the first click shows "Confirm", and a second click dispatches `"confirmed"`. A click elsewhere or the ESC key cancels.

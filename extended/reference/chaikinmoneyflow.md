@@ -2,7 +2,7 @@
 title: "ChaikinMoneyFlow"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/chaikinmoneyflow/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Chaikin Money Flow indicator: volume-weighted money flow over `period`, from `-1` to `1`. Drawn in a panel of its own.

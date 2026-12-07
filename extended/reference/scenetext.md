@@ -2,7 +2,7 @@
 title: "SceneText"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/scenetext/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Text and its layout. The backend lays it out (`_measureText`) because measuring needs a text engine.

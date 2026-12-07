@@ -2,7 +2,7 @@
 title: "ISpritePrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ispriteprivate/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -33,6 +33,7 @@ TypeScript: `am5.ISpritePrivate` (`import type { ISpritePrivate } from "@amchart
 - **focusOutOfView** (`boolean`) — _(internal)_ If set to `true`, the sprite is outside the visible area (e.g. a map object panned or zoomed away): it is not a TAB stop, but screen readers can still read it.
 - **focusGroupVertical** (`boolean`) — _(internal)_ If set to `true`, only up and down arrow keys move between the members of the sprite's `focusableGroup`. Left and right drag it, without SHIFT.
 - **focusDisabled** (`boolean`) — _(internal)_ If set to `true`, the element can't be used now (e.g. a zoom button at the zoom limit): it is not a TAB stop, unless focused, and screen readers hear it as disabled.
+- **ariaPressed** (`boolean`) — _(internal)_ Whether a button that is switched on and off by its own code (not by `toggleKey`) is on: screen readers hear it as pressed or not pressed.
 - **drawHidden** (`boolean`) — _(internal)_ If set to `true`, the element is transparent (and can't be hovered or clicked) but can still take keyboard focus, e.g. focusable bullets of a series too dense for them (`minBulletDistance`).
 - **trustBounds** (`boolean`) — Checks that the pointer is within the element's bounds before dispatching `"pointerover"`. This prevents ghost tooltips that sometimes appear while the pointer moves over interactive elements. It is `true` by default on `Rectangle` and `Circle`. _Since 5.5.0._
 - **lastTooltipCoords** (`IPoint`) — The last point the tooltip was shown at, so it is not shown again at the same place. _Since 5.11.3._

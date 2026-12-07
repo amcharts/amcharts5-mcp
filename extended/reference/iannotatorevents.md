@@ -2,7 +2,7 @@
 title: "IAnnotatorEvents"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iannotatorevents/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -12,4 +12,6 @@ TypeScript: not exported by name from the package.
 
 ## Events
 
-_(none)_
+- **opened** (`{}`) — Annotation mode opened. _Since 5.25.0._
+- **closed** (`{ cancelled: boolean; }`) — Annotation mode closed. `cancelled` is `true` if the changes were discarded. _Since 5.25.0._
+- **annotationschanged** (`{}`) — The user changed the annotations. _Since 5.25.0._

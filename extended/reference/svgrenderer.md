@@ -2,7 +2,7 @@
 title: "SVGRenderer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/svgrenderer/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Draws charts as a live SVG document instead of canvases.

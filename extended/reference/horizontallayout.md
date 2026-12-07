@@ -2,7 +2,7 @@
 title: "HorizontalLayout"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/horizontallayout/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Lays out a `Container`'s children side by side, from left to right, or from right to left with the container's `direction: "rtl"`. Children with a percent width share the width the others leave, in proportion to their percents.

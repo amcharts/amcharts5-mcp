@@ -2,7 +2,7 @@
 title: "IAnnotatorPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iannotatorprivate/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -12,4 +12,4 @@ TypeScript: not exported by name from the package.
 
 ## Private settings
 
-_(none)_
+- **isOpen** (`boolean`) — `true` while annotation mode is open.

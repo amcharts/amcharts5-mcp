@@ -2,7 +2,7 @@
 title: "PointedRectangle"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/pointedrectangle/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Draws a rectangle with a pointer, such as a tooltip's background. The pointer comes out of the side facing `pointerX` and `pointerY`.

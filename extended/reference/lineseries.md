@@ -2,7 +2,7 @@
 title: "LineSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/lineseries/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A series drawn as a line, with an optional fill below it for an area chart.

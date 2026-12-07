@@ -1,0 +1,22 @@
+---
+title: "IAnnotationElementEvents"
+type: "interface"
+source: "https://docs.amcharts.com/v5/reference/iannotationelementevents/"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
+---
+
+## Inheritance
+
+Extends: IContainerEvents
+All ancestors: IContainerEvents, ISpriteEvents, IEntityEvents
+TypeScript: not exported by name from the package.
+
+## Events
+
+_(none declared here — all inherited)_
+
+## Other inherited events
+
+Names only — see the declaring interface's page (e.g. `get_api_reference("ISpriteEvents")`) for types, defaults and descriptions.
+
+- _ISpriteEvents_: blur, boundschanged, click, dataitemchanged, dblclick, dragged, dragstart, dragstop, focus, globalpointerdown, globalpointermove, globalpointerup, middleclick, pointerdown, pointerout, pointerover, pointerup, positionchanged, rightclick, wheel

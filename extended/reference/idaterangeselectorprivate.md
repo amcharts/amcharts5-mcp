@@ -2,7 +2,7 @@
 title: "IDateRangeSelectorPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idaterangeselectorprivate/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance
@@ -15,10 +15,10 @@ TypeScript: `am5stock.IDateRangeSelectorPrivate` (`import type { IDateRangeSelec
 
 - **dropdown** (`Dropdown`)
 - **fromField** (`HTMLInputElement`)
-- **fromPicker** (`any`)
+- **fromPicker** (`DatePicker`)
 - **fromDate** (`Date`)
 - **toField** (`HTMLInputElement`)
-- **toPicker** (`any`)
+- **toPicker** (`DatePicker`)
 - **toDate** (`Date`)
 
 ## Other inherited private settings

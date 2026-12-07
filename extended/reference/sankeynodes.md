@@ -2,7 +2,7 @@
 title: "SankeyNodes"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/sankeynodes/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Holds the nodes of a `Sankey` series. Nodes can be dragged.

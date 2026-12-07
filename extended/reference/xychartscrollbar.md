@@ -2,7 +2,7 @@
 title: "XYChartScrollbar"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/xychartscrollbar/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A scrollbar with a small preview chart in it. Add axes and series to its `chart` to draw the preview.

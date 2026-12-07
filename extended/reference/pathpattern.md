@@ -2,7 +2,7 @@
 title: "PathPattern"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/pathpattern/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A pattern that repeats an SVG path as a motif on a grid.

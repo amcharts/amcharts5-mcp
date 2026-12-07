@@ -2,7 +2,7 @@
 title: "TimeUnit"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/timeunit/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A unit of time.

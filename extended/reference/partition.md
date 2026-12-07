@@ -2,7 +2,7 @@
 title: "Partition"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/partition/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A partition (icicle) diagram: each level is a row of rectangles (a column, when horizontal), and each node spans as much of it as its value. A click on a node zooms into it.

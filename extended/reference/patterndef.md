@@ -2,7 +2,7 @@
 title: "PatternDef"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/patterndef/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A tile drawn from graphics: `background` first, then `graphics`.

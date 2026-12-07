@@ -2,7 +2,7 @@
 title: "LinearGradient"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/lineargradient/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A gradient that changes color along a straight line.

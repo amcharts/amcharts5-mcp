@@ -2,7 +2,7 @@
 title: "CategoryDateAxis"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/categorydateaxis/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A category axis whose categories are timestamps. Each data item takes an equal share of the axis, so periods without data leave no gaps.

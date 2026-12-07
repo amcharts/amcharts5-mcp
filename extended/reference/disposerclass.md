@@ -2,7 +2,7 @@
 title: "DisposerClass"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/disposerclass/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A base class for disposable objects.
@@ -14,7 +14,7 @@ Not exported from any `@amcharts/amcharts5` entry point (internal class).
 ## Inheritance
 
 Extends: (none)
-Extended by: ArrayDisposer, MultiDisposer, MutableValueDisposer, SceneNode, StyleRule, StyleSheet
+Extended by: ArrayDisposer, DatePicker, MultiDisposer, MutableValueDisposer, SceneNode, StyleRule, StyleSheet
 
 ## Methods
 

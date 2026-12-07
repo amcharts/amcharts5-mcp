@@ -2,10 +2,12 @@
 title: "Annotator"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/annotator/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
-A plugin that lets the user draw annotations over the chart, using the MarkerJS library.
+Lets the user draw annotations over the chart: shapes, lines, arrows, text and callouts. They are drawn as part of the chart, so they are exported with it.
+
+Annotations can be pinned to what is under them, so they move and zoom with it: values of an XY chart's axes, a place on a map, a pie slice, or a hierarchy or flow node.
 
 Docs: https://docs.amcharts.com/v5/concepts/exporting/annotator/
 
@@ -27,14 +29,22 @@ Extends: Entity → Settings
 - Private settings: `IAnnotatorPrivate`
 - Events: `IAnnotatorEvents`
 
+## Properties
+
+Public properties (not settings):
+
+- **annotationsContainer** (`Container`) — Container with the annotations.
+- **container** (`Container`) — Layer container with the annotations, and the toolbar while annotation mode is open.
+
 ## Methods
 
-- `cancel(): Promise<void>` — Exits annotation mode, discarding the changes made since it opened.
+- `cancel(): Promise<void>` — Closes annotation mode, discarding the changes made since it opened.
 - `clear(): void` — Removes all annotations.
-- `close(): Promise<void>` — Exits annotation mode. The annotations stay visible on the chart.
-- `getMarkerArea(): Promise<any>` — Returns MarkerJS's `MarkerArea`, loading MarkerJS first if needed. Returns: MarkerArea Docs: https://markerjs.com/docs/getting-started
-- `open(): Promise<void>` — Opens annotation mode: shows the MarkerJS toolbars and disables interaction with the chart.
-- `toggle(): Promise<void>` — Opens annotation mode, or closes it if it is open.
+- `close(): Promise<void>` — Closes annotation mode, keeping the changes. The annotations stay on the chart.
+- `getMarkerArea(): Promise<any>` — **Deprecated:** Use the Annotator's own methods, settings and events The earlier versions returned the marker.js `MarkerArea` here. This returns a stand-in with its most used members, which warn that they are deprecated and do what they can. Returns: Stand-in for MarkerArea
+- `isOpen(): boolean` — Whether annotation mode is open. _Since 5.25.0._
+- `open(): Promise<void>` — Opens annotation mode: shows the toolbar, and stops interaction with the chart until annotation mode is closed.
+- `toggle(): Promise<void>` — Opens annotation mode, or closes it, keeping the changes, if it is open.
 
 ## Other inherited methods
 

@@ -2,7 +2,7 @@
 title: "ClosePath"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/closepath/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 An `Op` subclass.

@@ -2,7 +2,7 @@
 title: "Theme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/theme/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A base class for an amCharts theme.
@@ -18,7 +18,7 @@ import * as am5 from "@amcharts/amcharts5";
 ## Inheritance
 
 Extends: (none)
-Extended by: AnimatedTheme, ColorPickerDefaultTheme, ColorblindTheme, CurveDefaultTheme, DarkTheme, DatavizTheme, DefaultTheme, EmberTheme, FlowDefaultTheme, FrozenTheme, GanttDefaultTheme, HierarchyDefaultTheme, KellyTheme, MapChartDefaultTheme, MaterialTheme, MicrochartTheme, MidnightTheme, MoonriseTheme, NordDarkTheme, NordTheme, PastelDarkTheme, PastelTheme, PatternsDarkTheme, PatternsTheme, PercentDefaultTheme, PetroleumTheme, RadarDefaultTheme, ResponsiveBaseTheme, SavannaTheme, SpiritedTheme, StockChartDefaultTheme, VennDefaultTheme, WordCloudDefaultTheme, XYChartDefaultTheme
+Extended by: AnimatedTheme, AnnotatorDefaultTheme, AnnotatorEditorTheme, ColorPickerDefaultTheme, ColorblindTheme, CurveDefaultTheme, DarkTheme, DatavizTheme, DefaultTheme, EmberTheme, FlowDefaultTheme, FrozenTheme, GanttDefaultTheme, HierarchyDefaultTheme, KellyTheme, MapChartDefaultTheme, MaterialTheme, MicrochartTheme, MidnightTheme, MoonriseTheme, NordDarkTheme, NordTheme, PastelDarkTheme, PastelTheme, PatternsDarkTheme, PatternsTheme, PercentDefaultTheme, PetroleumTheme, RadarDefaultTheme, ResponsiveBaseTheme, SavannaTheme, SpiritedTheme, StockChartDefaultTheme, VennDefaultTheme, WordCloudDefaultTheme, XYChartDefaultTheme
 
 ## Methods
 

@@ -2,7 +2,7 @@
 title: "MovingAverageEnvelope"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/movingaverageenvelope/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Moving Average Envelope indicator: a moving average of `field` over `period`, with bands `shift` above and below it. Drawn over the main series.

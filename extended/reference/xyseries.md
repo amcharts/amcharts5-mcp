@@ -2,7 +2,7 @@
 title: "XYSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/xyseries/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Base class for all XY chart series.

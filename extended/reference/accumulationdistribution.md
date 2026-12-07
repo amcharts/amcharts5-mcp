@@ -2,7 +2,7 @@
 title: "AccumulationDistribution"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/accumulationdistribution/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Accumulation/Distribution indicator: a running total of where each close is within its high-low range, weighted by volume. Drawn in a panel of its own.

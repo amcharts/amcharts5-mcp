@@ -2,7 +2,7 @@
 title: "IWilliamsREvents"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iwilliamsrevents/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 ## Inheritance

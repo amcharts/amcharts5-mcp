@@ -2,7 +2,7 @@
 title: "WordCloud"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/wordcloud/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A word cloud: words sized by their values, from `data` or counted in `text`.

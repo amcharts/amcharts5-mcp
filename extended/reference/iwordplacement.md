@@ -2,7 +2,7 @@
 title: "IWordPlacement"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iwordplacement/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A computed placement of a single word. No `point` means the word could not be placed (label gets hidden).

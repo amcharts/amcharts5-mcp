@@ -2,7 +2,7 @@
 title: "MedianPrice"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/medianprice/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Median Price indicator: `field`, by default the median price (`"hl/2"`), averaged over `period`. Drawn in a panel of its own.

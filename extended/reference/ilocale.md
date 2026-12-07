@@ -2,7 +2,7 @@
 title: "ILocale"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ilocale/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 Defines locale interface.

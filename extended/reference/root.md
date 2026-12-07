@@ -2,7 +2,7 @@
 title: "Root"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/root/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 The root of a chart: it ties the chart to an HTML element and holds its global settings, formatters, locale and themes.

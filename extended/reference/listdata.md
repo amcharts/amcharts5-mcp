@@ -2,7 +2,7 @@
 title: "ListData"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/listdata/"
-generatedFrom: "@amcharts/amcharts5@5.24.0"
+generatedFrom: "@amcharts/amcharts5@5.25.1"
 ---
 
 A `List` that holds a component's data.
