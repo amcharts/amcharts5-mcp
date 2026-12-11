@@ -73,6 +73,6 @@
     "demo_recording_url": "https://drive.google.com/file/d/1cNVv96IurF51xnC3CxDe0wbnxKTiHfbj/view?usp=sharing"
   },
   "publication": {
-    "release_notes": "1.11.3: The hosted server's dependencies are updated to versions without known vulnerabilities. The skill and the docs are unchanged. 1.11.2: The skill covers amCharts 5.25.1: the new annotator, whose annotations move and zoom with the chart, Excel export without SheetJS, the stock chart's keyboard-friendly date range calendars, and more screen reader fixes. Bundle sizes are re-measured, and the changed docs pages are re-imported."
+    "release_notes": "1.11.3: A new stock chart example shows prices in the exchange's time zone, wherever the viewer is. The hosted server's dependencies are updated to versions without known vulnerabilities. 1.11.2: The skill covers amCharts 5.25.1: the new annotator, whose annotations move and zoom with the chart, Excel export without SheetJS, the stock chart's keyboard-friendly date range calendars, and more screen reader fixes. Bundle sizes are re-measured, and the changed docs pages are re-imported."
   }
 }

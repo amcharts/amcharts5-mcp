@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.11.3] - 2026-12-11
 
+### Added
+- The amcharts.com demo "Stock Chart in Any Time Zone" (`examples/stock/stock-chart-time-zones`): 200,000 one-minute prices shown in New York time with `root.timezone`, and a toolbar dropdown that switches the time zone. The site's other demo edits since 1.11.2 are page text and pictures, not code.
+
 ### Security
 - **Dependencies updated in the lock file** (`npm audit fix`, then undici within jsdom's range; `package.json` is unchanged). `npm audit` flagged 12 packages (1 critical, 5 high, 6 moderate) and now flags none.
   - The hosted server bundles zod 4.6.7 (was 4.3.6: GHSA-mrhx-c7xc-m3w5, high) and fast-uri 3.1.9.
