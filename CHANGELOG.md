@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.11.3] - 2026-12-11
+
+### Security
+- **Dependencies updated in the lock file** (`npm audit fix`, then undici within jsdom's range; `package.json` is unchanged). `npm audit` flagged 12 packages (1 critical, 5 high, 6 moderate) and now flags none.
+  - The hosted server bundles zod 4.6.7 (was 4.3.6: GHSA-mrhx-c7xc-m3w5, high) and fast-uri 3.1.9.
+  - The MCP SDK's other dependencies: cross-spawn, body-parser, hono, @hono/node-server, qs, fast-uri and ip-address.
+  - Tools that build the server and import content: wrangler 4.173.1, with miniflare's ws and undici, and jsdom's undici.
+- New npm installs already got the fixed versions, because the published package has no lock file. The skill, the docs copy and the tools are unchanged.
+
 ## [1.11.2] - 2026-12-07
 
 amCharts 5.25.1. Checked in Chromium on the 5.25.1 CDN.
