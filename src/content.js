@@ -70,18 +70,16 @@ export const CHART_RECIPES = {
 
 // The recipe a request names, as written or plural ("histograms"), alone or
 // at its start ("bump chart of tennis rankings"); with `atEnd`, also after
-// other words ("horizontal histogram"), unless they name another family
-// ("radar fan"). Null when it names none.
+// other words ("stock price histogram"). Null when it names none.
 export function recipeOf(input, atEnd = false) {
   const phrase = String(input ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
   const head = phrase.split(/ (?:with|from|for|of|showing|using|in) /)[0];
-  const otherFamily = head.split(" ").some((w) => Object.hasOwn(CHART_TYPE_MAP, w) && CHART_TYPE_MAP[w] !== "xy");
   for (const asked of [phrase, head]) {
     for (const form of [asked, singularOf(asked, " ")]) {
       const name = form.replace(/( (charts?|plots?|graphs?|diagrams?))+$/, "");
       if (Object.hasOwn(CHART_RECIPES, name)) return CHART_RECIPES[name];
       // not "calendar", which ends other requests too ("gantt calendar")
-      const last = atEnd && asked === head && !otherFamily && Object.keys(CHART_RECIPES).find((k) => k !== "calendar" && name.endsWith(" " + k));
+      const last = atEnd && asked === head && Object.keys(CHART_RECIPES).find((k) => k !== "calendar" && name.endsWith(" " + k));
       if (last) return CHART_RECIPES[last];
     }
   }

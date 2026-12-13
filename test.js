@@ -1532,7 +1532,7 @@ const tests = [
     label: "hosted /mcp: a batch that cancels its own call still gets an answer; only a real Cursor name counts as Cursor",
   },
   // Chart types with a recipe instead of an example page
-  ...[["histogram", "Histogram"], ["bump chart of tennis rankings", CHART_RECIPES.bump], ["slope graphs", "Slope chart"], ["Calendar heatmap", "Calendar heat map"], ["connected scatterplot", "Connected scatter plot"], ["fan chart", CHART_RECIPES.fan], ["horizontal histogram", "Histogram"]].map(([chartType, heading], i) => ({
+  ...[["histogram", "Histogram"], ["bump chart of tennis rankings", CHART_RECIPES.bump], ["slope graphs", "Slope chart"], ["Calendar heatmap", "Calendar heat map"], ["connected scatterplot", "Connected scatter plot"], ["fan chart", CHART_RECIPES.fan], ["stock price histogram", "Histogram"]].map(([chartType, heading], i) => ({
     send: { jsonrpc: "2.0", id: 193 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType, format: i % 2 ? "esm" : "html" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
