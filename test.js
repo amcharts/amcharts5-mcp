@@ -1532,36 +1532,55 @@ const tests = [
     label: "hosted /mcp: a batch that cancels its own call still gets an answer; only a real Cursor name counts as Cursor",
   },
   // Chart types with a recipe instead of an example page
-  ...[["histogram", "Histogram"], ["bump chart of tennis rankings", CHART_RECIPES.bump], ["slope graphs", CHART_RECIPES.slope], ["Calendar heatmap", "Calendar heat map"], ["connected scatterplot", "Connected scatter plot"], ["fan chart", CHART_RECIPES.fan]].map(([chartType, heading], i) => ({
+  ...[["histogram", "Histogram"], ["bump chart of tennis rankings", CHART_RECIPES.bump], ["slope graphs", "Slope chart"], ["Calendar heatmap", "Calendar heat map"], ["connected scatterplot", "Connected scatter plot"], ["fan chart", CHART_RECIPES.fan], ["horizontal histogram", "Histogram"]].map(([chartType, heading], i) => ({
     send: { jsonrpc: "2.0", id: 193 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType, format: i % 2 ? "esm" : "html" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
       const imports = i % 2 ? text.includes('import * as am5xy from "@amcharts/amcharts5/xy"') : text.includes("/xy.js\"></script>");
-      return text.startsWith(`# Quick Start: ${heading}\n`) && imports && text.includes("root.setThemes([") && text.split(/const chart = /).length === 2 && text.includes("chart.series.push(") ? "PASS" : `FAIL (${text.slice(0, 120)})`;
+      return text.startsWith(`# Quick Start: ${heading}\n`) && imports && text.includes("root.setThemes([") && text.split(/const chart = /).length === 2 && text.includes("chart.series.push(") && quickStartRuns(text) ? "PASS" : `FAIL (${text.slice(0, 120)})`;
     },
-    label: `get_quick_start('${chartType}') — its recipe, with the imports, the setup and one chart`,
+    label: `get_quick_start('${chartType}') — its recipe, with the imports, the setup, one chart and sample data`,
   })),
   {
-    send: { jsonrpc: "2.0", id: 199, method: "ping" },
+    send: { jsonrpc: "2.0", id: 200, method: "ping" },
     check: () => { const parts = hostedContent.docs.get("xy").sections.flatMap(s => [...s.body.matchAll(/^### (.+)$/gm)].map(m => m[1])); const missing = Object.values(CHART_RECIPES).filter(h => !parts.includes(h)); return missing.length ? `FAIL (${missing})` : "PASS"; },
     label: "every chart recipe the quick start names is a part of the XY reference",
   },
   {
-    send: { jsonrpc: "2.0", id: 200, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "radial histogram" } } },
+    send: { jsonrpc: "2.0", id: 201, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "radial histogram of visits" } } },
     check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# Quick Start: Radial Histogram") ? "PASS" : "FAIL",
-    label: "get_quick_start('radial histogram') — the demo, not the histogram recipe",
+    label: "get_quick_start('radial histogram of visits') — the demo, not the histogram recipe",
   },
   {
-    send: { jsonrpc: "2.0", id: 201, method: "tools/call", params: { name: "search_all", arguments: { query: "server-side export" } } },
+    send: { jsonrpc: "2.0", id: 202, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "polar heatmap" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# Quick Start: Radar Heat Map") ? "PASS" : "FAIL",
+    label: "get_quick_start('polar heatmap') — the radar heat map demo, not a map",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 203, method: "tools/call", params: { name: "search_all", arguments: { query: "server-side export" } } },
     check: (r) => searchRank(r, /exporting\/server-side/, 1),
     label: "search_all('server-side export') — the page on rendering charts on a server",
   },
   {
-    send: { jsonrpc: "2.0", id: 202, method: "tools/call", params: { name: "list_geodata", arguments: { filter: "time zone" } } },
+    send: { jsonrpc: "2.0", id: 204, method: "tools/call", params: { name: "list_geodata", arguments: { filter: "time zone" } } },
     check: (r) => (r.result?.content?.[0]?.text || "").match(/standard time, no daylight saving/g)?.length === 2 ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 120)})`,
     label: "list_geodata('time zone') — says the zones are standard time",
   },
 ];
+
+// Whether a recipe quick start's setup and recipe run as one script: every
+// name it uses is defined in it. amCharts itself is a stand-in that takes any call.
+function quickStartRuns(text) {
+  const code = [...text.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1]).filter(c => !/^import /m.test(c)).join("\n");
+  const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });
+  try {
+    new Function("am5", "am5xy", "am5themes_Animated", "am5themes_ResponsiveMax", `"use strict";\n${code}`)(anything, anything, anything, anything);
+    return true;
+  } catch (error) {
+    console.error(`  ${error}`);
+    return false;
+  }
+}
 
 // Rank of the first search_all result whose source matches `want`; PASS if
 // it is within `within`.

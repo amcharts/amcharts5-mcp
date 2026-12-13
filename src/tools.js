@@ -474,7 +474,7 @@ export function registerTools(server, content) {
     const norm = (s) => String(s ?? "").trim().toLowerCase().replace(/[\s_\-–—/]+/g, " ");
     const bare = (s) => { while (/ (charts?|diagrams?|graphs?|plots?)$/.test(s)) s = s.replace(/ \S+$/, ""); return s; };
     const match = (phrase) => {
-      const words = bare(phrase).replace(/^heatmap\b/, "heat map");
+      const words = bare(phrase).replace(/^heatmap\b/, "heat map").replace(/^(?:polar|radial|radar) heat ?map\b/, "radar heat map");
       if (!words || words.length > 120) return null; // longer than any title
       const count = words.split(" ").length;
       if (words.split(" ").every(w => NOT_A_CHART_NAME.has(w) || NOT_A_CHART_NAME.has(singularOf(w, " ")))) return null;
@@ -774,8 +774,8 @@ export function registerTools(server, content) {
 
   // get_quick_start's answer for a chart type without an example page
   // ("histogram"): the imports, the setup, and the recipe from the XY reference
-  function recipeQuickStart(asked, format) {
-    const heading = recipeOf(asked);
+  function recipeQuickStart(asked, format, atEnd) {
+    const heading = recipeOf(asked, atEnd);
     const doc = heading && docs.get("xy");
     if (!doc) return null;
     const section = doc.sections.find(s => splitSubsections(s.body).some(p => p.heading === heading));
@@ -808,7 +808,8 @@ export function registerTools(server, content) {
       // "react", "Next.js": the framework's package and pattern
       const framework = frameworkAnswer(chartType);
       if (framework) return { content: [{ type: "text", text: framework }] };
-      const recipe = recipeQuickStart(chartType, format);
+      // "horizontal histogram" gets the recipe too; "radial histogram" is a demo
+      const recipe = recipeQuickStart(chartType, format, !demoNamed(chartType));
       if (recipe) return { content: [{ type: "text", text: recipe }] };
       const key = chartKeyOf(chartType);
       const doc = docs.get(key);

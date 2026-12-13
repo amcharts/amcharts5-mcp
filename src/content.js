@@ -33,6 +33,7 @@ export const CHART_TYPE_MAP = {
   "alluvial": "flow",
   // Radar
   "radar": "radar", "spider": "radar", "polar": "radar", "gauge": "radar",
+  "radial-heat-map": "radar", "radial-heatmap": "radar",
   "speedometer": "radar", "meter": "radar",
   // Stock
   "stock": "stock", "financial": "stock", "trading": "stock",
@@ -57,23 +58,28 @@ export const CHART_TYPE_MAP = {
  * Chart types amCharts has no class or example page for: the name, without
  * "chart", "plot", "graph" or "diagram" → its recipe, a ### heading in xy.md
  */
-const BUMP_RECIPE = "Bump chart (ranking over time) and slope chart";
 export const CHART_RECIPES = {
   "histogram": "Histogram",
-  "bump": BUMP_RECIPE, "ranking over time": BUMP_RECIPE, "slope": BUMP_RECIPE, "slopegraph": BUMP_RECIPE,
-  "calendar heat map": "Calendar heat map", "calendar heatmap": "Calendar heat map",
+  "bump": "Bump chart (ranking over time)", "ranking over time": "Bump chart (ranking over time)",
+  "slope": "Slope chart", "slopegraph": "Slope chart",
+  "calendar heat map": "Calendar heat map", "calendar heatmap": "Calendar heat map", "calendar": "Calendar heat map",
+  "heat map calendar": "Calendar heat map", "heatmap calendar": "Calendar heat map",
   "connected scatter": "Connected scatter plot", "connected scatterplot": "Connected scatter plot",
   "fan": "Fan chart (forecast with uncertainty bands)",
 };
 
 // The recipe a request names, as written or plural ("histograms"), alone or
-// at its start ("bump chart of tennis rankings"); null when it names none
-export function recipeOf(input) {
+// at its start ("bump chart of tennis rankings"); with `atEnd`, also after
+// other words ("horizontal histogram"). Null when it names none.
+export function recipeOf(input, atEnd = false) {
   const phrase = String(input ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
-  for (const asked of [phrase, phrase.split(/ (?:with|from|for|of|showing|using) /)[0]]) {
+  for (const asked of [phrase, phrase.split(/ (?:with|from|for|of|showing|using|in) /)[0]]) {
     for (const form of [asked, singularOf(asked, " ")]) {
       const name = form.replace(/( (charts?|plots?|graphs?|diagrams?))+$/, "");
       if (Object.hasOwn(CHART_RECIPES, name)) return CHART_RECIPES[name];
+      // not "calendar", which ends other requests too ("gantt calendar")
+      const last = atEnd && Object.keys(CHART_RECIPES).find((k) => k !== "calendar" && name.endsWith(" " + k));
+      if (last) return CHART_RECIPES[last];
     }
   }
   return null;

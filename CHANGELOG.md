@@ -12,11 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 What builders asked for and tripped over in November and December. Each item was checked in Chromium on amCharts 5.25.1.
 
 ### Added
-- **`get_quick_start` answers for chart types amCharts has no class for:** histogram, bump, slope, calendar heat map, connected scatter and fan charts. It returns the imports, the setup and the recipe. Before, five of them got "no reference or demo found", and "connected scatter" got a column chart.
+- **`get_quick_start` answers for chart types amCharts has no class for:** histogram, bump, slope, calendar heat map, connected scatter and fan charts. It returns the imports, the setup and a recipe that runs with its sample data. Before, these got "no reference or demo found" or an unrelated chart. "Polar heat map" and "radial heat map" now give the Radar Heat Map demo.
 - **Recipes for those charts** in xy.md, "Histogram, bump chart, calendar heat map and other types".
 - **More recipes:**
   - Range labels at the top or right edge of the plot, and ranges on an axis whose own labels or grid are hidden (xy.md).
-  - A polar heat map with uneven rings, and a click turned into an angle and a distance (radar.md).
+  - A polar heat map with rings of different widths, and a click turned into an angle and a distance (radar.md).
   - Thousands of points on a flat map, painted in one `am5.Graphics` (map.md).
   - Putting the cursor on a value from code, and one tooltip for many lines with `maxTooltipDistance: -1` (xy.md).
   - A gap between stacked segments (xy.md).
