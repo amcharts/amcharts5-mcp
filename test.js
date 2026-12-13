@@ -1552,6 +1552,11 @@ const tests = [
     label: "get_quick_start('radial histogram of visits') — the demo, not the histogram recipe",
   },
   {
+    send: { jsonrpc: "2.0", id: 205, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "bubble map with fan" } } },
+    check: (r) => /^# Quick Start: .*map/i.test(r.result?.content?.[0]?.text || "") ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 80)})`,
+    label: "get_quick_start('bubble map with fan') — a map, not the fan chart recipe",
+  },
+  {
     send: { jsonrpc: "2.0", id: 202, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "polar heatmap" } } },
     check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# Quick Start: Radar Heat Map") ? "PASS" : "FAIL",
     label: "get_quick_start('polar heatmap') — the radar heat map demo, not a map",
@@ -1568,10 +1573,13 @@ const tests = [
   },
 ];
 
-// Whether a recipe quick start's setup and recipe run as one script: every
-// name it uses is defined in it. amCharts itself is a stand-in that takes any call.
+// Whether a recipe quick start's setup and recipe have all they need: every
+// name used at the top is defined, sample data included. amCharts is a stand-in
+// that takes any call, so this doesn't check the chart itself.
 function quickStartRuns(text) {
   const code = [...text.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1]).filter(c => !/^import /m.test(c)).join("\n");
+  // Names a page's script can't declare: window.top and the like
+  if (/^(?:const|let|class) (?:top|window|document|location)\b/m.test(code)) return false;
   const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });
   try {
     new Function("am5", "am5xy", "am5themes_Animated", "am5themes_ResponsiveMax", `"use strict";\n${code}`)(anything, anything, anything, anything);
