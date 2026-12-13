@@ -9,6 +9,7 @@ import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadContentFromDisk } from "./src/content-fs.js";
 import { registerTools, serverInfo, SERVER_INSTRUCTIONS } from "./src/tools.js";
+import { CHART_RECIPES } from "./src/content.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -1529,6 +1530,36 @@ const tests = [
     send: { jsonrpc: "2.0", id: 192, method: "ping" },
     check: () => cancelledBatch.status === 200 && cancelledBatch.text.includes("Quick Start") && cancelWithId.json?.id === 7 && cancelWithId.json?.error?.code === -32601 && appOf("cursor-vscode") === "cursor" && appOf("precursor-app") === "other" ? "PASS" : `FAIL (${cancelledBatch.status} ${cancelledBatch.text.slice(0, 80)})`,
     label: "hosted /mcp: a batch that cancels its own call still gets an answer; only a real Cursor name counts as Cursor",
+  },
+  // Chart types with a recipe instead of an example page
+  ...[["histogram", "Histogram"], ["bump chart of tennis rankings", CHART_RECIPES.bump], ["slope graphs", CHART_RECIPES.slope], ["Calendar heatmap", "Calendar heat map"], ["connected scatterplot", "Connected scatter plot"], ["fan chart", CHART_RECIPES.fan]].map(([chartType, heading], i) => ({
+    send: { jsonrpc: "2.0", id: 193 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType, format: i % 2 ? "esm" : "html" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const imports = i % 2 ? text.includes('import * as am5xy from "@amcharts/amcharts5/xy"') : text.includes("/xy.js\"></script>");
+      return text.startsWith(`# Quick Start: ${heading}\n`) && imports && text.includes("root.setThemes([") && text.split(/const chart = /).length === 2 && text.includes("chart.series.push(") ? "PASS" : `FAIL (${text.slice(0, 120)})`;
+    },
+    label: `get_quick_start('${chartType}') — its recipe, with the imports, the setup and one chart`,
+  })),
+  {
+    send: { jsonrpc: "2.0", id: 199, method: "ping" },
+    check: () => { const parts = hostedContent.docs.get("xy").sections.flatMap(s => [...s.body.matchAll(/^### (.+)$/gm)].map(m => m[1])); const missing = Object.values(CHART_RECIPES).filter(h => !parts.includes(h)); return missing.length ? `FAIL (${missing})` : "PASS"; },
+    label: "every chart recipe the quick start names is a part of the XY reference",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 200, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "radial histogram" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# Quick Start: Radial Histogram") ? "PASS" : "FAIL",
+    label: "get_quick_start('radial histogram') — the demo, not the histogram recipe",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 201, method: "tools/call", params: { name: "search_all", arguments: { query: "server-side export" } } },
+    check: (r) => searchRank(r, /exporting\/server-side/, 1),
+    label: "search_all('server-side export') — the page on rendering charts on a server",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 202, method: "tools/call", params: { name: "list_geodata", arguments: { filter: "time zone" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").match(/standard time, no daylight saving/g)?.length === 2 ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 120)})`,
+    label: "list_geodata('time zone') — says the zones are standard time",
   },
 ];
 

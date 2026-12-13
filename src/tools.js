@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import { z } from "zod";
-import { CHART_TYPE_MAP, chartKeyOf, extractImportBlock, firstMatchIndex, lineMatchCount, rankContent, searchDocs, singularOf, SPLIT_OVER, splitSubsections } from "./content.js";
+import { CHART_TYPE_MAP, chartKeyOf, extractImportBlock, firstMatchIndex, lineMatchCount, rankContent, recipeOf, searchDocs, singularOf, SPLIT_OVER, splitSubsections } from "./content.js";
 import { listGeodata } from "./geodata.js";
 
 // Every tool only reads the bundled content (skill, docs, examples, reference,
@@ -772,6 +772,26 @@ export function registerTools(server, content) {
     }
   );
 
+  // get_quick_start's answer for a chart type without an example page
+  // ("histogram"): the imports, the setup, and the recipe from the XY reference
+  function recipeQuickStart(asked, format) {
+    const heading = recipeOf(asked);
+    const doc = heading && docs.get("xy");
+    if (!doc) return null;
+    const section = doc.sections.find(s => splitSubsections(s.body).some(p => p.heading === heading));
+    if (!section) return null;
+    const recipe = splitSubsections(section.body).find(p => p.heading === heading);
+    const imports = doc.sections.find(s => /import/i.test(s.heading));
+    const esm = format === "esm";
+    const ownChart = /^const chart = /m.test(recipe.text);
+    const setup = `const root = am5.Root.new("chartdiv");\nroot.setThemes([am5themes_Animated.new(root), am5themes_ResponsiveMax.new(root)]);` +
+      (ownChart ? "" : `\nconst chart = root.container.children.push(am5xy.XYChart.new(root, {}));`);
+    return `# Quick Start: ${heading}\n*(source: skill/xy.md, ${doc.title}: "${section.heading}")*\n\n` +
+      `## ${esm ? "Imports (ES modules)" : "Imports (script tags)"}\n${imports ? extractImportBlock(imports.body, esm ? "esm" : "html") : ""}\n\n` +
+      `## Setup\nThe chart's div needs a height: \`<div id="chartdiv" style="height: 500px"></div>\`.\n\`\`\`js\n${setup}\n\`\`\`\n\n` +
+      `## ${heading}\n${recipe.text}${WHEN_ADAPTING}\n\nThe whole reference: get_chart_reference("xy").${esm ? FRAMEWORK_NOTE : ""}`;
+  }
+
   // --- Tool: get_quick_start ---
   registerTool(
     "get_quick_start",
@@ -788,6 +808,8 @@ export function registerTools(server, content) {
       // "react", "Next.js": the framework's package and pattern
       const framework = frameworkAnswer(chartType);
       if (framework) return { content: [{ type: "text", text: framework }] };
+      const recipe = recipeQuickStart(chartType, format);
+      if (recipe) return { content: [{ type: "text", text: recipe }] };
       const key = chartKeyOf(chartType);
       const doc = docs.get(key);
       if (!doc) {

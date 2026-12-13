@@ -238,8 +238,8 @@ function build() {
       if (name.startsWith("world")) {
         entry.group = "world";
         entry.label = name === "world" ? "World: countries" : `World: countries (${humanize(name.slice(5))} variant)`;
-        if (name === "worldTimeZones") entry.label = "World: time zones";
-        if (name === "worldTimeZoneAreas") entry.label = "World: time zone areas";
+        if (name === "worldTimeZones") entry.label = "World: time zones (standard time, no daylight saving)";
+        if (name === "worldTimeZoneAreas") entry.label = "World: time zone areas (standard time, no daylight saving)";
         if (name === "worldOutline") entry.label = "World: land outline";
       } else if (/^(continents|unRegions)/.test(name)) {
         entry.group = "continents";

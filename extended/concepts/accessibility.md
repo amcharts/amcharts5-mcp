@@ -125,7 +125,7 @@ While root element's `tabindex` will apply to all focusable elements in chart, w
 
 For that, we can use element's `tabindexOrder` setting.
 
-It works the same way as `tabindex`: the larger the number, the further up the selection list the element will be.
+Elements with a lower number are selected first. The default is `0`, and a negative number puts an element before those without the setting.
 
 The following example shows how we can alter the order of selection for columns on two series, as well as scrollbar grips:
 

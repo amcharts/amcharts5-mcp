@@ -15,6 +15,8 @@ export const CHART_TYPE_MAP = {
   "candlestick": "xy", "ohlc": "xy", "scatter": "xy", "bubble": "xy",
   "stacked": "xy", "stacked-bar": "xy", "stacked-column": "xy",
   "stacked-area": "xy", "range": "xy", "waterfall": "xy",
+  "histogram": "xy", "bump": "xy", "slope": "xy", "fan": "xy", "connected-scatter": "xy",
+  "calendar-heat-map": "xy", "calendar-heatmap": "xy",
   // Pie family
   "pie": "pie", "donut": "pie", "funnel": "pie", "pyramid": "pie",
   "semi-circle": "pie", "pictorial": "pie", "sliced": "pie",
@@ -50,6 +52,32 @@ export const CHART_TYPE_MAP = {
   // A chart as a JSON config (JsonParser, <am5-chart>, Chart Maker links)
   "json": "json", "json-config": "json", "config": "json", "serialized": "json",
 };
+
+/**
+ * Chart types amCharts has no class or example page for: the name, without
+ * "chart", "plot", "graph" or "diagram" → its recipe, a ### heading in xy.md
+ */
+const BUMP_RECIPE = "Bump chart (ranking over time) and slope chart";
+export const CHART_RECIPES = {
+  "histogram": "Histogram",
+  "bump": BUMP_RECIPE, "ranking over time": BUMP_RECIPE, "slope": BUMP_RECIPE, "slopegraph": BUMP_RECIPE,
+  "calendar heat map": "Calendar heat map", "calendar heatmap": "Calendar heat map",
+  "connected scatter": "Connected scatter plot", "connected scatterplot": "Connected scatter plot",
+  "fan": "Fan chart (forecast with uncertainty bands)",
+};
+
+// The recipe a request names, as written or plural ("histograms"), alone or
+// at its start ("bump chart of tennis rankings"); null when it names none
+export function recipeOf(input) {
+  const phrase = String(input ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
+  for (const asked of [phrase, phrase.split(/ (?:with|from|for|of|showing|using) /)[0]]) {
+    for (const form of [asked, singularOf(asked, " ")]) {
+      const name = form.replace(/( (charts?|plots?|graphs?|diagrams?))+$/, "");
+      if (Object.hasOwn(CHART_RECIPES, name)) return CHART_RECIPES[name];
+    }
+  }
+  return null;
+}
 
 // Each word of a name made singular: "stocks" → "stock", "word-clouds" →
 // "word-cloud", "pies" → "pie", "hierarchies" → "hierarchy". Words of three

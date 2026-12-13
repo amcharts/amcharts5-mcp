@@ -40,7 +40,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
   - `get_api_reference`: one class or interface.
 - **Examples:**
   - `list_examples`, `get_example`: by path, by name, or by amcharts.com demo or docs embed address;
-  - `get_quick_start`: a runnable example from the chart's reference.
+  - `get_quick_start`: a runnable example from the chart's reference. For a type amCharts has no class for, such as a histogram, the recipe from `xy.md` (`CHART_RECIPES` in `src/content.js`) with the imports and the setup.
 - **Maps:** `list_geodata`, with each map's CDN path, global name and import.
 - **Search:**
   - `search_all`: everything, meaning the skill, the docs pages, the API reference and the examples;

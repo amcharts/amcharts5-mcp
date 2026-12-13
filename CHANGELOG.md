@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.12.0] - Unreleased
+
+What builders asked for and tripped over in November and December. Each item was checked in Chromium on amCharts 5.25.1.
+
+### Added
+- **`get_quick_start` answers for chart types amCharts has no class for:** histogram, bump, slope, calendar heat map, connected scatter and fan charts. It returns the imports, the setup and the recipe. Before, five of them got "no reference or demo found", and "connected scatter" got a column chart.
+- **Recipes for those charts** in xy.md, "Histogram, bump chart, calendar heat map and other types".
+- **More recipes:**
+  - Range labels at the top or right edge of the plot, and ranges on an axis whose own labels or grid are hidden (xy.md).
+  - A polar heat map with uneven rings, and a click turned into an angle and a distance (radar.md).
+  - Thousands of points on a flat map, painted in one `am5.Graphics` (map.md).
+  - Putting the cursor on a value from code, and one tooltip for many lines with `maxTooltipDistance: -1` (xy.md).
+  - A gap between stacked segments (xy.md).
+- **Pitfalls 45 to 47:** "EventDispatcher is disposed" from a reused bullet sprite or a tooltip on `columns.template`; ranges take `forceHidden` and `visible` from the axis; bullets aren't inside their series.
+- Docs pages `concepts/exporting/server-side` (rendering charts on a server) and `tutorials/handling-bullet-masking`, with their demos `hiding-unmasked-bullets-by-their-x-coordinate` and `relatively-expanding-axis-scale`.
+
+### Changed
+- SKILL.md:
+  - Rule 15: spread the default colors (`step: 3`) for 2 series that touch too, not only for 3 or more.
+  - A dark page that isn't black: `root.interfaceColors.set("background", …)`.
+  - A scrollbar that stays on phones: `autoHide: 0` with `pinchZoomX`.
+  - Something that keeps moving gets its own `layer`.
+  - The axis label adapter example leaves out range labels (`isRange`).
+  - Columns, like bullets, have no graphics before the first draw.
+  - `tabindexOrder`: the lowest number comes first.
+- xy.md: opening zoom on the scrollbar and `autoZoom: false` on timelines; `DateAxis` rounds dates down to its `baseInterval`; yearly points on a `day` axis; line and fill colors go on the series.
+- radar.md: spider charts have their points on the spokes (`grid.template` `location: 0.5`). Gauge labels use `numberFormat` instead of an adapter that also changed the band labels.
+- map.md: polygons with no value say "no data" to screen readers too.
+- `list_geodata`: the two time zone maps are labelled "standard time, no daylight saving".
+
+### Fixed
+- The docs copy's accessibility page had the `tabindexOrder` order reversed.
+
 ## [1.11.3] - 2026-12-11
 
 ### Added

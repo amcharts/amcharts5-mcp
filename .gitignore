@@ -8,3 +8,7 @@ dist/
 
 # Internal amCharts-only docs (not for the public repo)
 .internal/
+
+# Local working files: Claude Code settings, the eval harness
+.claude/
+evals/

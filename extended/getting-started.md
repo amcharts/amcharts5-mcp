@@ -1,7 +1,7 @@
 ---
 title: "Getting started"
 source: "https://docs.amcharts.com/v5/getting-started/"
-scraped: "2026-12-07"
+scraped: "2026-12-13"
 ---
 
 During the course of this tutorial we'll get acquainted with the general concepts behind amCharts 5, terminology used, and other things to get you started.
@@ -32,7 +32,7 @@ yarn add @amcharts/amcharts5
 
 Keep code splitting on when you bundle amCharts. Most bundlers, such as webpack and Vite, do it by default.
 
-The exporting plugin loads its PDF, Excel and annotation editing code only when needed. So do the parts that can reach it: the stock toolbar's drawing and indicator controls, [`<am5-chart>`](https://docs.amcharts.com/v5/getting-started/integrations/am5-chart-element/) and the JSON plugin. A single-file bundle, e.g. an IIFE build or esbuild without `splitting`, takes that code in up front, about 1 MB more gzipped. It also does when the whole stock module is kept, e.g. `import * as am5stock` assigned to `window`. A stock chart without those controls doesn't.
+The exporting plugin loads its PDF, Excel and annotation editing code only when needed. So do the parts that can reach it: the stock toolbar's `DrawingControl` and `IndicatorControl`, `DataSaveControl` and `SettingsControl` (which include both), [`<am5-chart>`](https://docs.amcharts.com/v5/getting-started/integrations/am5-chart-element/) and the JSON plugin. A single-file bundle, e.g. an IIFE build or esbuild without `splitting`, takes that code in up front, about 1 MB more gzipped. It also does when the whole stock module is kept, e.g. `import * as am5stock` assigned to `window`. A stock chart without those controls doesn't.
 
 ### Compiled JavaScript
 
