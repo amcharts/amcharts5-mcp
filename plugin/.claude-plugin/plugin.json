@@ -1,7 +1,7 @@
 {
   "name": "amcharts5",
   "displayName": "amCharts 5",
-  "version": "1.11.3",
+  "version": "2.0.0",
   "description": "Build charts and maps with amCharts 5: the amCharts 5 skill, and the hosted amCharts MCP server for docs, code examples and the API reference",
   "author": {
     "name": "amCharts",
@@ -18,7 +18,6 @@
     "javascript",
     "mcp"
   ],
-  "icon": "./icon.png",
   "documentationUrl": "https://docs.amcharts.com/v5/ai/",
   "supportUrl": "https://github.com/amcharts/amcharts5-mcp/issues",
   "privacyPolicyUrl": "https://www.amcharts.com/privacy-policy/",

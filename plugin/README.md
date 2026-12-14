@@ -1,20 +1,11 @@
 # amCharts 5
 
-Build charts and maps with [amCharts 5](https://www.amcharts.com/), the JavaScript charting library, with your AI assistant. The plugin bundles two things:
+Build charts and maps with amCharts 5, the JavaScript charting library, with your AI assistant. The plugin has two parts:
 
-- **The amCharts 5 skill.** Rules and working patterns for every chart type in the library:
-  - XY charts (line, column, area, candlestick, scatter), pie and funnel charts, maps;
-  - hierarchy charts (treemap, sunburst, force-directed), flow charts (Sankey, chord);
-  - radar charts and gauges, stock charts, Gantt charts, timelines, word clouds and Venn diagrams.
+- **The amCharts 5 skill.** A short guide that tells the assistant when amCharts fits, how to look things up, and which rules apply to every chart.
+- **The amCharts server.** It gives the assistant the current amCharts 5 documentation, hundreds of working examples, the reference for every class and the list of map files. All its tools are read-only.
 
-  It also covers setup, themes, colors, legends, tooltips, exporting, JSON configs, and amCharts' packages for React, Vue, Angular, Svelte and React Native. It lists the mistakes that code written from older knowledge makes most often. The assistant reads the skill when a request is about amCharts or a chart it can build, and opens a chart type's reference only when it needs it.
-- **The amCharts MCP server** at `https://mcp.amcharts.com/mcp`. It gives the assistant:
-  - the amCharts 5 documentation;
-  - 700+ working code examples;
-  - the API reference for every class, generated from the library's typings;
-  - the list of map files.
-
-  All its tools are read-only.
+It covers every chart type in the library: line, column, area, candlestick and scatter charts, pie and funnel charts, maps, treemaps and other hierarchy charts, Sankey and chord diagrams, radar charts and gauges, stock charts, Gantt charts, timelines, word clouds and Venn diagrams.
 
 ## Using it
 
@@ -24,21 +15,18 @@ Ask for a chart, for example:
 - "Show a world map with a bubble for each of our offices."
 - "Add a date axis with a scrollbar to this line chart."
 
-The assistant writes amCharts 5 code for your page or app, and looks up the documentation, examples or API reference when it needs more.
+The assistant looks up the documentation and examples it needs and writes amCharts 5 code for your page or app.
 
 ## What the plugin sends, and privacy
 
-The skill is text: it runs nothing and sends nothing. The MCP server receives the assistant's tool requests, such as a search phrase, a chart type or a doc path. Neither part needs an account or asks for personal data.
+The skill is text: it runs nothing and sends nothing. The server receives the assistant's requests, such as a search phrase, a chart type or the name of a page. Neither part needs an account or asks for personal data.
 
-- **What a tool request contains** is used only to build the answer, and is not logged or stored.
-- **Sessions:** the plugin connects to `/mcp`, which has no sessions and keeps no request content.
-- **Logs:** per-request logs are off, so the server doesn't log every request. It runs on Cloudflare Workers, and Cloudflare processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, full URL and request ID, but not its body or tool arguments.
+- **What a request contains** is used only to build the answer. It is not logged or stored.
+- **Sessions:** there are none, so nothing about a conversation is kept.
+- **Logs:** the server doesn't log every request. It runs on Cloudflare, which processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, address and ID, but not its contents.
 
-The details are in the [Privacy section of the server's README](https://github.com/amcharts/amcharts5-mcp#privacy) and in the [amCharts privacy policy](https://www.amcharts.com/privacy-policy/).
+The documentation, the support page, the privacy policy and the terms are in this plugin's directory listing.
 
-## More
+## License
 
-- **amCharts and AI:** https://docs.amcharts.com/v5/ai/
-- **Source:** generated from the [amCharts 5 skill](https://github.com/amcharts/amcharts5-skill) and the [amcharts5-mcp repository](https://github.com/amcharts/amcharts5-mcp), which also holds the MCP server.
-- **Issues:** https://github.com/amcharts/amcharts5-mcp/issues
-- **License:** MIT (this plugin). amCharts 5 has its own license: see [Licenses explained](https://www.amcharts.com/pricing/licenses-explained/).
+The plugin has the MIT license. amCharts 5 has its own license: it is free to use with a small amCharts logo on each chart, and a commercial license removes the logo.
