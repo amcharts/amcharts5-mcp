@@ -40,7 +40,7 @@ In Claude, one plugin adds both the amCharts 5 skill and our hosted MCP server. 
 | Where                                | How                                                                                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | claude.ai and the Claude Desktop app | Open the [amCharts 5 plugin](https://claude.ai/customize/plugins/id/88417dfb-479c-409d-8571-796c3a299aac%40anthropic-plugin-directory) and install it. |
-| Claude Code                          | In a session: `/plugin install amcharts-5@anthropic-plugin-directory`. In your shell: `claude plugin install amcharts-5@anthropic-plugin-directory`.     |
+| Claude Code                          | In a session: `/plugin install amcharts-5@anthropic-plugin-directory`. In your shell: `claude plugin install amcharts-5@anthropic-plugin-directory`.   |
 
 For the MCP server only, without the skill, add the [amCharts 5 connector](https://claude.ai/directory/amcharts) on claude.ai, or run `claude mcp add --transport http amcharts5 https://mcp.amcharts.com/mcp` in Claude Code. See the [MCP server guide](https://docs.amcharts.com/v5/ai/mcp/).
 

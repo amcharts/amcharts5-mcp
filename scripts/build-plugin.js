@@ -42,8 +42,8 @@ const check = process.argv.includes("--check");
 // handwritten files or the manifest changes, and only then publish the plugin.
 const PLUGIN_VERSION = "2.0.1";
 
-// The handwritten files together. The directory refused 455 kB of text and
-// held a file of 42 kB; short is also what the skill is for.
+// The handwritten files together. In test scans the directory refused 455 kB
+// of text and held a file of 42 kB; short is also what the skill is for.
 const MAX_BYTES = 12000;
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
@@ -88,8 +88,9 @@ const extra = listFiles(PLUGIN)
   .map((f) => relative(PLUGIN, f).replace(/\\/g, "/"))
   .filter((rel) => !files.has(rel) && !HANDWRITTEN.includes(rel));
 
-// What the directory's "Text changed in a plugin with commands" rule looks
-// for. It matches words, so it also refuses harmless text.
+// Our guess at what the directory's "Text changed in a plugin with commands"
+// rule looks for, from its findings in test scans. Only its own scan is proof.
+// It matches words, so it also refuses harmless text.
 const REFUSED = [
   ["code marks", /`|~~~|<\/?\w/g],
   ["a web address", /https?:|www\./gi],
