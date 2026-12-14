@@ -177,7 +177,7 @@ This leads to:
 /plugin install amcharts-5@anthropic-plugin-directory
 ```
 
-The [**amCharts 5 MCP Server**](https://docs.amcharts.com/v5/ai/mcp/) is the easiest and most comprehensive way to give your AI assistant access to amCharts documentation. It provides **1,500+ documents** on demand: 140+ documentation pages, 280+ code examples, and 1,000+ class API references. The AI queries only what it needs - no manual copying, no context waste.
+The [**amCharts 5 MCP Server**](https://docs.amcharts.com/v5/ai/mcp/) is the easiest and most comprehensive way to give your AI assistant access to amCharts documentation. It provides **2,000+ documents** on demand: 160+ documentation pages, 690+ code examples, and 1,300+ API reference pages. The AI queries only what it needs - no manual copying, no context waste.
 
 Works with Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI, Cline, Zed, and any other MCP client - and browser chat: claude.ai (from the Connectors Directory) and ChatGPT (as a plugin). The hosted server needs no install; clients that only speak stdio can bridge to it with `npx mcp-remote https://mcp.amcharts.com/mcp`.
 
@@ -308,7 +308,7 @@ This guarantees the AI has the right information, regardless of its training dat
 |                      | Skill                                                   | MCP server                                                                                                                             |
 | -------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **How it works**     | Loads reference docs into context upfront               | AI queries only what it needs on demand                                                                                                |
-| **Content**          | Curated skill reference                                 | 1,500+ docs, examples, and class API references                                                                                        |
+| **Content**          | Curated skill reference                                 | 2,000+ docs, examples, and API reference pages                                                                                         |
 | **Context usage**    | Higher - a whole reference file loaded at once          | Lower - only relevant sections fetched                                                                                                 |
 | **Setup**            | Copy files into project, or upload to claude.ai         | Add the hosted URL - or one install command to run it locally                                                                          |
 | **Works with**       | Any AI tool (Claude, ChatGPT, Cursor, Copilot, etc.)    | MCP-compatible tools (see [MCP setup guide](https://docs.amcharts.com/v5/ai/mcp/))                                                                              |
@@ -441,7 +441,7 @@ Not all AI models produce equally good chart code. Based on our testing, here ar
 ## Summary
 
 1. **Browser-based chat** gives the best results out of the box - web search is built in and handles most cases automatically. In Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) makes it even better. For charts shown inside the chat, [load amCharts from cdnjs](https://docs.amcharts.com/v5/ai/#charts-shown-inside-the-chat).
-2. **Code editors and CLI agents** need a little setup but can match browser-quality results. The [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/) is the fastest path - add the hosted URL (or one install command) and the AI gets 1,500+ documentation pages, code examples, and API references.
+2. **Code editors and CLI agents** need a little setup but can match browser-quality results. The [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/) is the fastest path - add the hosted URL (or one install command) and the AI gets 2,000+ documentation pages, code examples, and API references.
 3. **The single biggest improvement** in any scenario is making sure the AI has access to the [amCharts 5 documentation](https://docs.amcharts.com/v5/), whether through MCP, web search, doc indexing, the skill, the [bundled docs](https://docs.amcharts.com/v5/ai/#docs-that-come-with-the-library), or pasting docs into the prompt.
 4. **Always specify amCharts 5** in your prompts to avoid confusion with older versions. An `AGENTS.md` with our rules file does this for every prompt.
 5. **For MCP-compatible tools** (Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI), add the [MCP server](https://docs.amcharts.com/v5/ai/mcp/) - it's the most comprehensive and context-efficient option available.

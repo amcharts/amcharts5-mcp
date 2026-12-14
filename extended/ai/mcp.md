@@ -4,7 +4,7 @@ source: "https://docs.amcharts.com/v5/ai/mcp/"
 scraped: "2026-12-14"
 ---
 
-The amCharts 5 MCP Server gives your AI assistant on-demand access to 1,500+ documents: documentation pages, working code examples, and class API references. It queries only what it needs, keeping your context lean and your code accurate.
+The amCharts 5 MCP Server gives your AI assistant on-demand access to 2,000+ documents: documentation pages, working code examples, and API references. It queries only what it needs, keeping your context lean and your code accurate.
 
 ## What is MCP?
 
@@ -257,29 +257,30 @@ If the reply comes from a tool call rather than memory, you're set. Restart the 
 
 ## Available tools
 
-Once installed, the AI gets access to 11 tools for querying amCharts documentation:
+Once installed, the AI gets access to 12 tools for querying amCharts documentation:
 
-| Tool                  | What it does                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------- |
-| `get_core_reference`  | Core amCharts 5 docs - setup, themes, colors, events, common pitfalls                             |
-| `get_chart_reference` | Full reference for a chart type (e.g. "pie", "sankey", "treemap", "ui-elements")                  |
-| `list_chart_types`    | List all available chart types and their keywords                                                 |
-| `search_docs`         | Search the curated skill reference by keyword (or everything, with `scope: "all"`)                |
-| `search_all`          | Search across **everything** - docs, examples, and API reference                                  |
-| `get_doc`             | Get a full documentation page (e.g. "charts/xy-chart/axes", "getting-started/integrations/react") |
-| `get_section`         | Get a specific section from a reference file by heading                                           |
-| `get_quick_start`     | Get a minimal working template for any chart type, as a full HTML page or ES module code          |
-| `get_api_reference`   | Per-class API reference with full settings table and default values (e.g. "XYCursor", "Tooltip")  |
-| `list_examples`       | Browse all 283 examples, optionally filtered by category                                          |
-| `get_example`         | Get the full code for a specific example                                                          |
+| Tool                  | What it does                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_core_reference`  | Core amCharts 5 docs - setup, themes, colors, events, common pitfalls                                                                 |
+| `get_chart_reference` | Full reference for a chart type (e.g. "pie", "sankey", "treemap", "ui-elements")                                                      |
+| `list_chart_types`    | List all available chart types and their keywords                                                                                     |
+| `search_docs`         | Search the curated skill reference by keyword (or everything, with `scope: "all"`)                                                    |
+| `search_all`          | Search across **everything** - docs, examples, and API reference                                                                      |
+| `get_doc`             | Get a full documentation page (e.g. "charts/xy-chart/axes", "getting-started/integrations/react")                                     |
+| `get_section`         | Get a specific section from a reference file by heading                                                                               |
+| `get_quick_start`     | Get a minimal working template for any chart type, as a full HTML page or ES module code                                              |
+| `get_api_reference`   | Per-class API reference with full settings table and default values (e.g. "XYCursor", "Tooltip")                                      |
+| `list_examples`       | Browse all examples, optionally filtered by category                                                                                  |
+| `get_example`         | Get the full code for a specific example                                                                                              |
+| `list_geodata`        | Find map files - world, continents, countries, regions, US congressional districts - with each file's address, global name and import |
 
 You don't need to call these tools yourself. The AI decides which tools to use based on your request and fetches the relevant information automatically. If it doesn't, just tell it: "check the amcharts5 MCP server first".
 
 ## What's inside
 
-* **140+ documentation pages** - getting started, chart guides, concepts (themes, events, adapters, data, animations, accessibility), and framework integration guides (React, Angular, Vue, Next.js, Svelte, and more)
-* **280+ code examples** - working demos across 16 categories: column/bar, line/area, pie/donut, maps, hierarchy, flow, radar/polar, stock, gauges, Gantt, timeline, and more
-* **1,000+ class API references** - every class in the library with its settings, defaults, properties, methods, events, and inheritance chain
+* **160+ documentation pages** - getting started, chart guides, concepts (themes, events, adapters, data, animations, accessibility), and framework integration guides (React, Angular, Vue, Next.js, Svelte, and more)
+* **690+ code examples** - working demos: column/bar, line/area, pie/donut, maps, hierarchy, flow, radar/polar, stock, gauges, Gantt, timeline, and more
+* **1,300+ API reference pages** - every class and interface in the library with its settings, defaults, properties, methods, events, and inheritance chain
 * **Curated skill reference** - quick-start templates and chart-specific guides from the [amCharts 5 AI Skill](https://github.com/amcharts/amcharts5-skill)
 
 The hosted server is updated with every amCharts release. For the local install, `npx -y` fetches the latest published version each time the server starts.
