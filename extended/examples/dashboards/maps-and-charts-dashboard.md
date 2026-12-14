@@ -2,7 +2,7 @@
 title: "Maps and Charts Dashboard"
 source: "https://www.amcharts.com/demos/maps-and-charts-dashboard/"
 category: "dashboards"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Five charts in one dashboard: a world heat map of sample rates for 200 countries, a donut, a radar chart, a line and a column chart. The donut and the radar chart sum up the map; point at a country and its continent lights up.
@@ -808,12 +808,12 @@ function makeColumnChart(parent) {
   });
 
   // ...on a box of the background color, so the first columns don't hide them
-  yRenderer.labels.template.setAll({
-    background: am5.RoundedRectangle.new(root, {
+  yRenderer.labels.template.setup = function (label) { // runs for each label: every one needs a box of its own
+    label.set("background", am5.RoundedRectangle.new(root, {
       fill: root.interfaceColors.get("background"),
       fillOpacity: 0.8
-    })
-  });
+    }));
+  };
 
   var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
     renderer: yRenderer

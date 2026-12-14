@@ -2,7 +2,7 @@
 title: "Animated Sankey Diagram"
 source: "https://www.amcharts.com/demos/animated-sankey-diagram/"
 category: "flow"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A Sankey diagram with amounts floating along its bands. Here, an example of $1.77 trillion in company cash, split by industry and by where it is held.
@@ -219,6 +219,25 @@ series.bullets.push(function () {
 	});
 });
 
+// The first two bands' labels begin where the bands do, at the chart's left edge, and run on along them: centered
+// like the others, they would stick out of the bands on a narrow chart, as on a phone
+series.bullets.push(function () {
+	return am5.Bullet.new(root, {
+		locationX: 0, // at the start of the band
+		sprite: am5.Label.new(root, {
+			templateField: "startLabel", // text from each link's startLabel
+			fill: textColor,
+			fontSize: "0.85em",          // as the labels above
+			textAlign: "center",
+			centerX: 0,                  // the label begins at that point...
+			centerY: am5.p50,
+			paddingLeft: 10,             // ...with its text 10px in
+			paddingTop: 0,
+			paddingBottom: 0
+		})
+	});
+});
+
 // The five companies' bands are narrow: their labels end at each company's node, where the band is straight
 series.bullets.push(function () {
 	return am5.Bullet.new(root, {
@@ -243,13 +262,13 @@ series.data.setAll([
 		from: "Non-financial companies",
 		to: "Non-tech companies",
 		value: 907,
-		labelSettings: { text: "NON-TECH COMPANIES\n[bold]$907 BILLION" }
+		startLabel: { text: "NON-TECH COMPANIES\n[bold]$907 BILLION" }
 	},
 	{
 		from: "Non-financial companies",
 		to: "Tech companies",
 		value: 861,
-		labelSettings: { text: "TECH COMPANIES\n[bold]$861 BILLION" }
+		startLabel: { text: "TECH COMPANIES\n[bold]$861 BILLION" }
 	},
 
 	{ from: "Non-tech companies", to: "Cash in the U.S.", value: 324 },
