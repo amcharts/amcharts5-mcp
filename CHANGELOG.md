@@ -32,16 +32,16 @@ What builders asked for and tripped over in November and December. Each item was
   - The axis label adapter example leaves out range labels (`isRange`).
   - Columns, like bullets, have no graphics before the first draw.
   - `tabindexOrder`: the lowest number comes first.
-- xy.md: opening zoom on the scrollbar, and `autoZoom: false` for a value or date axis opposite a category or date axis; `DateAxis` rounds dates down to its `baseInterval`; yearly points on a `day` axis; line and fill colors go on the series.
+- xy.md: opening zoom on the scrollbar, and `autoZoom: false` for a value or date axis opposite a category, date or duration axis; `DateAxis` rounds dates down to its `baseInterval`; yearly points on a `day` axis; line and fill colors go on the series.
 - radar.md: spider charts have their points on the spokes (`grid.template` `location: 0.5`). Gauge labels use `numberFormat` instead of an adapter that also changed the band labels.
 - map.md: polygons with no value say "no data" to screen readers too.
 - `list_geodata`: the two time zone maps are labelled "standard time, no daylight saving".
-
-- Docs pages re-imported: `getting-started/root-element` has a section on the logo's position, `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, and `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn.
+- Docs pages re-imported: `getting-started/root-element` has a section on the logo's position (linked from `getting-started/integrations`), `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, and `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn.
 
 ### Fixed
 - The docs copy's accessibility page had the `tabindexOrder` order reversed.
 - The docs copy's cursor page and its demo `tracking-xycursor-position` read the Y value through the X axis, which gave a wrong value. A date given at midnight put the series' tooltip on the day before.
+- The docs copy's zoom page gave the scrollbar the same `start` and `end` as the axis. A vertical scrollbar counts from the top.
 
 ## [1.11.3] - 2026-12-11
 
