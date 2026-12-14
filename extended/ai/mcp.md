@@ -22,13 +22,13 @@ The plugin adds this MCP server (hosted, no sign-in) and the [amCharts 5 skill](
 * **Claude Code** - in a session:
 
 ```sh
-/plugin install amcharts5@anthropic-plugin-directory
+/plugin install amcharts-5@anthropic-plugin-directory
 ```
 
 Or in your shell:
 
 ```sh
-claude plugin install amcharts5@anthropic-plugin-directory
+claude plugin install amcharts-5@anthropic-plugin-directory
 ```
 
 To add only the server, without the skill, use the Claude Code command or the Connectors Directory link under [Hosted server](https://docs.amcharts.com/v5/ai/mcp/#hosted-server-no-install).
