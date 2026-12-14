@@ -158,7 +158,7 @@ if (process.argv.includes("--committed-skill")) {
 }
 files.set("README.md", text(join(ROOT, "plugin", "README.md")));
 files.set("LICENSE", text(join(ROOT, "LICENSE")));
-files.set("assets/icon.png", readFileSync(join(ROOT, "plugin", "icon.png")));
+files.set("assets/icon.png", readFileSync(join(ROOT, "plugin", ".claude-plugin", "icon.png")));
 
 // --- Write the folder ---
 rmSync(OUT, { recursive: true, force: true });

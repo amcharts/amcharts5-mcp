@@ -14,7 +14,7 @@
  *   skills/amcharts5/            SKILL.md and references/ from the
  *                                amcharts5-skill submodule
  *   LICENSE                      the repository's LICENSE
- * Handwritten: plugin/README.md and plugin/icon.png.
+ * Handwritten: plugin/README.md and plugin/.claude-plugin/icon.png.
  *
  * The directory reads only real files in the plugin folder (no submodules or
  * symlinks), so the skill is copied. `npm test` runs --check, so a copy that
@@ -54,7 +54,7 @@ files.set(".claude-plugin/plugin.json", JSON.stringify({
   repository: "https://github.com/amcharts/amcharts5-mcp",
   license: pkg.license,
   keywords: ["amcharts", "charts", "maps", "data-visualization", "javascript", "mcp"],
-  icon: "./icon.png",
+  icon: "./.claude-plugin/icon.png",
   documentationUrl: "https://docs.amcharts.com/v5/ai/",
   supportUrl: "https://github.com/amcharts/amcharts5-mcp/issues",
   privacyPolicyUrl: "https://www.amcharts.com/privacy-policy/",
@@ -91,7 +91,7 @@ const same = (path, contents) =>
 
 if (check) {
   const stale = [...files].filter(([rel, contents]) => !same(join(PLUGIN, rel), contents)).map(([rel]) => rel);
-  const missing = ["README.md", "icon.png"].filter((rel) => !existsSync(join(PLUGIN, rel)));
+  const missing = ["README.md", ".claude-plugin/icon.png"].filter((rel) => !existsSync(join(PLUGIN, rel)));
   if (stale.length || extra.length || missing.length) {
     console.error("plugin/ is out of date. Run: npm run build:plugin");
     for (const rel of stale) console.error(`  stale:   plugin/${rel}`);

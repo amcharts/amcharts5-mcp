@@ -18,7 +18,7 @@
     "javascript",
     "mcp"
   ],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.amcharts.com/v5/ai/",
   "supportUrl": "https://github.com/amcharts/amcharts5-mcp/issues",
   "privacyPolicyUrl": "https://www.amcharts.com/privacy-policy/",
