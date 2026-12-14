@@ -14,7 +14,8 @@
  *                 listing, from scripts/openai-listing.json
  *   mcp.json      the hosted server, https://mcp.amcharts.com/mcp
  *   skills/amcharts5/  SKILL.md and references/ from the amcharts5-skill submodule
- *   assets/icon.png    logo and composer icon (the 558x558 amCharts tile)
+ *   assets/icon.png    logo and composer icon (the 558x558 amCharts tile),
+ *                      from scripts/openai-icon.png
  *   README.md, LICENSE the same as the Claude plugin's (plugin/)
  * No Claude-specific files (.claude-plugin/, .mcp.json), hooks or apps.
  *
@@ -158,7 +159,7 @@ if (process.argv.includes("--committed-skill")) {
 }
 files.set("README.md", text(join(ROOT, "plugin", "README.md")));
 files.set("LICENSE", text(join(ROOT, "LICENSE")));
-files.set("assets/icon.png", readFileSync(join(ROOT, "plugin", ".claude-plugin", "icon.png")));
+files.set("assets/icon.png", readFileSync(join(ROOT, "scripts", "openai-icon.png")));
 
 // --- Write the folder ---
 rmSync(OUT, { recursive: true, force: true });

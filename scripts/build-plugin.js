@@ -14,7 +14,11 @@
  *   skills/amcharts5/            SKILL.md and references/ from the
  *                                amcharts5-skill submodule
  *   LICENSE                      the repository's LICENSE
- * Handwritten: plugin/README.md and plugin/.claude-plugin/icon.png.
+ * Handwritten: plugin/README.md.
+ *
+ * No images or fonts: the directory refuses an update with one its automated
+ * review can't check, and it takes the listing's icon only from the first
+ * submission.
  *
  * The directory reads only real files in the plugin folder (no submodules or
  * symlinks), so the skill is copied. `npm test` runs --check, so a copy that
@@ -54,7 +58,6 @@ files.set(".claude-plugin/plugin.json", JSON.stringify({
   repository: "https://github.com/amcharts/amcharts5-mcp",
   license: pkg.license,
   keywords: ["amcharts", "charts", "maps", "data-visualization", "javascript", "mcp"],
-  icon: "./.claude-plugin/icon.png",
   documentationUrl: "https://docs.amcharts.com/v5/ai/",
   supportUrl: "https://github.com/amcharts/amcharts5-mcp/issues",
   privacyPolicyUrl: "https://www.amcharts.com/privacy-policy/",
@@ -91,7 +94,15 @@ const same = (path, contents) =>
 
 if (check) {
   const stale = [...files].filter(([rel, contents]) => !same(join(PLUGIN, rel), contents)).map(([rel]) => rel);
-  const missing = ["README.md", ".claude-plugin/icon.png"].filter((rel) => !existsSync(join(PLUGIN, rel)));
+  const missing = ["README.md"].filter((rel) => !existsSync(join(PLUGIN, rel)));
+  const images = listFiles(PLUGIN)
+    .map((f) => relative(PLUGIN, f).replace(/\\/g, "/"))
+    .filter((rel) => /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf)$/i.test(rel));
+  if (images.length) {
+    console.error("plugin/ has images or fonts, which the Claude plugin directory refuses in an update:");
+    for (const rel of images) console.error(`  plugin/${rel}`);
+    process.exit(1);
+  }
   if (stale.length || extra.length || missing.length) {
     console.error("plugin/ is out of date. Run: npm run build:plugin");
     for (const rel of stale) console.error(`  stale:   plugin/${rel}`);
