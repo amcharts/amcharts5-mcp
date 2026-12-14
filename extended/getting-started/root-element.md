@@ -1,7 +1,7 @@
 ---
 title: "Root element"
 source: "https://docs.amcharts.com/v5/getting-started/root-element/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 All charts and their controls are created in a root element. This tutorial examines some of its functionality and configuration options.
@@ -519,6 +519,37 @@ The direction can only be set when the root element is created.
 > **Note:** `direction` is available since version 5.22.0.
 
 > **More info:** For more information, see "[Right-to-left support](https://docs.amcharts.com/v5/concepts/locales/right-to-left-support/)".
+
+### Logo position
+
+Without a commercial license, charts show a small amCharts logo in the bottom-left corner. To move it to another corner, set `logoPosition`:
+
+TypeScript:
+
+```ts
+const root = am5.Root.new("chartdiv", {
+  logoPosition: "br"
+});
+```
+
+JavaScript:
+
+```js
+var root = am5.Root.new("chartdiv", {
+  logoPosition: "br"
+});
+```
+
+| Value  | Corner                |
+| ------ | --------------------- |
+| `"bl"` | Bottom left (default) |
+| `"br"` | Bottom right          |
+| `"tl"` | Top left              |
+| `"tr"` | Top right             |
+
+The free license requires the logo to stay visible. To remove it, register a [commercial license](https://www.amcharts.com/pricing/) key with `am5.addLicense()` before creating the first root element.
+
+> **Note:** `logoPosition` is available since version 5.24.0.
 
 ### Other configuration options
 

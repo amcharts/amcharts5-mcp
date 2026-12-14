@@ -1,7 +1,7 @@
 ---
 title: "Zoom and pan"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/zoom-and-pan/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 An XY chart can be zoomed and panned in a number of ways. This tutorial takes a closer look at all of them.
@@ -476,6 +476,8 @@ var xAxis = chart.xAxes.push(
 The above will prevent X category axis to display less than 3 or more than 10 categories at a time.
 
 ## Pre-zooming axes
+
+> **Important:** A value or date axis zooms to fit the data when the other axis is a category or date axis, which undoes its pre-zoom. Set `autoZoom: false` on the axis you pre-zoom: the date axis of a timeline (dates on X, categories on Y), or the value axis of a date or category chart.
 
 ### Relative pre-zoom
 

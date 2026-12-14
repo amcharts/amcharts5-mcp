@@ -1,7 +1,7 @@
 ---
 title: "Value axis"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/value-axis/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Value axis is used for plotting numeric values.
@@ -496,13 +496,13 @@ yAxis.zoomToValues(100, 200);
 
 ### Pre-zooming
 
-Once data is loaded on some series the axis gets its scope of values from, we can use `zoomToValues` to pre-zoom it to some valuerange:
+Once data is loaded on some series the axis gets its scope of values from, we can use `zoomToValues` to pre-zoom it to some value range:
 
 TypeScript:
 
 ```ts
 series.events.once("datavalidated", function(ev) {
-  ev.target.get("xAxis").zoomToValues(100, 200);
+  ev.target.get("yAxis").zoomToValues(100, 200);
 });
 ```
 
@@ -510,11 +510,13 @@ JavaScript:
 
 ```js
 series.events.once("datavalidated", function(ev) {
-  ev.target.get("xAxis").zoomToValues(100, 200);
+  ev.target.get("yAxis").zoomToValues(100, 200);
 });
 ```
 
-Read more about pre-zooming using series events in "[XY chart axes: Pre-zooming axes](https://docs.amcharts.com/v5/charts/xy-chart/zoom-and-pan/#pre-zooming-axes)".
+If the other axis is a category or date axis, also set `autoZoom: false` on the value axis. Otherwise it zooms to fit the data and the pre-zoom is lost.
+
+Read more about pre-zooming using series events in "[Zoom and pan: Pre-zooming axes](https://docs.amcharts.com/v5/charts/xy-chart/zoom-and-pan/#pre-zooming-axes)".
 
 ## Syncing grid
 

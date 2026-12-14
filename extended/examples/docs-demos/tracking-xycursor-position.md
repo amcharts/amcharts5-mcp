@@ -2,7 +2,7 @@
 title: "Tracking XYCursor position"
 source: "https://docs.amcharts.com/embeds/v5/tracking-xycursor-position/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 docsPages: ["charts/xy-chart/cursor"]
 ---
 
@@ -134,7 +134,7 @@ cursor.events.on("cursormoved", function (ev) {
   var y = ev.target.getPrivate("positionY");
 
   var dateX = xAxis.positionToDate(xAxis.toAxisPosition(x));
-  var valueY = yAxis.positionToValue(xAxis.toAxisPosition(y));
+  var valueY = yAxis.positionToValue(yAxis.toAxisPosition(y));
   console.log(dateX, valueY);
 });
 ```

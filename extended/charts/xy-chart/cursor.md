@@ -1,7 +1,7 @@
 ---
 title: "Cursor"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/cursor/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Cursor is an optional functional component of an XY chart. It can be used to display crosshair over the hover/touch area, tooltips for some or all nearby series data items, as well as tooltips on axes.
@@ -452,33 +452,9 @@ For a complete list of events supported by `XYCursor`, check its [class referenc
 
 We can use cursor's `cursormoved` event to invoke custom handler whenever cursor position on the plot area changes.
 
-In event handler we can access its [private properties](https://docs.amcharts.com/v5/concepts/settings/#private-settings) `positionX` and `positionY` wich in turn can be converted to real position on axis using axis' methods:
+In the event handler we can access its [private properties](https://docs.amcharts.com/v5/concepts/settings/#private-settings) `positionX` and `positionY`.
 
-TypeScript:
-
-```ts
-cursor.events.on("cursormoved", function(ev) {
-  let x = ev.target.getPrivate("positionX");
-  let y = ev.target.getPrivate("positionY");
-  
-  let dateX = xAxis.positionToDate(x);
-  let valueY = yAxis.positionToValue(y);
-});
-```
-
-JavaScript:
-
-```js
-cursor.events.on("cursormoved", function(ev) {
-  var x = ev.target.getPrivate("positionX");
-  var y = ev.target.getPrivate("positionY");
-  
-  var dateX = xAxis.positionToDate(x);
-  var valueY = yAxis.positionToValue(y);
-});
-```
-
-Please note, that the above will work correctly only when axis is fully zoomed out. To be on the safe side, and account for zoomed-in sates, we should also use axis' `toAxisPosition()` method:
+These are positions on the plot area. Each axis' `toAxisPosition()` method converts them to positions on that axis, accounting for its zoom and direction. Then we can get the date or value:
 
 TypeScript:
 
@@ -488,7 +464,7 @@ cursor.events.on("cursormoved", function(ev) {
   let y = ev.target.getPrivate("positionY");
   
   let dateX = xAxis.positionToDate(xAxis.toAxisPosition(x));
-  let valueY = yAxis.positionToValue(xAxis.toAxisPosition(y));
+  let valueY = yAxis.positionToValue(yAxis.toAxisPosition(y));
 });
 ```
 
@@ -500,7 +476,7 @@ cursor.events.on("cursormoved", function(ev) {
   var y = ev.target.getPrivate("positionY");
   
   var dateX = xAxis.positionToDate(xAxis.toAxisPosition(x));
-  var valueY = yAxis.positionToValue(xAxis.toAxisPosition(y));
+  var valueY = yAxis.positionToValue(yAxis.toAxisPosition(y));
 });
 ```
 
@@ -547,7 +523,7 @@ TypeScript:
 
 ```ts
 cursor.set("positionX", xAxis.get("renderer").toGlobalPosition(
-  xAxis.dateToPosition(new Date(2021, 6, 12))
+  xAxis.dateToPosition(new Date(2021, 6, 12, 12))
 ));
 ```
 
@@ -555,9 +531,11 @@ JavaScript:
 
 ```js
 cursor.set("positionX", xAxis.get("renderer").toGlobalPosition(
-  xAxis.dateToPosition(new Date(2021, 6, 12))
+  xAxis.dateToPosition(new Date(2021, 6, 12, 12))
 ));
 ```
+
+Use the middle of the interval, e.g. noon for daily data. At midnight, the series' tooltip shows the day before.
 
 Setting cursor position requires respective axes to have a scale.
 
@@ -588,6 +566,26 @@ series.events.on("datavalidated", function() {
 ```
 
 Example: [Setting xycursor position](https://docs.amcharts.com/embeds/v5/setting-xycursor-position/). Its code: get_example(path: "examples/docs-demos/setting-xycursor-position").
+
+A value axis can still adjust its scale after `datavalidated`. To place the cursor on a specific value, we need to wait until the chart is drawn:
+
+TypeScript:
+
+```ts
+let listener = root.events.onDebounced("frameended", function() {
+  listener.dispose();
+  cursor.set("positionX", xAxis.toGlobalPosition(xAxis.valueToPosition(60)));
+}, 100);
+```
+
+JavaScript:
+
+```js
+var listener = root.events.onDebounced("frameended", function() {
+  listener.dispose();
+  cursor.set("positionX", xAxis.toGlobalPosition(xAxis.valueToPosition(60)));
+}, 100);
+```
 
 ## Syncing cursors
 
