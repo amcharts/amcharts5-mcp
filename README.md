@@ -270,7 +270,7 @@ Neither the hosted server nor the npm package needs an account or asks for perso
   - **Sessions:** `/mcp` has no sessions and keeps no request content. The older `/sse` endpoint keeps a small session record, without the messages or tool arguments your AI app sends, and deletes it 24 hours after the session's last request.
   - **Logs:** Workers invocation logs are off, so the server doesn't log every request. It runs on Cloudflare Workers, and Cloudflare processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, full URL and request ID, but not its body or tool arguments.
 - **npm package:** it runs on your computer over stdio and sends nothing to amCharts or anyone else.
-- **Policy and questions:** see the [amCharts privacy policy](https://www.amcharts.com/privacy-policy/), or write to contact@amcharts.com.
+- **Policy and questions:** see the [amCharts privacy policy](https://www.amcharts.com/privacy-policy/), or write to info@amcharts.com.
 
 ## License
 
