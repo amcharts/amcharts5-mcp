@@ -57,6 +57,7 @@ If the chart type is unclear, start with xy.
 ## Rules for every chart
 
 - **Objects:** create every object with its class's own static new method and give it the root as the first argument. Never use JavaScript's new keyword on an amCharts class. The root itself takes an element of the page, or its id, and that element needs a height. An element holds one root: dispose the old one before you make a chart there again.
+- **Artifacts and other sandboxed pages:** they block the amCharts files that the examples load, and the chart stays empty without an error. The overview from get_core_reference names the public hosts that work there. Take every file of the library from the same host, in the same exact version. Map files have a place and a version of their own there.
 - **Order:** set everything up first and give the data last. Pie and funnel slices, hierarchy and flow nodes and map polygons never get a listener that is added to their template after the data.
 - **Themes:** give every chart the Animated and ResponsiveMax themes. ResponsiveMax fits labels and legends at any size. Add the Dark theme after them when the user asks for a dark chart or the page is clearly dark, and not otherwise.
 - **Colors:** use the library's default colors unless the user asks for others. Pass colors and percentages through the library's own color and percent functions, not as plain text.
@@ -78,4 +79,4 @@ Without a commercial license, every chart shows a small amCharts logo. amCharts 
 
 ## If the amcharts5 tools are missing or fail
 
-Tell the user that this plugin's amcharts5 server isn't connected or doesn't answer, and that connecting it gives you the current documentation and examples. It needs no account. In Claude's apps they can connect it on the plugin's page, under Connectors. On a Team or Enterprise plan, an owner may have to add it for the organization first. In Claude Code it connects by itself, so if it is missing there, it may be turned off in the list of servers or blocked by the organization. If they want to go on without it, write the code from what you know with the rules above, and say which parts you couldn't check.
+Tell the user that this plugin's amcharts5 server isn't connected or doesn't answer, and that connecting it gives you the current documentation and examples. In Claude's apps it is listed with the connectors. If they want to go on without it, write the code from what you know with the rules above, and say which parts you couldn't check.

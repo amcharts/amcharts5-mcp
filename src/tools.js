@@ -453,7 +453,19 @@ export function registerTools(server, content) {
     let text = `# ${ex.title}\n`;
     text += `*Category: ${ex.category}*\n`;
     if (ex.source) text += `*Source: ${ex.source}*\n`;
-    return text + `\n${withoutTitle(ex.content, ex.title)}`;
+    return text + `\n${withoutTitle(ex.content, ex.title).trimEnd()}${npmCdnNote(ex.content)}`;
+  }
+
+  // Where the files of an example are for a page that can't load them from
+  // cdn.amcharts.com (Claude's artifacts block it without an error). The address,
+  // with its version, is the one in the references.
+  function npmCdnNote(code) {
+    if (!code.includes("https://cdn.amcharts.com/lib/5/") || code.includes("cdn.jsdelivr.net")) return "";
+    const base = docs.get("xy")?.content.match(/https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5@[\d.]+\/dist\//)?.[0];
+    if (!base) return "";
+    const maps = code.includes("https://cdn.amcharts.com/lib/5/geodata/") && content.geodata?.npmCdnBase
+      ? ` Map files are under \`${content.geodata.npmCdnBase}\`, at the same path as below \`geodata/\`.` : "";
+    return `\n\n**In a page that blocks cdn.amcharts.com** (Claude artifacts and other AI sandboxes, strict CSPs) the chart stays empty. The same files are under \`${base}\`, e.g. \`${base}index.js\`. Use one version for all of them.${maps}`;
   }
 
   // An example with what to watch for when adapting its code (a JSON config has no code)

@@ -9,9 +9,7 @@ It covers every chart type in the library: line, column, area, candlestick and s
 
 ## Connecting the server
 
-The server comes with the plugin and needs no account. In Claude Code it connects by itself.
-
-In Claude's apps, open the plugin's page after you add the plugin and look under Connectors. If the amCharts connector isn't shown as connected, connect it there. On Team and Enterprise plans, an owner adds it for the organization first, and then you connect it yourself.
+The server is part of the plugin and needs no account. In Claude's apps, look under Connectors on the plugin's page: if the amCharts connector isn't connected yet, connect it there. On Team and Enterprise plans, an owner does this for the organization first, and then each person connects it for themselves. Elsewhere it connects by itself.
 
 Without the server, the assistant has only the short guide, not the documentation and examples.
 

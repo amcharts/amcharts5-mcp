@@ -1677,6 +1677,24 @@ const tests = [
     },
     label: "the Claude plugin's skill — every tool and chart reference it names exists, and no chart reference is left out",
   },
+  {
+    // Claude's artifacts block cdn.amcharts.com without an error
+    send: { jsonrpc: "2.0", id: 223, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "stacked column" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const version = JSON.parse(readFileSync(`${ROOT}/package.json`, "utf8")).devDependencies["@amcharts/amcharts5"];
+      return text.includes(`https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@${version}/dist/index.js`) && !text.includes("Map files are under") ? "PASS" : "FAIL";
+    },
+    label: "get_quick_start, a demo — says where its files are for a page that blocks cdn.amcharts.com",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 224, method: "tools/call", params: { name: "get_example", arguments: { path: "maps/drill-down-map" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return /cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5@[\d.]+\/dist\/index\.js/.test(text) && /Map files are under `https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5-geodata@[\d.]+\/dist\/`/.test(text) ? "PASS" : `FAIL (${text.slice(-600)})`;
+    },
+    label: "get_example, a map — the same, with the place of the map files",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every

@@ -68,6 +68,7 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 
 - **Keep it short and lasting.** Write what stays true from release to release: when to use amCharts, which tool to call for what, the rules for every chart. Details go into the full skill, which the server has.
 - **No code and no addresses.** `npm test` finds most of what the directory refuses, and fails when the texts grow over 12 kB. Only the directory's own scan is proof.
+- **True on the live server.** The plugin is published apart from the server, so its texts name only what the live server has. `npm test` checks the names against this branch's server only.
 - **Change it rarely.** The plugin has its own version, `PLUGIN_VERSION` in `scripts/build-plugin.js`. Raise it when one of its texts changes; a server release alone needs no new plugin version.
 
 ## Making changes

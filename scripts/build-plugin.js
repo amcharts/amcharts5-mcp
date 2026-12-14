@@ -30,6 +30,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "fs";
+import { execFileSync } from "child_process";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
 
@@ -40,7 +41,7 @@ const check = process.argv.includes("--check");
 
 // The plugin has its own version, not the server's: raise it when one of the
 // handwritten files or the manifest changes, and only then publish the plugin.
-const PLUGIN_VERSION = "2.0.1";
+const PLUGIN_VERSION = "2.0.2";
 
 // The handwritten files together. In test scans the directory refused 455 kB
 // of text and held a file of 42 kB; short is also what the skill is for.
@@ -100,6 +101,8 @@ const REFUSED = [
   ["a command option", /(?<![\w-])--?[A-Za-z]\w*/g],
   ["a package or account name", /(?<!\w)@\w+/g],
   ["a word about commands, packages, settings files or agents", /\b(\w*install\w*|download\w*|config\w*|curl|sudo|git|brew|shell|bash|terminal|commands?|npm|npx|yarn|pnpm|pip|packages?|settings?|credentials?|secrets?|tokens?|passwords?|hooks?|agents?|subagents?)\b/gi],
+  // 2.0.1 was refused ("install") for a paragraph that had these; which of them did it isn't known
+  ["wording that may read as an install step", /\bClaude Code\b|\badd(?:s|ed|ing)? (?:it|the (?:plugin|server|connector))\b/gi],
 ];
 const refused = HANDWRITTEN.filter((rel) => existsSync(join(PLUGIN, rel))).flatMap((rel) =>
   read(join(PLUGIN, rel)).split("\n").flatMap((line, i) =>
@@ -113,6 +116,18 @@ const same = (path, contents) =>
 
 const bytes = HANDWRITTEN.filter((rel) => existsSync(join(PLUGIN, rel))).reduce((sum, rel) => sum + Buffer.byteLength(read(join(PLUGIN, rel))), 0);
 
+// The last version sent to the directory, when this clone has its branch: other
+// contents need another version number, or the directory sees no update.
+function changedWithoutVersion() {
+  const sent = (rel) => execFileSync("git", ["show", `origin/plugin-release:plugin/${rel}`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    if (JSON.parse(sent(".claude-plugin/plugin.json")).version !== PLUGIN_VERSION) return [];
+    return [...files.keys(), ...HANDWRITTEN].filter((rel) => !same(join(PLUGIN, rel), sent(rel)));
+  } catch {
+    return []; // no such branch here, e.g. in a shallow clone
+  }
+}
+
 if (check) {
   const stale = [...files].filter(([rel, contents]) => !same(join(PLUGIN, rel), contents)).map(([rel]) => rel);
   const missing = HANDWRITTEN.filter((rel) => !existsSync(join(PLUGIN, rel)));
@@ -123,7 +138,9 @@ if (check) {
   if (refused.length) console.error("The plugin directory refuses a changed text with these in it. Say it in plain words:");
   for (const r of refused) console.error(`  ${r}`);
   if (bytes > MAX_BYTES) console.error(`The plugin's handwritten files have ${bytes} bytes, over the limit of ${MAX_BYTES}. The directory refuses a plugin with too much text; details belong in the full skill, which the server has.`);
-  if (stale.length || missing.length || extra.length || refused.length || bytes > MAX_BYTES) process.exit(1);
+  const unversioned = changedWithoutVersion();
+  if (unversioned.length) console.error(`Version ${PLUGIN_VERSION} is already on the branch plugin-release with other contents. Raise PLUGIN_VERSION in scripts/build-plugin.js. Changed: ${unversioned.join(", ")}`);
+  if (stale.length || missing.length || extra.length || refused.length || unversioned.length || bytes > MAX_BYTES) process.exit(1);
   console.log(`plugin/ is up to date (version ${PLUGIN_VERSION}).`);
 } else {
   for (const [rel, contents] of files) {
