@@ -36,7 +36,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 
   A reference over `OVERVIEW_CAP` (12,000 characters) comes as an overview: its first sections, and a list of the rest for `get_section`.
 - **Docs and reference:**
-  - `get_doc`: a docs page or a skill file;
+  - `get_doc`: a docs page or a skill file. A section with no page of its own (`tutorials`, `charts`), or only a stub (`concepts`), gives the names of its pages, so an assistant can find a tutorial whose words a search doesn't share;
   - `get_api_reference`: one class or interface.
 - **Examples:**
   - `list_examples`, `get_example`: by path, by name, or by amcharts.com demo or docs embed address;
@@ -59,6 +59,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 - **Units:**
   - A skill section is one unit. A section over `SPLIT_OVER` (6,000 characters) is searched by its `###` subsections, and a hit names its parent section.
   - Docs demos rank at half weight, so they don't crowd out the skill and the amcharts.com demos on shared words. They still come first when searched by name.
+  - A tutorial (`extended/tutorials/`) has a long title that names one task. Its title counts by the share of it that the query covers (rare words weigh more), and the page ranks at 0.9 of a docs page's weight, so a general question gets the topic's own page first.
 - **Order:** the skill gets a small boost on near-ties. Further sections of the same doc count a little less each, so one page can't fill the results.
 
 ## Hosted server

@@ -2,11 +2,11 @@
 title: "Syncing axis widths across multiple charts"
 source: "https://docs.amcharts.com/embeds/v5/syncing-axis-widths-across-multiple-charts/"
 category: "docs-demos"
-scraped: "2026-11-25"
-docsPages: ["charts/xy-chart/axes/value-axis"]
+scraped: "2026-12-14"
+docsPages: ["charts/xy-chart/axes/value-axis","tutorials/syncing-axis-widths-across-multiple-charts"]
 ---
 
-A demo from the docs page "Value axis" (get_doc(path: "charts/xy-chart/axes/value-axis")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
+A demo from the docs pages "Value axis" (get_doc(path: "charts/xy-chart/axes/value-axis")) and "Syncing axis widths across multiple charts" (get_doc(path: "tutorials/syncing-axis-widths-across-multiple-charts")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
 
 ## JavaScript
 

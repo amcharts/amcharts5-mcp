@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { CHART_TYPE_MAP, chartKeyOf, extractImportBlock, firstMatchIndex, lineMatchCount, rankContent, recipeOf, searchDocs, singularOf, SPLIT_OVER, splitSubsections } from "./content.js";
 import { listGeodata } from "./geodata.js";
+import { REPLACED_TUTORIALS } from "./replaced-tutorials.js";
 
 // Every tool only reads the bundled content (skill, docs, examples, reference,
 // geodata index): no writes, no network, no side effects, same answer for the
@@ -71,7 +72,7 @@ export const SERVER_INSTRUCTIONS = `amCharts 5 docs, examples and API reference.
 
 Before writing amCharts 5 code, look it up here: the API differs from amCharts 4 and may be newer than what you remember.
 - A chart: get_quick_start with the chart type ("gauge", "stacked column", "map") returns a working example. With a framework ("react", "vue") it returns how to use amCharts there.
-- A feature or setting: search_all, then get_section or get_api_reference.
+- A feature or setting: search_all, then get_section or get_api_reference. get_doc("tutorials") lists how-tos.
 - A demo's full code: get_example.
 
 CDN URLs with a version in them (npm CDNs, cdnjs): use one exact version for every file. A version the project or app sets comes first. Otherwise use the newest (https://registry.npmjs.org/@amcharts/amcharts5/latest) if you can fetch it, or the one in the pages here.
@@ -84,6 +85,9 @@ Three common mistakes:
 // An amcharts.com address in a text: a demo, a docs page, the docs' new host
 // (Markdown around it, a code span's backtick or bold's asterisks, ends it)
 const AMCHARTS_LINK = /(?:https?:\/\/)?(?:[\w-]+\.)*amcharts\.com\/[^\s)"'<>\]`*]*/gi;
+
+// A section's page shorter than this only says to use the site's menu
+const STUB_PAGE = 500;
 
 // User text echoed back in a reply, capped so a huge query can't balloon it
 const echo = (s) => { s = String(s ?? ""); return s.length > 200 ? s.slice(0, 200) + "…" : s; };
@@ -391,6 +395,8 @@ export function registerTools(server, content) {
     if (docs.has(skillKey)) return { doc: docs.get(skillKey), label: `skill/${skillKey}` };
     const extKey = key.startsWith("extended/") ? key.slice("extended/".length) : key;
     if (extendedDocs.has(extKey)) return { doc: extendedDocs.get(extKey), label: `extended/${extKey}` };
+    // A tutorial by its name alone, as get_doc("tutorials") lists them
+    if (extendedDocs.has(`tutorials/${extKey}`)) return { doc: extendedDocs.get(`tutorials/${extKey}`), label: `extended/tutorials/${extKey}` };
     // Case-insensitive skill fallback ("skill" → "SKILL", "Xy" → "xy").
     const lower = skillKey.toLowerCase();
     for (const [name, doc] of docs) {
@@ -509,6 +515,26 @@ export function registerTools(server, content) {
     return `# Quick Start: ${demo.title}\n*(source: the amCharts demo get_example(path: "${demo.key}"))*\n\n${body}${WHEN_ADAPTING}${more}`;
   }
 
+  // What to use instead of a tutorial this server leaves out, or null
+  function replacedTutorial(key) {
+    const name = key.toLowerCase().replace(/^(?:extended\/)?tutorials\//, "");
+    const instead = Object.hasOwn(REPLACED_TUTORIALS, name) && REPLACED_TUTORIALS[name];
+    return instead ? `The tutorial "${name}" isn't on this server. Instead, ${instead}` : null;
+  }
+
+  // The pages under a docs section, by path: "tutorials" → adding-
+  // watermarks-to-charts, … The names say what each page is about, so a list of them
+  // finds a page whose words a search doesn't share. Null for a path that
+  // isn't a section; the API reference has its own tool.
+  function sectionPages(key) {
+    const section = key.toLowerCase().replace(/^extended\//, "");
+    if (!section || /^(?:reference|skill)(?:\/|$)/.test(section)) return null;
+    const names = [...extendedDocs.keys()].filter((k) => k.startsWith(`${section}/`)).map((k) => k.slice(section.length + 1)).sort();
+    if (!names.length) return null;
+    return `# The pages in "${section}" (${names.length})\n\n` +
+      `Open one with get_doc(path: "${section}/<name>"), e.g. "${section}/${names[0]}".\n\n${names.join("\n")}`;
+  }
+
   // A link someone pasted (Figma, for one, invites "a link from amCharts" as
   // context): the first amcharts.com address in a text that is a demo or a
   // docs page, and which call gets what it points to. Null when there is none
@@ -551,6 +577,9 @@ export function registerTools(server, content) {
     }
     if (!key) return `${link} is the amCharts 5 docs home: get_core_reference gives the essentials, list_chart_types the chart types, search_all anything else.`;
     const resolved = resolveDoc(key);
+    if ((!resolved || resolved.doc.content.length < STUB_PAGE) && sectionPages(key)) return `${link} is a section of the amCharts 5 docs: get_doc(path: "${key}") lists its pages.`;
+    const instead = replacedTutorial(key);
+    if (instead) return instead;
     if (!resolved) return `${link} is a docs page this server doesn't have; search_all with the page's topic finds the nearest content.`;
     const { doc, label } = resolved;
     // A section anchor, new ("#date-formats") or old ("#Date_formats"): the heading it names
@@ -986,7 +1015,7 @@ export function registerTools(server, content) {
     "get_doc",
     {
       title: "Get doc page",
-      description: "Get a full documentation page — an extended doc by path, or a skill file by 'skill/<name>'. Paths are the source labels that search_docs and search_all print.",
+      description: "Get a full documentation page — an extended doc by path, or a skill file by 'skill/<name>'. Paths are the source labels that search_docs and search_all print. A section's name lists its pages: 'tutorials' lists about 170 short how-tos ('adding-watermarks-to-charts', 'using-axis-ranges-to-highlight-weekends'), worth a look when a search misses.",
       inputSchema: {
         path: z.string().describe("Doc path, e.g. 'charts/xy-chart/cursor', 'concepts/events', 'getting-started/integrations/react', 'reference/xycursor' (per-class API), or a skill file such as 'skill/SKILL.md' / 'skill/xy'. A docs address works too ('https://docs.amcharts.com/v5/concepts/events/', its '.md', or the older www.amcharts.com/docs/v5/ form); a demo address returns that demo's example. A class's full settings and defaults are in its API reference (get_api_reference)."),
       },
@@ -1001,14 +1030,18 @@ export function registerTools(server, content) {
       const resolved = key.startsWith("skill/")
         ? resolveDoc(key)
         : (extendedDocs.has(key) ? { doc: extendedDocs.get(key), label: `extended/${key}` } : resolveDoc(key));
+      // A section ("tutorials", "concepts"): its pages, when it has no page of
+      // its own or one that only says to use the site's menu
+      const pages = (!resolved || resolved.doc.content.length < STUB_PAGE) && sectionPages(key === "tutorial" ? "tutorials" : key);
+      if (pages) return { content: [{ type: "text", text: pages }] };
       if (!resolved) {
-        const pointer = linkPointer(docPath);
+        const pointer = linkPointer(docPath) || replacedTutorial(key);
         if (pointer) return { content: [{ type: "text", text: pointer }] };
         // List available top-level paths
         const paths = [...extendedDocs.keys()];
         const topLevel = [...new Set(paths.map(p => p.split("/")[0]))].sort();
         return {
-          content: [{ type: "text", text: `Doc "${key}" not found.\n\nAvailable top-level sections: skill, ${topLevel.join(", ")}\n\nSkill files: ${[...docs.keys()].map(k => `skill/${k}`).join(", ")}\n\nUse search_all to find the right path.` }],
+          content: [{ type: "text", text: `Doc "${key}" not found.\n\nAvailable top-level sections: skill, ${topLevel.join(", ")}\n\nSkill files: ${[...docs.keys()].map(k => `skill/${k}`).join(", ")}\n\nget_doc on "charts", "concepts" or "tutorials" lists that section's pages; search_all finds one by its words.` }],
         };
       }
       const { doc, label } = resolved;
@@ -1120,6 +1153,12 @@ export function registerTools(server, content) {
       if (matching.length === 0) {
         const cats = [...new Set([...examples.values()].map(e => e.category))].sort();
         return { content: [{ type: "text", text: `No examples in category "${echo(category)}".\n\nAvailable: ${cats.join(", ")}` }] };
+      }
+
+      // The docs pages' demos are many, and their names say what their titles do
+      if (cat === DOCS_DEMOS) {
+        const names = matching.map(([key]) => key.split("/").pop()).sort();
+        return { content: [{ type: "text", text: `# ${cat} examples (${names.length})\n\nThe demos of the docs pages and tutorials. Get one's full code with get_example(path: "examples/${cat}/<name>").\n\n${names.join("\n")}` }] };
       }
 
       let text = `# ${matching[0][1].category} examples (${matching.length})\n\n`;

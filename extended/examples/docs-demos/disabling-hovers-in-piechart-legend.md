@@ -2,11 +2,11 @@
 title: "Disabling hovers in PieChart legend"
 source: "https://docs.amcharts.com/embeds/v5/disabling-hovers-in-piechart-legend/"
 category: "docs-demos"
-scraped: "2026-11-25"
-docsPages: ["concepts/legend"]
+scraped: "2026-12-14"
+docsPages: ["concepts/legend","tutorials/disabling-hover-in-a-legend-of-a-pie-chart"]
 ---
 
-A demo from the docs page "Legend" (get_doc(path: "concepts/legend")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
+A demo from the docs pages "Legend" (get_doc(path: "concepts/legend")) and "Disabling hover in a legend of a Pie Chart" (get_doc(path: "tutorials/disabling-hover-in-a-legend-of-a-pie-chart")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
 
 ## JavaScript
 

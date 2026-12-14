@@ -1,0 +1,219 @@
+---
+title: "Line Chart Adding Data Every Second (grouped data)"
+source: "https://docs.amcharts.com/embeds/v5/line-chart-adding-data-every-second-grouped-data/"
+category: "docs-demos"
+scraped: "2026-12-14"
+docsPages: ["tutorials/line-chart-adding-data-every-second"]
+---
+
+A demo from the docs page "Line chart adding data every second" (get_doc(path: "tutorials/line-chart-adding-data-every-second")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
+
+## JavaScript
+
+```javascript
+/**
+ * ---------------------------------------
+ * This demo was created using amCharts 5.
+ *
+ * For more information visit:
+ * https://www.amcharts.com/
+ *
+ * Documentation is available at:
+ * https://docs.amcharts.com/v5/
+ * ---------------------------------------
+ */
+
+// Create root element
+// https://docs.amcharts.com/v5/getting-started/#root-element
+var root = am5.Root.new("chartdiv");
+
+// Set themes
+// https://docs.amcharts.com/v5/concepts/themes/
+root.setThemes([am5themes_Animated.new(root)]);
+
+// Generate random data
+var value = 100;
+
+function generateChartData() {
+  var chartData = [];
+  var firstDate = new Date();
+  firstDate.setDate(firstDate.getDate() - 1000);
+  firstDate.setHours(0, 0, 0, 0);
+
+  for (var i = 0; i < 1000; i++) {
+    var newDate = new Date(firstDate);
+    newDate.setSeconds(newDate.getSeconds() + i);
+
+    value += (Math.random() < 0.5 ? 1 : -1) * Math.random() * 10;
+
+    chartData.push({
+      date: newDate.getTime(),
+      value: value
+    });
+  }
+  return chartData;
+}
+
+var data = generateChartData();
+
+// Create chart
+// https://docs.amcharts.com/v5/charts/xy-chart/
+var chart = root.container.children.push(
+  am5xy.XYChart.new(root, {
+    focusable: true,
+    panX: true,
+    panY: true,
+    wheelX: "panX",
+    wheelY: "zoomX",
+    pinchZoomX: true
+  })
+);
+
+var easing = am5.ease.linear;
+
+// Create axes
+// https://docs.amcharts.com/v5/charts/xy-chart/axes/
+var xAxis = chart.xAxes.push(
+  am5xy.DateAxis.new(root, {
+    maxDeviation: 0.5,
+    groupData: true,
+    extraMax: 0.1, // this adds some space in front
+    extraMin: -0.1, // this removes some space form th beginning so that the line would not be cut off
+    baseInterval: {
+      timeUnit: "second",
+      count: 1
+    },
+
+    renderer: am5xy.AxisRendererX.new(root, {
+      minGridDistance: 70
+    }),
+
+    tooltip: am5.Tooltip.new(root, {})
+  })
+);
+
+var yAxis = chart.yAxes.push(
+  am5xy.ValueAxis.new(root, {
+    renderer: am5xy.AxisRendererY.new(root, {})
+  })
+);
+
+// Add series
+// https://docs.amcharts.com/v5/charts/xy-chart/series/
+var series = chart.series.push(
+  am5xy.LineSeries.new(root, {
+    name: "Series 1",
+    xAxis: xAxis,
+    yAxis: yAxis,
+    valueYField: "value",
+    valueXField: "date",
+    tooltip: am5.Tooltip.new(root, {
+      pointerOrientation: "horizontal",
+      labelText: "{valueY}"
+    })
+  })
+);
+
+series.data.setAll(data);
+
+// create bullet
+var container = chart.plotContainer.children.push(am5.Container.new(root, {}));
+var circle0 = container.children.push(
+  am5.Circle.new(root, {
+    radius: 5,
+    fill: am5.color(0xff0000)
+  })
+);
+
+var circle1 = container.children.push(
+  am5.Circle.new(root, {
+    radius: 5,
+    fill: am5.color(0xff0000)
+  })
+);
+
+circle1.animate({
+  key: "radius",
+  to: 20,
+  duration: 1000,
+  easing: am5.ease.out(am5.ease.cubic),
+  loops: Infinity
+});
+
+circle1.animate({
+  key: "opacity",
+  to: 0,
+  from: 1,
+  duration: 1000,
+  easing: am5.ease.out(am5.ease.cubic),
+  loops: Infinity
+});
+
+root.events.on("framestarted", function () {
+  var lastDataItem = series.dataItems[series.dataItems.length - 1];
+  var point = lastDataItem.get("point");
+  if (point) {
+    container.setAll({
+      x: point.x,
+      y: point.y
+    });
+  }
+});
+
+// Add cursor
+// https://docs.amcharts.com/v5/charts/xy-chart/cursor/
+var cursor = chart.set(
+  "cursor",
+  am5xy.XYCursor.new(root, {
+    xAxis: xAxis
+  })
+);
+
+cursor.lineY.set("visible", false);
+
+// Update data every second
+setInterval(function () {
+  addData();
+}, 1000);
+
+function addData() {
+  // add data to the main data set
+  var mainDataSet = series.mainDataItems;
+  var lastDataItem = mainDataSet[mainDataSet.length - 1];
+
+  var lastValue = lastDataItem.get("valueY");
+  var newValue = value + (Math.random() < 0.5 ? 1 : -1) * Math.random() * 5;
+  var lastDate = new Date(lastDataItem.get("valueX"));
+  var time = am5.time.add(new Date(lastDate), "second", 1).getTime();
+  //series.data.removeIndex(0);
+  series.data.push({
+    date: time,
+    value: newValue
+  });
+}
+
+// Make stuff animate on load
+// https://docs.amcharts.com/v5/concepts/animations/
+chart.appear(1000, 100);
+```
+
+## HTML
+
+```html
+<div id="chartdiv"></div>
+```
+
+## CSS
+
+```css
+#chartdiv {
+  width: 100%;
+  height: 95vh;
+}
+```
+
+## Required resources
+
+- https://cdn.amcharts.com/lib/5/index.js
+- https://cdn.amcharts.com/lib/5/xy.js
+- https://cdn.amcharts.com/lib/5/themes/Animated.js

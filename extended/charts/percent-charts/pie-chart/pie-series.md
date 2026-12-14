@@ -1,7 +1,7 @@
 ---
 title: "Pie series"
 source: "https://docs.amcharts.com/v5/charts/percent-charts/pie-chart/pie-series/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial is about configuring various aspects of a pie series appearance.
@@ -280,26 +280,32 @@ series.labels.template.setAll({
 
 ### Labels inside the slice
 
-We can set `inside` setting to `true` on the label template, if we want the labels to appear inside the slice.
+If we want the labels to appear inside the slice, we can set `alignLabels: false` on the series and `inside: true` on the label template. Labels that are aligned into columns (the default) stay outside.
 
-If we do so, the `radius` setting will revert: it will mean radius in pixels inwards, rather than outwards from the slice's outer edge.
+`radius` then counts inwards: it's the distance in pixels from the slice's outer edge to the middle of the label. A long label can still reach past the edge. If it does, shorten its text, or use [circular](#circular-labels) or [radial](#radial-labels) labels.
+
+Ticks aren't needed for such labels, so we can hide them.
 
 TypeScript:
 
 ```ts
+series.set("alignLabels", false);
 series.labels.template.setAll({
-  radius: 10,
+  radius: 25,
   inside: true
 });
+series.ticks.template.set("forceHidden", true);
 ```
 
 JavaScript:
 
 ```js
+series.set("alignLabels", false);
 series.labels.template.setAll({
-  radius: 10,
+  radius: 25,
   inside: true
 });
+series.ticks.template.set("forceHidden", true);
 ```
 
 ### Circular labels

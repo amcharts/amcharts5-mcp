@@ -2,11 +2,11 @@
 title: "Consolidated tooltip"
 source: "https://docs.amcharts.com/embeds/v5/consolidated-tooltip/"
 category: "docs-demos"
-scraped: "2026-11-25"
-docsPages: ["charts/xy-chart/cursor"]
+scraped: "2026-12-14"
+docsPages: ["charts/xy-chart/cursor","tutorials/combining-tooltip-values-from-multiple-series"]
 ---
 
-A demo from the docs page "Cursor" (get_doc(path: "charts/xy-chart/cursor")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
+A demo from the docs pages "Cursor" (get_doc(path: "charts/xy-chart/cursor")) and "Combining tooltip values from multiple series" (get_doc(path: "tutorials/combining-tooltip-values-from-multiple-series")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
 
 ## JavaScript
 

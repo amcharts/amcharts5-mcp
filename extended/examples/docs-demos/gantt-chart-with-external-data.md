@@ -2,11 +2,11 @@
 title: "Gantt Chart with external data"
 source: "https://docs.amcharts.com/embeds/v5/gantt-chart-with-external-data/"
 category: "docs-demos"
-scraped: "2026-11-16"
-docsPages: ["concepts/data"]
+scraped: "2026-12-14"
+docsPages: ["concepts/data","tutorials/gantt-chart-with-external-data"]
 ---
 
-A demo from the docs page "Data" (get_doc(path: "concepts/data")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
+A demo from the docs pages "Data" (get_doc(path: "concepts/data")) and "Gantt chart with external data" (get_doc(path: "tutorials/gantt-chart-with-external-data")). It shows one setting in isolation: for a chart you build, start the themes with `Animated` and `ResponsiveMax`.
 
 ## JavaScript
 

@@ -378,7 +378,7 @@ async function processDemo(demo) {
   // Build the markdown content
   const lines = [
     "---",
-    `title: "${title.replace(/"/g, '\\"')}"`,
+    `title: ${JSON.stringify(title)}`,
     `source: "${url}"`,
     `category: "${category}"`,
     `scraped: "${new Date().toISOString().slice(0, 10)}"`,

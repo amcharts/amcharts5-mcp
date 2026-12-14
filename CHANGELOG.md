@@ -21,7 +21,9 @@ What builders asked for and tripped over in November and December. Each item was
   - Putting the cursor on a value from code, and one tooltip for many lines with `maxTooltipDistance: -1` (xy.md).
   - A gap between stacked segments (xy.md).
 - **Pitfalls 45 to 47:** "EventDispatcher is disposed" from a reused bullet sprite or a tooltip on `columns.template`; ranges take `forceHidden` and `visible` from the axis; bullets aren't inside their series.
-- Docs pages `concepts/exporting/server-side` (rendering charts on a server) and `tutorials/handling-bullet-masking`, with their demos `hiding-unmasked-bullets-by-their-x-coordinate` and `relatively-expanding-axis-scale`.
+- **172 tutorials from the docs** (`extended/tutorials/`), each on one task, such as totals on stacked columns, a "no data" message or a watermark, with over 190 new demos. Every page was checked against amCharts 5.25.1 and its demos run; what was out of date is corrected in the docs too. Ten tutorials that a setting or another page has replaced are left out; asked for one of those, the server says what to use instead.
+- `get_doc("tutorials")` lists the tutorials by name, for when a search doesn't find one. `charts` and `concepts` list their pages the same way; before, they answered "not found" or with the docs site's "use the navigation menu".
+- Docs page `concepts/exporting/server-side` (rendering charts on a server).
 
 ### Changed
 - SKILL.md:
@@ -35,14 +37,18 @@ What builders asked for and tripped over in November and December. Each item was
 - xy.md: opening zoom on the scrollbar, and `autoZoom: false` for a value or date axis opposite a category, date or duration axis, also for a cursor with `behavior: "zoomXY"`; `DateAxis` rounds dates down to its `baseInterval`; yearly points on a `day` axis; line and fill colors go on the series.
 - radar.md: spider charts have their points on the spokes (`grid.template` `location: 0.5`). Gauge labels use `numberFormat` instead of an adapter that also changed the band labels.
 - map.md: polygons with no value say "no data" to screen readers too.
+- `list_examples` gives the docs pages' demos (`docs-demos`) by name only, as there are over 500.
+- Search: on a general question, such as "legend markers", the topic's own page usually comes before the tutorials.
 - `list_geodata`: the two time zone maps are labelled "standard time, no daylight saving".
 - Docs pages re-imported: `getting-started/root-element` has a section on the logo's position (linked from `getting-started/integrations`), `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, and `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn.
 
 ### Fixed
-- pie.md: the example for labels inside the slices left them outside the pie, with all their decimals.
+- Titles with quotation marks in them were cut off at the first one in lists and search.
+- pie.md and the docs copy's pie series page: the example for labels inside the slices left them outside the pie. The one in pie.md also showed all their decimals.
 - The docs copy's accessibility page had the `tabindexOrder` order reversed.
 - The docs copy's cursor page and its demo `tracking-xycursor-position` read the Y value through the X axis, which gave a wrong value. A date given at midnight put the series' tooltip on the day before.
 - The docs copy's zoom page gave the scrollbar the same `start` and `end` as the axis. A vertical scrollbar counts from the top.
+- The docs copy's page on hierarchy link bullets said a bullet sits at the link's start by default; it sits in the middle.
 
 ## [1.11.3] - 2026-12-11
 

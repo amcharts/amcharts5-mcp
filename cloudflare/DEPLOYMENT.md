@@ -60,9 +60,9 @@ from your machine (see [Local development](#local-development)).
 ### 1. Cloudflare account + plan
 
 1. A Cloudflare account.
-2. **Workers Paid ($5/mo) is recommended.** The Worker fits the free plan's size
-   limit (~1.2 MB gzipped vs. the 3 MiB free cap), but full-corpus search can exceed
-   the free plan's 10 ms CPU-per-request limit. Paid removes that risk.
+2. **Workers Paid ($5/mo) is recommended.** The Worker is about 2.9 MiB
+   gzipped, just under the free plan's limit of 3 MiB, and a search can exceed the free
+   plan's 10 ms of CPU per request. Paid raises both limits.
 
 ### 2. Point the Worker at your own host (edit `wrangler.jsonc`)
 

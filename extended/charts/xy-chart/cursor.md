@@ -40,6 +40,8 @@ To enabling zooming using cursor, we can set `behavior` to one of these values:
 | `zoomY`  | Enables vertical selection-zooming.   |
 | `zoomXY` | Enables bi-directional zooming.       |
 
+On a date or category chart, `zoomXY` needs `autoZoom: false` on the value axis. Otherwise, the value axis zooms to fit the data in view, and only the horizontal selection is kept.
+
 TypeScript:
 
 ```ts

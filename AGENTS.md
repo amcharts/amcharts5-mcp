@@ -50,6 +50,7 @@ These cover the skill (SKILL.md, the references, cursorrules), the tool descript
 - **Wrong live pages.** If a live page is wrong for the current release, correct our copy and report it to the docs team (repo amcharts/docs).
 - **Check each import.** Every code line in the page's source (`src/content/docs/v5/<path>.mdx` in amcharts/docs) must be in our copy.
 - **Embedded demos.** The site writes each embedded demo out in full. The importer moves them to `extended/examples/docs-demos/<name>.md` and leaves a `get_example` pointer on the page (`scripts/docs-demos.mjs`).
+- **Tutorials** (`extended/tutorials/`). Check a tutorial against the current release before importing it: its demo runs, and no setting does the same job now. The ones we leave out are in `src/replaced-tutorials.js`, each with what to use instead.
 - **Old links.** Links to the old `www.amcharts.com/docs/v5/` addresses are rewritten by `scripts/docs-links.cjs`; `npm test` fails on any that remain.
 
 ## The amcharts.com demos (`extended/examples/<category>/`)

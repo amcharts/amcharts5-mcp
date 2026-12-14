@@ -1,7 +1,7 @@
 ---
 title: "Hierarchy link bullets"
 source: "https://docs.amcharts.com/v5/charts/hierarchy/hierarchy-link-bullets/"
-scraped: "2026-11-16"
+scraped: "2026-12-14"
 ---
 
 > This tutorial will show how we can add bullets to links on linked hierarchy charts like Force-directed and Tree.
@@ -46,25 +46,25 @@ This will add a bullet on each link in series.
 
 ## Location within link
 
-By default, bullets will appear at the start of the link.
+By default, bullets will appear in the middle of the link.
 
 We can use bullet's setting `locationX` to specify relative location within the span of the link.
 
-It accepts numeric values from `0` (one, which means beginning of the link) and `1` (one, which means end of the link).
+It accepts numeric values from `0` (beginning of the link) to `1` (end of the link).
 
-The following will place bullets in the middle of a link:
+The following will place bullets closer to the start of a link:
 
 TypeScript:
 
 ```ts
 series.linkBullets.push(function(root, source, target) {
   return am5.Bullet.new(root, {
+    locationX: 0.2,
     sprite: am5.Label.new(root, {
       text: "Link",
       fill: am5.color(0x000000),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });
@@ -75,12 +75,12 @@ JavaScript:
 ```js
 series.linkBullets.push(function(root, source, target) {
   return am5.Bullet.new(root, {
+    locationX: 0.2,
     sprite: am5.Label.new(root, {
       text: "Link",
       fill: am5.color(0x000000),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });
@@ -103,8 +103,7 @@ series.linkBullets.push(function(root, source, target) {
       text: target.get("category"),
       fill: source.get("fill"),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });
@@ -119,8 +118,7 @@ series.linkBullets.push(function(root, source, target) {
       text: target.get("category"),
       fill: source.get("fill"),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });
@@ -147,8 +145,7 @@ series.linkBullets.push(function(root, source, target) {
       rotation: 45,
       fill: source.get("fill"),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });
@@ -167,8 +164,7 @@ series.linkBullets.push(function(root, source, target) {
       rotation: 45,
       fill: source.get("fill"),
       centerX: am5.p50,
-      centerY: am5.p50,
-      locationX: 0.5
+      centerY: am5.p50
     })
   });
 });

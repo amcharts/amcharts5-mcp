@@ -4,6 +4,8 @@
 //
 //   node scripts/import-docs-md.mjs <path> [<path> …]          report only
 //   node scripts/import-docs-md.mjs --write <path> [<path> …]  write extended/
+//   … --from=http://localhost:4321  read a local run of the docs site (npm run
+//     dev in amcharts/docs), e.g. for corrections that aren't live yet
 //
 // Paths are the page paths below /v5/, e.g. charts/hierarchy/treemap or ai/mcp.
 // Each page loses its "# Title" line and the "> summary" that repeats its first
@@ -25,21 +27,26 @@ import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { createRequire } from "module";
 import { takeDemos, writeDemos, DEMO_CATEGORY } from "./docs-demos.mjs";
+import { REPLACED_TUTORIALS } from "../src/replaced-tutorials.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { rewriteDocsLinks } = createRequire(import.meta.url)("./docs-links.cjs");
 const args = process.argv.slice(2);
 const write = args.includes("--write");
+const site = (args.find((a) => a.startsWith("--from=")) || "--from=https://docs.amcharts.com").slice("--from=".length).replace(/\/$/, "");
 const pages = args.filter((a) => !a.startsWith("--")).map((p) => p.replace(/^\/?(v5\/)?|\/$|\.md$/g, ""));
 if (!pages.length) {
-  console.error("Usage: node scripts/import-docs-md.mjs [--write] <path> [<path> …]");
+  console.error("Usage: node scripts/import-docs-md.mjs [--write] [--from=<site>] <path> [<path> …]");
   process.exit(1);
 }
 const today = new Date().toISOString().slice(0, 10);
 const norm = (s) => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9.]+/g, " ");
 
 for (const page of pages) {
-  const res = await fetch(`https://docs.amcharts.com/v5/${page}.md`, { headers: { "User-Agent": "amcharts5-mcp docs import" } });
+  const name = page.replace(/^tutorials\//, "");
+  const instead = Object.hasOwn(REPLACED_TUTORIALS, name) && REPLACED_TUTORIALS[name];
+  if (instead) { console.log(`-- ${page}: left out, see src/replaced-tutorials.js (${instead})`); continue; }
+  const res = await fetch(`${site}/v5/${page}.md`, { headers: { "User-Agent": "amcharts5-mcp docs import" } });
   if (!res.ok) { console.log(`!! ${page}: ${res.status}`); continue; }
   const lines = (await res.text()).replace(/\r\n/g, "\n").split("\n");
   const t = lines.findIndex((l) => l.startsWith("# "));

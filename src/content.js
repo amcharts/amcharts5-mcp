@@ -208,6 +208,10 @@ export function extractImportBlock(body, format) {
   return captured.join("\n").trim();
 }
 
+// The text of a front matter title: \" is a quotation mark, \\ a backslash.
+// Any other backslash stays as it is, so no title can stop the server.
+const unquoted = (s) => s.replace(/\\(["\\])/g, "$1");
+
 /**
  * Build the in-memory content structures from raw markdown files.
  *
@@ -237,11 +241,11 @@ export function buildContent({ skillFiles = {}, extendedFiles = {}, geodata = nu
     const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     const body = fmMatch ? fmMatch[2].trim() : content;
     const fm = fmMatch ? fmMatch[1] : "";
-    const titleMatch = fm.match(/title:\s*"(.+?)"/);
+    const titleMatch = fm.match(/^title:\s*"((?:[^"\\\n]|\\.)+)"/m);
     const categoryMatch = fm.match(/category:\s*"(.+?)"/);
     const sourceMatch = fm.match(/source:\s*"(.+?)"/);
     const fallbackTitle = key.split("/").pop();
-    const title = titleMatch ? titleMatch[1] : fallbackTitle;
+    const title = titleMatch ? unquoted(titleMatch[1]) : fallbackTitle;
 
     if (key.startsWith("examples/")) {
       examples.set(key, {
@@ -464,6 +468,16 @@ const KIND_BOOST = [1.1, 1.0, 1.0];
 // otherwise outrank the skill and the amcharts.com demos on shared words.
 const DOCS_DEMO_PREFIX = "examples/docs-demos/";
 const DOCS_DEMO_BOOST = 0.5;
+
+// A tutorial answers one narrow task, with a long title that says which. A
+// general question ("legend markers") has only a part of that title in it, so
+// the title counts by that part, its rare words more than its common ones, and
+// the topic's own page comes first when the two match about equally. The two
+// numbers are measured: lower ones bury tutorials that a short how-to query
+// ("sankey labels") asks for, higher ones put them before the topics' pages.
+const TUTORIAL_PREFIX = "tutorials/";
+const TUTORIAL_BOOST = 0.9;
+const TITLE_SHARE_POWER = 0.7;
 // Weight of an identifier's humps when the identifier itself is in the query.
 const AUX_FACTOR = 0.3;
 // Score factor for the 2nd, 3rd, … section of the same doc in one result list.
@@ -478,6 +492,7 @@ function buildSearchIndex(content) {
   const kinds = [];
   const lengths = [];
   const exactTitles = [];
+  const tutorialTitles = new Map(); // unit → the words of its tutorial's title
   const bodyPostings = new Map();  // term → [unit, tf, unit, tf, …]
   const titlePostings = new Map(); // term → [unit, fieldMask, …]  (1 primary, 2 secondary)
   const df = new Map();
@@ -485,6 +500,7 @@ function buildSearchIndex(content) {
   function add(kind, unit, primaryText, secondaryText, bodyText, exact) {
     const u = units.length;
     units.push(unit);
+    if (kind === KIND_EXTENDED && unit.file.startsWith(TUTORIAL_PREFIX)) tutorialTitles.set(u, [...new Set(tokenize(unit.docTitle))]);
     kinds.push(kind);
     exactTitles.push(exact.map(normalizeTitle).filter(Boolean));
 
@@ -578,6 +594,7 @@ function buildSearchIndex(content) {
     kinds: Uint8Array.from(kinds),
     lengths: Uint32Array.from(lengths),
     exactTitles,
+    tutorialTitles,
     bodyPostings,
     titlePostings,
     df,
@@ -609,7 +626,7 @@ export function rankContent(content, query, { kinds = KIND_NAMES, maxResults = 1
   // off only the last result and dump the rest of the index)
   maxResults = Math.max(1, Math.min(50, Math.floor(Number(maxResults)) || 10));
   const index = getSearchIndex(content);
-  const { units, lengths, avgLength, df, bodyPostings, titlePostings, exactTitles } = index;
+  const { units, lengths, avgLength, df, bodyPostings, titlePostings, exactTitles, tutorialTitles } = index;
   const unitKinds = index.kinds;
   const n = units.length;
   const allowed = KIND_NAMES.map(k => kinds.includes(k));
@@ -677,15 +694,20 @@ export function rankContent(content, query, { kinds = KIND_NAMES, maxResults = 1
   });
 
   const exactQuery = normalizeTitle(query);
+  const asked = new Set(weighted.filter((w) => w.factor === 1).map((w) => w.term));
   const ranked = [];
   for (const u of touched) {
     const kind = unitKinds[u];
     if (!allowed[kind]) continue;
     const coverage = matched[u] / totalWeight;
     const titleCoverage = Math.min(1, titled[u] / totalWeight);
-    let s = score[u] * coverage * coverage * (1 + 2 * titleCoverage * titleCoverage) * KIND_BOOST[kind];
+    const tutorial = tutorialTitles.get(u);
+    const weight = (words) => words.reduce((sum, t) => sum + idfOf(t), 0);
+    const titleShare = tutorial?.length ? Math.pow(weight(tutorial.filter((t) => asked.has(t))) / weight(tutorial), TITLE_SHARE_POWER) : 1;
+    let s = score[u] * coverage * coverage * (1 + 2 * titleCoverage * titleCoverage * titleShare) * KIND_BOOST[kind];
     if (exactQuery && exactTitles[u].includes(exactQuery)) s *= 2;
     if (kind === KIND_EXAMPLE && units[u].file.startsWith(DOCS_DEMO_PREFIX)) s *= DOCS_DEMO_BOOST;
+    if (tutorial) s *= TUTORIAL_BOOST;
     if (!(s > 0)) continue; // matched auxiliary terms only
     ranked.push(explain ? { u, s, why: { bm25: score[u], coverage, titleCoverage } } : { u, s });
   }

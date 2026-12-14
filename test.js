@@ -1,5 +1,5 @@
 import { spawn } from "child_process";
-import { readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { rejectBrokenJson } from "./cloudflare/sse-guard.js";
@@ -9,7 +9,8 @@ import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadContentFromDisk } from "./src/content-fs.js";
 import { registerTools, serverInfo, SERVER_INSTRUCTIONS } from "./src/tools.js";
-import { CHART_RECIPES } from "./src/content.js";
+import { buildContent, CHART_RECIPES } from "./src/content.js";
+import { REPLACED_TUTORIALS } from "./src/replaced-tutorials.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -271,6 +272,93 @@ const tests = [
     send: { jsonrpc: "2.0", id: 61, method: "tools/call", params: { name: "get_doc", arguments: { path: "https://docs.amcharts.com/v5/concepts/events.md" } } },
     check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# Events") ? "PASS" : "FAIL",
     label: "get_doc(docs.amcharts.com Markdown URL)",
+  },
+  // A section without a page of its own (or with one that only says to use the
+  // site's menu) lists its pages
+  {
+    send: { jsonrpc: "2.0", id: 206, method: "tools/call", params: { name: "get_doc", arguments: { path: "tutorials" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const names = text.split("\n\n")[2]?.split("\n") || [];
+      const missing = names.filter((n) => !existsSync(new URL(`./extended/tutorials/${n}.md`, import.meta.url)));
+      const left = readdirSync(new URL("./extended/tutorials/", import.meta.url)).length - names.length;
+      return text.startsWith('# The pages in "tutorials"') && names.includes("adding-watermarks-to-charts") && !missing.length && !left && text.length < 10000 ? "PASS" : `FAIL (${names.length} names, ${missing.length} without a page, ${left} not listed, ${text.length} chars)`;
+    },
+    label: "get_doc('tutorials') lists every tutorial by name",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 207, method: "tools/call", params: { name: "get_doc", arguments: { path: "Extended/Concepts/" } } },
+    check: (r) => /^# The pages in "concepts"[\s\S]*\nevents\n/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
+    label: "get_doc('concepts'), a page that only points at the site's menu → the section's pages",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 208, method: "tools/call", params: { name: "get_doc", arguments: { path: "charts/xy-chart" } } },
+    check: (r) => /^# XY chart/i.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
+    label: "get_doc('charts/xy-chart'), a section with a page of its own → that page",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 209, method: "tools/call", params: { name: "search_all", arguments: { query: "formatting numbers" } } },
+    check: (r) => searchRank(r, /formatters\/formatting-numbers/, 1),
+    label: "search_all('formatting numbers') → the topic's page before the tutorials",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 210, method: "tools/call", params: { name: "search_all", arguments: { query: "adding watermarks to charts" } } },
+    check: (r) => searchRank(r, /^tutorials\/adding-watermarks/, 1),
+    label: "search_all('adding watermarks to charts') → the tutorial",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 211, method: "tools/call", params: { name: "list_examples", arguments: { category: "docs-demos" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const names = text.split("\n\n")[2]?.split("\n") || [];
+      const files = readdirSync(new URL("./extended/examples/docs-demos/", import.meta.url)).map((f) => f.slice(0, -3));
+      return names.length === files.length && files.every((f) => names.includes(f)) && text.length < 30000 ? "PASS" : `FAIL (${names.length} of ${files.length} names, ${text.length} chars)`;
+    },
+    label: "list_examples('docs-demos') lists every docs demo by name",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 212, method: "tools/call", params: { name: "search_all", arguments: { query: "show no data warning on a chart" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").includes('## [docs] Show "no data" warning on a chart') ? searchRank(r, /^tutorials\/show-no-data-warning/, 1) : "FAIL (the title is cut at its quotation mark)",
+    label: "search_all: a title with quotation marks in it is read whole",
+  },
+  // A page whose front matter is off still loads: no title can stop the server
+  {
+    send: { jsonrpc: "2.0", id: 213, method: "tools/list", params: {} },
+    check: () => {
+      const titleOf = (title) => buildContent({ extendedFiles: { "a/page": `---\ntitle: ${title}\n---\nText` } }).extendedDocs.get("a/page").title;
+      const got = [String.raw`"Path C:\temp"`, String.raw`"Say \"hi\""`, '"No end', '"Plain"'].map(titleOf);
+      return JSON.stringify(got) === JSON.stringify([String.raw`Path C:\temp`, 'Say "hi"', "page", "Plain"]) ? "PASS" : `FAIL (${JSON.stringify(got)})`;
+    },
+    label: "front matter titles: a lone backslash, quotation marks, a missing end quote",
+  },
+  // General questions get the topic's page, tasks get their tutorial
+  ...[["legend markers", /^concepts\/legend/, 1], ["print chart", /^concepts\/exporting\/printing/, 1], ["highlight weekends", /^(?:tutorials|examples\/docs-demos)\/[a-z-]*weekends/, 1], ["no data message", /^tutorials\/show-no-data/, 2], ["sankey labels", /^tutorials\/[a-z-]*sankey/, 3], ["word cloud hover", /^tutorials\/[a-z-]*word-?cloud/, 3]].map(([query, want, within], i) => ({
+    send: { jsonrpc: "2.0", id: 214 + i, method: "tools/call", params: { name: "search_all", arguments: { query } } },
+    check: (r) => searchRank(r, want, within),
+    label: `search_all('${query}') → ${want.source.replace(/\\/g, "")}`,
+  })),
+  // A tutorial this server leaves out: what to use instead, and that page is here
+  {
+    send: { jsonrpc: "2.0", id: 221, method: "tools/call", params: { name: "get_doc", arguments: { path: "https://docs.amcharts.com/v5/tutorials/Syncing-zero-grid-line-across-multiple-axes/" } } },
+    check: (r) => {
+      const told = (r.result?.content?.[0]?.text || "").includes("set `syncWithAxis` on the second value axis");
+      const broken = Object.entries(REPLACED_TUTORIALS).filter(([name, text]) => {
+        const page = (/get_doc\(path: "([^"]+)"\)/.exec(text) || [])[1];
+        return existsSync(new URL(`./extended/tutorials/${name}.md`, import.meta.url)) || !existsSync(new URL(`./extended/${page}.md`, import.meta.url));
+      });
+      return told && !broken.length ? "PASS" : `FAIL (${told ? "" : "no hint; "}${broken.map(([n]) => n)})`;
+    },
+    label: "get_doc(a tutorial we leave out) → what to use instead, on a page we have",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 222, method: "tools/call", params: { name: "search_all", arguments: { query: "https://www.amcharts.com/docs/v5/tutorials/limit-to-single-open-branch-in-forcedirectedseries/" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").includes("singleBranchOnly: true") ? "PASS" : "FAIL",
+    label: "search_all(the old address of a tutorial we leave out) → what to use instead",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 223, method: "tools/call", params: { name: "get_doc", arguments: { path: "totals-on-column-stacks" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").includes("(source: extended/tutorials/totals-on-column-stacks.md)") ? "PASS" : "FAIL",
+    label: "get_doc(a tutorial's name alone)",
   },
   {
     send: { jsonrpc: "2.0", id: 62, method: "tools/call", params: { name: "get_api_reference", arguments: { className: "https://docs.amcharts.com/v5/reference/xycursor/" } } },

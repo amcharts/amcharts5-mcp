@@ -1248,7 +1248,7 @@ for (const f of existingPages) {
 }
 let bytes = 0;
 for (const [file, p] of [...pages].sort((a, b) => a[0].localeCompare(b[0]))) {
-  const fm = ["---", `title: "${p.title}"`, `type: "${p.type}"`];
+  const fm = ["---", `title: ${JSON.stringify(p.title)}`, `type: "${p.type}"`];
   if (p.source) fm.push(`source: "${p.source}"`);
   fm.push(`generatedFrom: "${GENERATED_FROM}"`, "---", "");
   const content = rewriteDocsLinks(fm.join("\n") + "\n" + p.body.trim().replace(/\n{3,}/g, "\n\n") + "\n");
