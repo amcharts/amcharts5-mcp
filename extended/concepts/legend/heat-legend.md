@@ -1,7 +1,7 @@
 ---
 title: "Heat legend"
 source: "https://docs.amcharts.com/v5/concepts/legend/heat-legend/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 > Heat legend is a visual tool that usually compliments a chart with heat rules.
@@ -311,5 +311,4 @@ Example: [Radar chart with heat legend](https://docs.amcharts.com/embeds/v5/rada
 
 ## Related tutorials
 
-* [A custom "heat legend" using a gradient](https://docs.amcharts.com/v5/tutorials/a-custom-heat-legend-using-a-gradient/) (demo)
 * [Heat legend with scale](https://docs.amcharts.com/v5/tutorials/heat-legend-with-scale/) (demo)

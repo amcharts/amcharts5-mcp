@@ -1,7 +1,7 @@
 ---
 title: "Bullets"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/bullets/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial will look into all aspects of using bullets on series.
@@ -872,7 +872,7 @@ series.bullets.clear();
 
 * [Axis range bullets](https://docs.amcharts.com/v5/charts/xy-chart/axes/axis-ranges/#bullet)
 * [Hide or relocate label bullets for small columns](https://docs.amcharts.com/v5/tutorials/hide-or-relocate-label-bullets-for-small-columns/)
-* [Triggering bullet hover with an XY cursor](https://docs.amcharts.com/v5/tutorials/triggering-bullet-hover-with-an-xy-cursor/)
+* [Triggering bullet hover effects with chart cursor](https://docs.amcharts.com/v5/tutorials/triggering-bullet-hover-effects-with-chart-cursor/)
 * [Totals on column stacks](https://docs.amcharts.com/v5/tutorials/totals-on-column-stacks/)
 * [Totals on clustered column stacks](https://docs.amcharts.com/v5/tutorials/totals-on-clustered-column-stacks/)
 * [Handling bullet masking](https://docs.amcharts.com/v5/tutorials/handling-bullet-masking/)

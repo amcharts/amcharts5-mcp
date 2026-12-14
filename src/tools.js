@@ -515,11 +515,11 @@ export function registerTools(server, content) {
     return `# Quick Start: ${demo.title}\n*(source: the amCharts demo get_example(path: "${demo.key}"))*\n\n${body}${WHEN_ADAPTING}${more}`;
   }
 
-  // What to use instead of a tutorial this server leaves out, or null
+  // What to use instead of a tutorial the docs no longer have, or null
   function replacedTutorial(key) {
     const name = key.toLowerCase().replace(/^(?:extended\/)?tutorials\//, "");
     const instead = Object.hasOwn(REPLACED_TUTORIALS, name) && REPLACED_TUTORIALS[name];
-    return instead ? `The tutorial "${name}" isn't on this server. Instead, ${instead}` : null;
+    return instead ? `The tutorial "${name}" is no longer in the docs. Instead, ${instead}` : null;
   }
 
   // The pages under a docs section, by path: "tutorials" → adding-

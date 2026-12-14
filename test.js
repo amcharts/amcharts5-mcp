@@ -337,23 +337,25 @@ const tests = [
     check: (r) => searchRank(r, want, within),
     label: `search_all('${query}') → ${want.source.replace(/\\/g, "")}`,
   })),
-  // A tutorial this server leaves out: what to use instead, and that page is here
+  // A tutorial the docs no longer have: what to use instead, and we have that page and section
   {
     send: { jsonrpc: "2.0", id: 221, method: "tools/call", params: { name: "get_doc", arguments: { path: "https://docs.amcharts.com/v5/tutorials/Syncing-zero-grid-line-across-multiple-axes/" } } },
     check: (r) => {
-      const told = (r.result?.content?.[0]?.text || "").includes("set `syncWithAxis` on the second value axis");
+      const told = (r.result?.content?.[0]?.text || "").includes("set `syncZeros: true`, with `syncWithAxis`, on the second value axis");
       const broken = Object.entries(REPLACED_TUTORIALS).filter(([name, text]) => {
-        const page = (/get_doc\(path: "([^"]+)"\)/.exec(text) || [])[1];
-        return existsSync(new URL(`./extended/tutorials/${name}.md`, import.meta.url)) || !existsSync(new URL(`./extended/${page}.md`, import.meta.url));
+        const [, page, heading] = /(?:get_doc\(path: "|get_section\(file: "extended\/)([^"]+)"(?:, heading: "([^"]+)")?\)/.exec(text) || [];
+        const file = new URL(`./extended/${page}.md`, import.meta.url);
+        if (existsSync(new URL(`./extended/tutorials/${name}.md`, import.meta.url)) || !existsSync(file)) return true;
+        return heading && !readFileSync(file, "utf8").split("\n").some((l) => /^#{2,4} /.test(l) && l.endsWith(` ${heading}`));
       });
       return told && !broken.length ? "PASS" : `FAIL (${told ? "" : "no hint; "}${broken.map(([n]) => n)})`;
     },
-    label: "get_doc(a tutorial we leave out) → what to use instead, on a page we have",
+    label: "get_doc(a tutorial that is gone) → what to use instead, in a page and section we have",
   },
   {
     send: { jsonrpc: "2.0", id: 222, method: "tools/call", params: { name: "search_all", arguments: { query: "https://www.amcharts.com/docs/v5/tutorials/limit-to-single-open-branch-in-forcedirectedseries/" } } },
     check: (r) => (r.result?.content?.[0]?.text || "").includes("singleBranchOnly: true") ? "PASS" : "FAIL",
-    label: "search_all(the old address of a tutorial we leave out) → what to use instead",
+    label: "search_all(the old address of a tutorial that is gone) → what to use instead",
   },
   {
     send: { jsonrpc: "2.0", id: 223, method: "tools/call", params: { name: "get_doc", arguments: { path: "totals-on-column-stacks" } } },

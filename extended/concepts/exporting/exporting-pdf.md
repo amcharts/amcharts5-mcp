@@ -1,7 +1,7 @@
 ---
 title: "Exporting PDF"
 source: "https://docs.amcharts.com/v5/concepts/exporting/exporting-pdf/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 > This tutorial looks at configuration options for export of charts to PDF documents with Exporting plugin.
@@ -465,8 +465,6 @@ Example: [Custom PDF export](https://docs.amcharts.com/embeds/v5/custom-pdf-expo
 
 ## Note about pdfmake
 
-amCharts 5 Exporting plugin uses pdfmake library for PDF document generation. Starting with version 5.18.0, amCharts 5 now bundles and uses pdfmake 0.3 (was 0.2) which introduces some breaking changes to the API.
+The Exporting plugin bundles pdfmake 0.3. If you only use the plugin's own API, you don't need to know more about it.
 
-If you are just using amCharts 5 Exporting API, you don't need to do anything.
-
-If you are accessing pdfmake object directly to use its API, please [read here](https://docs.amcharts.com/v5/tutorials/pdfmake-upgrade-notice-02-03/).
+If you use the pdfmake object from `getPdfmake()` directly: its document methods (`download()`, `print()`, `open()`, `getBuffer()`, `getBase64()`, `getBlob()`, `getDataUrl()`) take no callback and return promises. Custom fonts are registered before `createPdf()`, with `pdfmake.addVirtualFileSystem(vfs)` and `pdfmake.addFonts(fonts)`.

@@ -682,4 +682,3 @@ Example: [Syncing axis widths across multiple charts](https://docs.amcharts.com/
 
 * [Using axis ranges to place labels at arbitrary values or dates](https://docs.amcharts.com/v5/tutorials/using-axis-ranges-to-place-labels-at-arbitrary-values-or-dates/)
 * [Retaining Y-axis zoom after data update](https://docs.amcharts.com/v5/tutorials/retaining-y-axis-zoom-after-data-update/)
-* [Syncing zero grid line across multiple axes](https://docs.amcharts.com/v5/tutorials/syncing-zero-grid-line-across-multiple-axes/)

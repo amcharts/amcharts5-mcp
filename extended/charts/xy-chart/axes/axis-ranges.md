@@ -1,7 +1,7 @@
 ---
 title: "Axis ranges"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/axis-ranges/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Axis ranges can be used to put lines or bands across plot area, or apply different settings to segments of series.
@@ -409,6 +409,8 @@ var rangeDataItem = yAxis.makeDataItem({
 // Create a range
 var range = yAxis.createAxisRange(rangeDataItem);
 ```
+
+The scale then always reaches the range's value, and goes past it if the data does. To only extend the scale, without showing the range, set `forceHidden: true` on the range's `grid` and `label`.
 
 ## Series axis ranges
 

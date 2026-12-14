@@ -509,7 +509,9 @@ var xAxis = chart.xAxes.push(
 
 The above will pre-zoom our date axis to the last 10% percent of its scope.
 
-> **Note:** If your chart has a [scrollbar](https://docs.amcharts.com/v5/charts/xy-chart/scrollbars/) for the axis being pre-zoomed, set `start` and `end` on the scrollbar: the axis follows it. A scrollbar counts from the left or the top, whichever way the axis runs. A vertical scrollbar with `start: 0, end: 0.3` shows the top 30% of the plot, which is `start: 0.7, end: 1` on a Y axis that isn't inversed.
+> **Note:** If your chart has a [scrollbar](https://docs.amcharts.com/v5/charts/xy-chart/scrollbars/) for the axis being pre-zoomed, set `start` and `end` on the scrollbar instead: the axis follows it.
+> 
+> A scrollbar counts from the left or the top, whichever way the axis runs. A vertical scrollbar with `start: 0, end: 0.3` shows the top 30% of the plot, which is `start: 0.7, end: 1` on a Y axis that isn't inversed.
 
 ### Specific range
 

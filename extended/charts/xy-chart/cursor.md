@@ -641,7 +641,7 @@ For more information, refer to "[Accessibility: XY cursor](https://docs.amcharts
 
 ## Related tutorials
 
-* [Triggering bullet hover with an XY cursor](https://docs.amcharts.com/v5/tutorials/triggering-bullet-hover-with-an-xy-cursor/)
+* [Triggering bullet hover effects with chart cursor](https://docs.amcharts.com/v5/tutorials/triggering-bullet-hover-effects-with-chart-cursor/)
 * [Getting data items within cursor selection](https://docs.amcharts.com/v5/tutorials/getting-data-items-within-cursor-selection/)
 * [Cursor with “corner” crosshair lines](https://docs.amcharts.com/v5/tutorials/cursor-with-corner-crosshair-lines/)
 * [Changing XYCursor's behavior based on SHIFT key](https://docs.amcharts.com/v5/tutorials/changing-xycursors-behavior-based-on-shift-key/)

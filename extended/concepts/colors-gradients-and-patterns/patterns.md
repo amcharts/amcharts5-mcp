@@ -1,7 +1,7 @@
 ---
 title: "Patterns"
 source: "https://docs.amcharts.com/v5/concepts/colors-gradients-and-patterns/patterns/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial looks at how we can create patterns to use for element fills ant outlines.
@@ -673,7 +673,3 @@ var series = chart.series.push(am5percent.PieSeries.new(root, {
   })
 }));
 ```
-
-## Related tutorials
-
-* [Using custom theme to apply patterns to pie chart slices](https://docs.amcharts.com/v5/tutorials/using-custom-theme-to-apply-patterns-to-pie-chart-slices/)

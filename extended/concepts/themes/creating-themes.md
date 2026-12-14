@@ -1,7 +1,7 @@
 ---
 title: "Creating themes"
 source: "https://docs.amcharts.com/v5/concepts/themes/creating-themes/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Custom themes is a really powerful way to create a functional reusable sets of settings, events, and adapters to apply to specific elements of the chart.
@@ -728,7 +728,3 @@ class MyTheme extends am5.Theme {
   }
 }
 ```
-
-## Related tutorials
-
-* [Using custom theme to apply patterns to pie chart slices](https://docs.amcharts.com/v5/tutorials/using-custom-theme-to-apply-patterns-to-pie-chart-slices/)

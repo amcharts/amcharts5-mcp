@@ -27,7 +27,6 @@ import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { createRequire } from "module";
 import { takeDemos, writeDemos, DEMO_CATEGORY } from "./docs-demos.mjs";
-import { REPLACED_TUTORIALS } from "../src/replaced-tutorials.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { rewriteDocsLinks } = createRequire(import.meta.url)("./docs-links.cjs");
@@ -43,9 +42,6 @@ const today = new Date().toISOString().slice(0, 10);
 const norm = (s) => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9.]+/g, " ");
 
 for (const page of pages) {
-  const name = page.replace(/^tutorials\//, "");
-  const instead = Object.hasOwn(REPLACED_TUTORIALS, name) && REPLACED_TUTORIALS[name];
-  if (instead) { console.log(`-- ${page}: left out, see src/replaced-tutorials.js (${instead})`); continue; }
   const res = await fetch(`${site}/v5/${page}.md`, { headers: { "User-Agent": "amcharts5-mcp docs import" } });
   if (!res.ok) { console.log(`!! ${page}: ${res.status}`); continue; }
   const lines = (await res.text()).replace(/\r\n/g, "\n").split("\n");

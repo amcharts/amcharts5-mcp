@@ -1,7 +1,7 @@
 ---
 title: "Force-directed"
 source: "https://docs.amcharts.com/v5/charts/hierarchy/force-directed/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial will look at how to configure force-directed series.
@@ -789,7 +789,7 @@ For more information and an example, refer to "Containers: [Zoomable container](
 
 ## Related tutorials
 
-* [Limit to single open branch in ForceDirectedSeries](https://docs.amcharts.com/v5/tutorials/limit-to-single-open-branch-in-forcedirectedseries/)
+* [Limiting to single open branch](https://docs.amcharts.com/v5/charts/hierarchy/hierarchy-drill-down/#limiting-to-single-branch)
 * [Consistent radius of outer circles of a Force-Directed Tree](https://docs.amcharts.com/v5/tutorials/consistent-radius-of-outer-circles-of-a-force-directed-tree/)
 * [Highlighting links of a force-directed node on hover](https://docs.amcharts.com/v5/tutorials/highlighting-links-of-a-force-directed-node-on-hover/)
 * [Force-directed tree with adaptively positioned labels](https://docs.amcharts.com/v5/tutorials/force-directed-tree-with-adaptively-positioned-labels/)

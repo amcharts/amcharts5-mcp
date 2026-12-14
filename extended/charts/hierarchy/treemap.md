@@ -1,7 +1,7 @@
 ---
 title: "Treemap"
 source: "https://docs.amcharts.com/v5/charts/hierarchy/treemap/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial will look at how to configure treemap series.
@@ -318,7 +318,6 @@ Example: [Treemap chart](https://docs.amcharts.com/embeds/v5/treemap-chart-2/). 
 
 ## Related tutorials
 
-* [Adaptive label colors on a Treemap](https://docs.amcharts.com/v5/tutorials/adaptive-label-colors-on-a-treemap/)
 * [Treemap with partial fills in nodes](https://docs.amcharts.com/v5/tutorials/treemap-with-partial-fills-in-nodes/) (demo)
 * [Treemap with auto-colored labels](https://docs.amcharts.com/v5/tutorials/treemap-with-auto-colored-labels/) (demo)
 * [Treemap with highlight of parent node on hover](https://docs.amcharts.com/v5/tutorials/treemap-with-highlight-of-parent-node-on-hover/) (demo)
