@@ -99,7 +99,7 @@ if (check) {
     .map((f) => relative(PLUGIN, f).replace(/\\/g, "/"))
     .filter((rel) => /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf)$/i.test(rel));
   if (images.length) {
-    console.error("plugin/ has images or fonts, which the Claude plugin directory refuses in an update:");
+    console.error("plugin/ has images or fonts, and the Claude plugin directory refuses new or changed ones in an update:");
     for (const rel of images) console.error(`  plugin/${rel}`);
     process.exit(1);
   }

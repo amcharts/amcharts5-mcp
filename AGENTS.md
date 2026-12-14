@@ -16,7 +16,7 @@ The amCharts 5 MCP server (npm `@amcharts/amcharts5-mcp`, hosted at https://mcp.
 | API reference | `extended/reference/` (generated: `npm run build:reference`) |
 | Examples | `extended/examples/<category>/` (amcharts.com demos), `json-configs/` (generated: `npm run build:json-configs`), `docs-demos/` (the docs pages' demos, written by the docs importer) |
 | Geodata index | `extended/geodata/index.json` (generated: `npm run build:geodata`) |
-| Claude plugin | `plugin/` (generated from the skill by `npm run build:plugin`; only `plugin/README.md` is hand-written). No images: the plugin directory refuses them in an update |
+| Claude plugin | `plugin/` (generated from the skill by `npm run build:plugin`; only `plugin/README.md` is hand-written). No images: the plugin directory refuses new or changed ones in an update |
 | ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip`; its listing is `scripts/openai-listing.json`, its icon `scripts/openai-icon.png` |
 | Tests | `npm test`: example and docs-link checks, the plugin copy check, then `test.js` (tool calls against the server) |
 
