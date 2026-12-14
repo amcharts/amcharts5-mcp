@@ -57,7 +57,7 @@ If the chart type is unclear, start with xy.
 ## Rules for every chart
 
 - **Objects:** create every object with its class's own static new method and give it the root as the first argument. Never use JavaScript's new keyword on an amCharts class. The root itself takes an element of the page, or its id, and that element needs a height. An element holds one root: dispose the old one before you make a chart there again.
-- **Artifacts and other sandboxed pages:** they block the amCharts files that the examples load, and the chart stays empty without an error. The overview from get_core_reference names the public hosts that work there. Take every file of the library from the same host, in the same exact version. Map files have a place and a version of their own there.
+- **Artifacts and other sandboxed pages:** they block the amCharts files that the examples load, and the chart stays empty without an error. Read the overview from get_core_reference before you write such a page: it says what to use there.
 - **Order:** set everything up first and give the data last. Pie and funnel slices, hierarchy and flow nodes and map polygons never get a listener that is added to their template after the data.
 - **Themes:** give every chart the Animated and ResponsiveMax themes. ResponsiveMax fits labels and legends at any size. Add the Dark theme after them when the user asks for a dark chart or the page is clearly dark, and not otherwise.
 - **Colors:** use the library's default colors unless the user asks for others. Pass colors and percentages through the library's own color and percent functions, not as plain text.

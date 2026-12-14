@@ -1695,6 +1695,17 @@ const tests = [
     },
     label: "get_example, a map — the same, with the place of the map files",
   },
+  {
+    send: { jsonrpc: "2.0", id: 225, method: "tools/call", params: { name: "get_example", arguments: { path: "maps/capitals-map" } } },
+    check: (r) => /Those in `geodata\/images\/` are under `https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5-geodata@[\d.]+\/images\/`/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
+    label: "get_example, a globe with a picture — the picture's place, which isn't in dist/",
+  },
+  {
+    // It loads d3-shape from jsDelivr, but amCharts from cdn.amcharts.com
+    send: { jsonrpc: "2.0", id: 226, method: "tools/call", params: { name: "get_example", arguments: { path: "docs-demos/using-d3-curve-factories" } } },
+    check: (r) => /\*\*In a page that blocks cdn\.amcharts\.com\*\*/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
+    label: "get_example, a demo with another library from jsDelivr — still has the note",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every

@@ -460,12 +460,17 @@ export function registerTools(server, content) {
   // cdn.amcharts.com (Claude's artifacts block it without an error). The address,
   // with its version, is the one in the references.
   function npmCdnNote(code) {
-    if (!code.includes("https://cdn.amcharts.com/lib/5/") || code.includes("cdn.jsdelivr.net")) return "";
+    if (!code.includes("https://cdn.amcharts.com/lib/5/") || code.includes("cdn.jsdelivr.net/npm/@amcharts/")) return "";
     const base = docs.get("xy")?.content.match(/https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5@[\d.]+\/dist\//)?.[0];
     if (!base) return "";
-    const maps = code.includes("https://cdn.amcharts.com/lib/5/geodata/") && content.geodata?.npmCdnBase
-      ? ` Map files are under \`${content.geodata.npmCdnBase}\`, at the same path as below \`geodata/\`.` : "";
-    return `\n\n**In a page that blocks cdn.amcharts.com** (Claude artifacts and other AI sandboxes, strict CSPs) the chart stays empty. The same files are under \`${base}\`, e.g. \`${base}index.js\`. Use one version for all of them.${maps}`;
+    const geodata = content.geodata?.npmCdnBase;
+    const uses = (folder) => code.includes(`https://cdn.amcharts.com/lib/5/${folder}`);
+    const maps = geodata && uses("geodata/") ? ` Map files are under \`${geodata}\`, at the same path as below \`geodata/\`.` : "";
+    // The geodata package has these two beside dist/, not in it
+    const beside = ["images/", "json/"].filter((f) => geodata && uses(`geodata/${f}`))
+      .map((f) => ` Those in \`geodata/${f}\` are under \`${geodata.replace(/dist\/$/, "")}${f}\`.`).join("");
+    const fonts = uses("fonts/") ? " The font files (`fonts/`) are only on cdn.amcharts.com." : "";
+    return `\n\n**In a page that blocks cdn.amcharts.com** (Claude artifacts and other AI sandboxes, strict CSPs) the chart stays empty. The same files are under \`${base}\`, e.g. \`${base}index.js\`. Use one version for all of them.${maps}${beside}${fonts}`;
   }
 
   // An example with what to watch for when adapting its code (a JSON config has no code)
