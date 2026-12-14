@@ -7,6 +7,14 @@ Build charts and maps with amCharts 5, the JavaScript charting library, with you
 
 It covers every chart type in the library: line, column, area, candlestick and scatter charts, pie and funnel charts, maps, treemaps and other hierarchy charts, Sankey and chord diagrams, radar charts and gauges, stock charts, Gantt charts, timelines, word clouds and Venn diagrams.
 
+## Connecting the server
+
+The server comes with the plugin and needs no account. In Claude Code it connects by itself.
+
+In Claude's apps, open the plugin's page after you add the plugin and look under Connectors. If the amCharts connector isn't shown as connected, connect it there. On Team and Enterprise plans, an owner adds it for the organization first, and then you connect it yourself.
+
+Without the server, the assistant has only the short guide, not the documentation and examples.
+
 ## Using it
 
 Ask for a chart, for example:
