@@ -16,9 +16,9 @@ The amCharts 5 MCP server (npm `@amcharts/amcharts5-mcp`, hosted at https://mcp.
 | API reference | `extended/reference/` (generated: `npm run build:reference`) |
 | Examples | `extended/examples/<category>/` (amcharts.com demos), `json-configs/` (generated: `npm run build:json-configs`), `docs-demos/` (the docs pages' demos, written by the docs importer) |
 | Geodata index | `extended/geodata/index.json` (generated: `npm run build:geodata`) |
-| Claude plugin | `plugin/` (generated from the skill by `npm run build:plugin`; only `plugin/README.md` is hand-written). No images: the plugin directory refuses new or changed ones in an update |
-| ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip`; its listing is `scripts/openai-listing.json`, its icon `scripts/openai-icon.png` |
-| Tests | `npm test`: example and docs-link checks, the plugin copy check, then `test.js` (tool calls against the server) |
+| Claude plugin | `plugin/`: a short hand-written skill (`plugin/skills/amcharts5/SKILL.md`) that has the assistant look things up on the server, and a hand-written `plugin/README.md`; `npm run build:plugin` writes the other files. See "The Claude plugin" |
+| ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip`; with the full skill; its listing is `scripts/openai-listing.json`, its README and icon are `scripts/openai-README.md` and `scripts/openai-icon.png` |
+| Tests | `npm test`: example and docs-link checks, the plugin check, then `test.js` (tool calls against the server) |
 
 Don't edit generated files by hand; change the generator or its input and rebuild.
 
@@ -62,12 +62,20 @@ These cover the skill (SKILL.md, the references, cursorrules), the tool descript
 - **Removed demos.** The import lists examples whose demo is gone from the site; delete them if that is intended.
 - **When.** Re-import when demos are added or changed on the site (the website team tells the MCP maintainers), and before each release, so the examples follow the skill's rules and the current library.
 
+## The Claude plugin (`plugin/`)
+
+Anthropic's plugin directory checks every update automatically. It refuses a changed text when the plugin has too much text, or has code, commands, package manager names, settings files, variables, links or web addresses in it, and it refuses new or changed images. So the plugin ships a short skill in plain words, and the server supplies the rest.
+
+- **Keep it short and lasting.** Write what stays true from release to release: when to use amCharts, which tool to call for what, the rules for every chart. Details go into the full skill, which the server has.
+- **No code and no addresses.** `npm test` fails on what the directory refuses, with the file and line.
+- **Change it rarely.** A release needs a new plugin version only when one of these texts changes.
+
 ## Making changes
 
 - **Setup.** Clone with the submodule, `git clone --recurse-submodules` (or run `git submodule update --init` in a clone), then `npm ci`. Without the submodule the tests and builds fail.
 - **Pull** with the submodule: `git pull --recurse-submodules`.
 - Work on a release branch (`release-<version>`). A push to `main` deploys the hosted server, so pushing to `main`, here or in the skill repo, and publishing are for the maintainers.
-- **Skill edits.** Commit them in the submodule, then run `npm run build:plugin` here: `npm test` fails while `plugin/` differs from the skill.
+- **Skill edits.** Commit them in the submodule, then commit the new submodule pointer here.
 - **Tests.** `npm test` must pass, and a fix to tool behaviour or search ranking gets a test.
 - **Review.** Have every change reviewed before release by someone, or an independent agent, other than its author. Give the reviewer the sources of truth: the typings, the library source at the release tag, a browser.
 - **Versions.** Suggest the next version when a change is worth one, without waiting to be asked: a patch for fixes and content updates, a minor when the server or skill gains something new (a tool, a tool argument, server instructions, a new kind of answer), a major for a change that breaks existing clients.

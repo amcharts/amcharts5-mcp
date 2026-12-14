@@ -1661,6 +1661,22 @@ const tests = [
     check: (r) => (r.result?.content?.[0]?.text || "").match(/standard time, no daylight saving/g)?.length === 2 ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 120)})`,
     label: "list_geodata('time zone') — says the zones are standard time",
   },
+  {
+    // The Claude plugin's short skill sends the assistant to the server's tools and chart references by name
+    send: { jsonrpc: "2.0", id: 205, method: "tools/list", params: {} },
+    check: (r) => {
+      const tools = (r.result?.tools || []).map(t => t.name);
+      const skill = readFileSync(`${ROOT}/plugin/skills/amcharts5/SKILL.md`, "utf8");
+      const named = [...new Set(skill.match(/\b(?:get|list|search)_[a-z_]+/g) || [])];
+      const unknown = named.filter(n => !tools.includes(n));
+      if (named.length < 6 || unknown.length) return `FAIL (${unknown.length ? `the server has no ${unknown.join(", ")}` : `only ${named.length} tools named`})`;
+      const table = [...skill.matchAll(/^\| .+ \| ([a-z-]+) \|\r?$/gm)].map(m => m[1]);
+      const missing = table.filter(n => !existsSync(`${ROOT}/amcharts5-skill/amcharts5-skill/references/${n}.md`));
+      const left = readdirSync(`${ROOT}/amcharts5-skill/amcharts5-skill/references`).map(f => f.replace(/\.md$/, "")).filter(n => !table.includes(n));
+      return missing.length || left.length ? `FAIL (no reference: ${missing.join(", ") || "-"}; not in the table: ${left.join(", ") || "-"})` : `PASS (${named.length} tools, ${table.length} references)`;
+    },
+    label: "the Claude plugin's skill — every tool and chart reference it names exists, and none is left out",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every

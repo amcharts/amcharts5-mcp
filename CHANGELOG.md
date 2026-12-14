@@ -39,7 +39,7 @@ What builders asked for and tripped over in November and December. Each item was
 - map.md: polygons with no value say "no data" to screen readers too.
 - `list_examples` gives the docs pages' demos (`docs-demos`) by name only, as there are over 500.
 - Search: on a general question, such as "legend markers", the topic's own page usually comes before the tutorials.
-- Claude plugin: no icon file. The plugin directory refuses updates with an image its automated review can't check, and takes the listing's icon only from the first submission.
+- Claude plugin: a short skill in plain words that has the assistant look things up on the server, instead of a copy of the full skill, and no icon file. Anthropic's plugin directory refuses updates with that much text, with code in changed text, or with new or changed images. The full skill stays in the server, in the amcharts5-skill repository and in the ChatGPT plugin.
 - `list_geodata`: the two time zone maps are labelled "standard time, no daylight saving".
 - Demos re-imported: `animated-sankey-diagram` (the first labels fit on a phone) and `maps-and-charts-dashboard` (each axis label on its own box).
 - Docs pages re-imported: `getting-started/root-element` has a section on the logo's position (linked from `getting-started/integrations`), `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn, `charts/xy-chart/axes/axis-ranges` how to extend the scale with a hidden range, and `concepts/exporting/exporting-pdf` describes the bundled pdfmake.

@@ -16,7 +16,8 @@
  *   skills/amcharts5/  SKILL.md and references/ from the amcharts5-skill submodule
  *   assets/icon.png    logo and composer icon (the 558x558 amCharts tile),
  *                      from scripts/openai-icon.png
- *   README.md, LICENSE the same as the Claude plugin's (plugin/)
+ *   README.md          from scripts/openai-README.md
+ *   LICENSE            the repository's LICENSE
  * No Claude-specific files (.claude-plugin/, .mcp.json), hooks or apps.
  *
  * The script fails if a listing field breaks OpenAI's limits, or (unless
@@ -157,7 +158,7 @@ if (process.argv.includes("--committed-skill")) {
     files.set(`skills/amcharts5/references/${name}`, text(join(SKILL_SRC, "references", name)));
   }
 }
-files.set("README.md", text(join(ROOT, "plugin", "README.md")));
+files.set("README.md", text(join(ROOT, "scripts", "openai-README.md")));
 files.set("LICENSE", text(join(ROOT, "LICENSE")));
 files.set("assets/icon.png", readFileSync(join(ROOT, "scripts", "openai-icon.png")));
 
