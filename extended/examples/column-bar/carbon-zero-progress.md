@@ -2,7 +2,7 @@
 title: "Carbon-Zero Progress"
 source: "https://www.amcharts.com/demos/carbon-zero-progress/"
 category: "column-bar"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A progress bar toward net zero, built from a column chart: fifteen cells from red at 20+ through yellow to green, a pin on the current level, 10, and a GOAL ZERO badge at the end.
@@ -32,9 +32,10 @@ var root = am5.Root.new("chartdiv");
 
 // Set themes
 // https://docs.amcharts.com/v5/concepts/themes/
+var responsive = am5themes_ResponsiveMax.new(root);
 root.setThemes([
   am5themes_Animated.new(root),
-  am5themes_ResponsiveMax.new(root)
+  responsive
 ]);
 
 // Create chart
@@ -316,6 +317,17 @@ chart.setAll({
   ariaLabel: "Progress bar toward net zero: fifteen cells from 20 and over in red, through yellow, to green near zero, with a pin on the current level, 10. Tab to the current level, then press an arrow key for the goal"
 });
 // the pin and the goal badge: set up for the keyboard where they are made, in the bullet function above
+
+// On a chart 400px wide or narrower the cells are small, so the goal badge needs more room past the last one
+responsive.addRule({
+  relevant: am5themes_ResponsiveMax.widthM,
+  applying: function() {
+    chart.set("paddingRight", 44);
+  },
+  removing: function() {
+    chart.set("paddingRight", 30);
+  }
+});
 
 // Make stuff animate on load
 // https://docs.amcharts.com/v5/concepts/animations/

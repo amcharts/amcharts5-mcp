@@ -214,6 +214,8 @@ The time zone applies to everything date-related on the chart:
 
 The data itself does not change: timestamps are moments in time, and the time zone only decides which day and hour they fall on.
 
+> **Important:** `timezone` isn't used to read dates in data. A string such as `"2024-03-15"` is not taken as midnight in that zone. See "[Parsing dates](https://docs.amcharts.com/v5/concepts/data/#parsing-dates)".
+
 > **Note:** If you need UTC, set `root.utc = true` instead. It works faster than `root.timezone = am5.Timezone.new("UTC")`.
 
 TypeScript:

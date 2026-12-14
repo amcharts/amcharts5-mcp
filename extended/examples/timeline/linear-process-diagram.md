@@ -2,7 +2,7 @@
 title: "Linear Process Diagram"
 source: "https://www.amcharts.com/demos/linear-process-diagram/"
 category: "timeline"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A day from 6 a.m. to 2 a.m. as a winding road with an icon card for each activity, and side activities like coffee and reading on a second track.
@@ -87,10 +87,12 @@ yRenderer.labels.template.setAll({
 
 yRenderer.grid.template.set("forceHidden", true); // ...and no grid lines for the two rows
 
+var narrow = root.width() <= 400; // a phone: the path is a different one there
+
 // Create axes and their renderers
 var xRenderer = am5timeline.AxisRendererCurveX.new(root, {
-  // the winding path the time axis follows, built by getPoints() below
-  points: getPoints(),
+  // the winding path the time axis follows, built by the functions at the bottom
+  points: narrow ? getNarrowPoints() : getPoints(),
   yRenderer: yRenderer,
   strokeDasharray: [2, 3], // a dashed line: 2px dashes, 3px gaps...
   strokeOpacity: 0.5,      // ...half see-through...
@@ -100,7 +102,8 @@ var xRenderer = am5timeline.AxisRendererCurveX.new(root, {
 xRenderer.labels.template.setAll({
   centerY: am5.p50, // time labels centered on the line
   fontSize: 11,     // small text
-  minPosition: 0.01 // hide a label at the very start of the line
+  minPosition: 0.01, // hide a label at the very start of the line
+  maxPosition: narrow ? 0.85 : 1 // on the phone's path, a card would cover the last label
 });
 
 // Time labels sit on the dashed line, with the chart's background color behind them
@@ -361,6 +364,32 @@ chart.get("scrollbarX").endGrip.set("tabindexOrder", 10);
 // https://docs.amcharts.com/v5/concepts/animations/#initial-animation
 series.appear(1000);
 chart.appear(1000, 100);
+
+// the road on a phone: four rows, one under the other, so it is long enough for all the cards
+function getNarrowPoints() {
+  var points = [];
+  var w = 210;                // each row is 210px wide
+  var turns = [26, 64, 26];   // the radius of the turn after each row; the middle one leaves room for the cards between
+  var y = 0;
+
+  for (var row = 0; row < 4; row++) {
+    var direction = row % 2 ? -1 : 1; // the rows run to the right and to the left by turns
+    points.push({ x: -direction * w / 2, y: y });
+    points.push({ x: direction * w / 2, y: y });
+
+    // a half circle down to the next row
+    var radius = turns[row];
+    for (var i = 1; radius && i < 25; i++) {
+      var angle = i / 25 * 180;
+      points.push({
+        x: direction * (w / 2 + radius * am5.math.sin(angle)),
+        y: y + radius - radius * am5.math.cos(angle)
+      });
+    }
+    y += radius * 2;
+  }
+  return points;
+}
 
 // function which generates points for the chart
 function getPoints() {

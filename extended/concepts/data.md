@@ -1,7 +1,7 @@
 ---
 title: "Data"
 source: "https://docs.amcharts.com/v5/concepts/data/"
-scraped: "2026-11-16"
+scraped: "2026-12-14"
 ---
 
 This tutorial will look at how data is loaded, updated, and used in amCharts 5.
@@ -454,7 +454,9 @@ The following format codes are supported when parsing dates:
 |            |      |      |                          |                                                                                           |
 | **other**  | i    | 1    | 2017-10-14T05:24:17.872Z | Date/time formatted according to [ISO8601 format](http://en.wikipedia.org/wiki/ISO_8601). |
 
-> **Note:** If `dateFormat` is not set, the processor leaves a string to the browser (`new Date(value)`), not to the chart's date format. The browser reads `"2024-03-15"` as midnight UTC, and `"2024-03-15T10:00:00"` as local time. For any other form, set `dateFormat`.
+> **Note:** If `dateFormat` is not set, the processor leaves a string to the browser (`new Date(value)`), not to the chart's date format. The browser reads `"2024-03-15"` as midnight UTC, `"2024-03-15T10:00:00"` as local time, and `"2024-03-15T10:00:00+09:00"` by its UTC offset. For any other form, set `dateFormat`.
+
+> **Important:** With `dateFormat` set, strings without a UTC offset are read in the browser's time zone, or in UTC if `root.utc = true`. The chart's [`root.timezone`](https://docs.amcharts.com/v5/getting-started/root-element/#time-zone) isn't used. If the dates belong to another time zone, use timestamps, or strings with a UTC offset and no `dateFormat`.
 
 Example: [Step line chart](https://docs.amcharts.com/embeds/v5/step-line-chart/). Its code: get_example(path: "examples/docs-demos/step-line-chart").
 

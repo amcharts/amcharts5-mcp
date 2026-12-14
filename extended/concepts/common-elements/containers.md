@@ -1,7 +1,7 @@
 ---
 title: "Containers"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/containers/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A container is an element that can have child elements as well as a background. Most of the elements on a chart are containers. The chart itself is also a container.
@@ -97,9 +97,24 @@ var chart = root.container.children.push(
 
 Example: [Basic containers](https://docs.amcharts.com/embeds/v5/basic-containers/). Its code: get_example(path: "examples/docs-demos/basic-containers").
 
+### Shifting elements
+
+Settings `dx` and `dy` move an element by a number of pixels. They have no effect in the direction the layout places the element:
+
+| Container's layout | `dx`      | `dy`      |
+| ------------------ | --------- | --------- |
+| Not set            | Works     | Works     |
+| Horizontal         | No effect | Works     |
+| Vertical           | Works     | No effect |
+| Grid               | No effect | No effect |
+
+Where they have no effect, use margins, such as `marginLeft` or `marginTop`.
+
+A layout does not place elements with `position: "absolute"`. On those, `dx` works only if `x` is set, and `dy` only if `y` is set, even if it's `0`.
+
 ### Grid
 
-Gird layout is special, because it accepts some configuration options.
+Grid layout is special, because it accepts some configuration options.
 
 Those are:
 

@@ -2,7 +2,7 @@
 title: "Sankey Diagram"
 source: "https://www.amcharts.com/demos/sankey-diagram/"
 category: "flow"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A Sankey diagram shows a quantity flowing from stage to stage, each band as wide as its share. Here, an energy budget: 40 of every 100 units do useful work.
@@ -32,9 +32,10 @@ var root = am5.Root.new("chartdiv");
 
 // Set themes
 // https://docs.amcharts.com/v5/concepts/themes/
+var responsive = am5themes_ResponsiveMax.new(root);
 root.setThemes([
   am5themes_Animated.new(root),
-  am5themes_ResponsiveMax.new(root)
+  responsive
 ]);
 
 // Create series
@@ -105,6 +106,19 @@ series.links.template.setAll({
   tabindexOrder: 5,   // after the nodes
   hoverOnFocus: true, // a focused flow shows its tooltip
   ariaLabel: "{sourceId} to {targetId}: {value}%"
+});
+
+// On a chart 400px wide or narrower, two-word names take two lines, so they fit between the columns of nodes
+responsive.addRule({
+  relevant: am5themes_ResponsiveMax.widthM,
+  applying: function() {
+    series.set("paddingRight", 65); // the last column's names are narrower too
+    series.nodes.labels.template.setAll({ maxWidth: 75, oversizedBehavior: "wrap-no-break" });
+  },
+  removing: function() {
+    series.set("paddingRight", 110);
+    series.nodes.labels.template.setAll({ maxWidth: null, oversizedBehavior: "none" });
+  }
 });
 
 // Make stuff animate on load

@@ -2,7 +2,7 @@
 title: "Stadium Track Chart"
 source: "https://www.amcharts.com/demos/stadium-track-chart/"
 category: "timeline"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Six values as a race: each runner has a lane on an oval track, and their bar runs from the start line around the oval as far as their value takes it. Photos in the middle name the runners.
@@ -44,6 +44,8 @@ var chart = root.container.children.push(am5timeline.CurveChart.new(root, {
 // or dark in dark mode, where the theme makes the lanes lighter
 var markColor = root.interfaceColors.get("background");
 
+var narrow = root.width() <= 400; // a phone: the track is small, so the names and photos are smaller too
+
 var yRenderer = am5timeline.AxisRendererCurveY.new(root, {
   axisLength: 250,     // the lanes take 250px across the track
   minGridDistance: 10, // lanes close together: let every name show
@@ -51,7 +53,7 @@ var yRenderer = am5timeline.AxisRendererCurveY.new(root, {
 })
 
 yRenderer.labels.template.setAll({
-  fontSize: 11,              // small text...
+  fontSize: narrow ? 8 : 11, // small text...
   layer: 30,        // ...drawn on layer 30, over the track...
   fill: markColor,  // ...in the markings' color
   fontWeight: "bold",
@@ -168,12 +170,13 @@ series.appear(3000, 100); // the bars grow over 3 seconds
 
 // Add the legend: each runner's photo and name, in the middle of the track
 // https://docs.amcharts.com/v5/charts/xy-chart/legend-xy-series/
+var photoSize = narrow ? 22 : 30; // in pixels
 var legend = chart.curveContainer.children.push(am5.Legend.new(root, {
   centerX: am5.p50,       // in the middle of the track...
   centerY: am5.p50,       // ...both ways
   useDefaultMarker: true, // plain markers, swapped for the photos below
   nameField: "categoryY", // the names come from each bar's category
-  maxWidth: 350           // at most 350px wide; more runners wrap to a new row
+  maxWidth: narrow ? 180 : 350 // more runners wrap to a new row: four a row, two on a phone
 }));
 
 legend.valueLabels.template.setAll({
@@ -186,19 +189,19 @@ legend.markers.template.setup = function (marker) {
     var dataItem = marker.dataItem
     var seriesDataItem = dataItem.dataContext;
     var picture = marker.children.push(am5.Picture.new(root, {
-      width: 30,  // a 30px photo...
-      height: 30, // ...square
+      width: photoSize, // a square photo
+      height: photoSize,
       src: seriesDataItem.dataContext.file
     }));
 
-    marker.set("width", 30); // the marker as big as the photo
-    marker.set("height", 30);
+    marker.set("width", photoSize); // the marker as big as the photo
+    marker.set("height", photoSize);
 
     // Round photos
     marker.set("mask", am5.Circle.new(root, {
-      radius: 15, // a 15px radius...
-      x: 15,
-      y: 15       // ...centered on the photo
+      radius: photoSize / 2,
+      x: photoSize / 2,
+      y: photoSize / 2 // centered on the photo
     }));
 
     dataItem.on("markerRectangle", function (rectangle) {

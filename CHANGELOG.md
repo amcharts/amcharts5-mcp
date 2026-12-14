@@ -23,7 +23,7 @@ What builders asked for and tripped over in November and December. Each item was
 - **Pitfalls 45 to 48:** "EventDispatcher is disposed" from a reused bullet sprite or a tooltip on `columns.template`; ranges take `forceHidden` and `visible` from the axis; bullets aren't inside their series; a box behind each label needs a background per label.
 - **171 tutorials from the docs** (`extended/tutorials/`), each on one task, such as totals on stacked columns, a "no data" message or a watermark, with 192 new demos. Every page was checked against amCharts 5.25.1 and its demos run; what was out of date is corrected in the docs too. Eleven others are gone from the docs, because a setting or another page has replaced them; asked for one of those, the server says what to use instead.
 - `get_doc("tutorials")` lists the tutorials by name, for when a search doesn't find one. `charts` and `concepts` list their pages the same way; before, they answered "not found" or with the docs site's "use the navigation menu".
-- Docs page `concepts/exporting/server-side` (rendering charts on a server).
+- Docs pages `concepts/exporting/server-side` (rendering charts on a server) and `getting-started/integrations/figma` (the Figma plugins, and amCharts in Figma Make and the Figma agent).
 
 ### Changed
 - SKILL.md:
@@ -43,8 +43,8 @@ What builders asked for and tripped over in November and December. Each item was
 - The install command in the READMEs and the docs pages has the Claude plugin's name in the directory: `amcharts-5`.
 - Demos from `get_example` and `get_quick_start` say where their files are on jsDelivr, for pages that block cdn.amcharts.com, such as Claude artifacts. There the chart would stay empty, without an error.
 - `list_geodata`: the two time zone maps are labelled "standard time, no daylight saving".
-- Demos re-imported: `animated-sankey-diagram` (the first labels fit on a phone) and `maps-and-charts-dashboard` (each axis label on its own box).
-- Docs pages re-imported: `getting-started/root-element` has a section on the logo's position (linked from `getting-started/integrations`), `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn, `charts/xy-chart/axes/axis-ranges` how to extend the scale with a hidden range, and `concepts/exporting/exporting-pdf` describes the bundled pdfmake.
+- Demos re-imported: `animated-sankey-diagram` (the first labels fit on a phone) and `maps-and-charts-dashboard` (each axis label on its own box), and ten that now fit a phone: `sankey-diagram`, `carbon-zero-progress`, `waterfall-chart`, `force-directed-adding-links`, `stadium-track-chart`, `linear-process-diagram`, `tag-cloud`, `range-bullet-chart`, `spectrum-chart` and `angled-word-cloud`.
+- Docs pages re-imported: `getting-started/root-element` has a section on the logo's position (linked from `getting-started/integrations`), `charts/xy-chart/zoom-and-pan` and `charts/xy-chart/axes/value-axis` say when a pre-zoom needs `autoZoom: false`, `charts/xy-chart/cursor` shows how to place the cursor on a value once the chart is drawn, `charts/xy-chart/axes/axis-ranges` how to extend the scale with a hidden range, `concepts/exporting/exporting-pdf` describes the bundled pdfmake, `concepts/data` and `getting-started/root-element` say which time zone string dates are read in, `concepts/common-elements/containers` when `dx` and `dy` have no effect, `charts/flow-charts/chord-diagram` that a radius in pixels is the diameter, `charts/xy-chart/series` which axes a series can move to, and `ai` and `ai/mcp` describe the Claude plugin's short skill.
 
 ### Fixed
 - wordcloud.md: the example for words on solid boxes drew no boxes.

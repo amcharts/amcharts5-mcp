@@ -2,7 +2,7 @@
 title: "Range Bullet Chart"
 source: "https://www.amcharts.com/demos/range-bullet-chart/"
 category: "miscellaneous"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A range bullet chart shows the spread of a score as a bar from its lowest to its highest value, with a marker for the average. Here, the scores two options got: a circle at each end and a triangle at the average.
@@ -32,10 +32,19 @@ var root = am5.Root.new("chartdiv");
 
 // Set themes
 // https://docs.amcharts.com/v5/concepts/themes/
+var responsive = am5themes_ResponsiveMax.new(root);
 root.setThemes([
   am5themes_Animated.new(root),
-  am5themes_ResponsiveMax.new(root)
+  responsive
 ]);
+
+// On a chart 400px wide or narrower, the names keep clear of a circle near zero
+responsive.addRule({
+  name: "AxisLabel",
+  tags: ["y"],
+  relevant: am5themes_ResponsiveMax.widthM,
+  settings: { paddingRight: 14 }
+});
 
 // Create chart
 // https://docs.amcharts.com/v5/charts/xy-chart/
@@ -88,6 +97,7 @@ var series = chart.series.push(am5xy.ColumnSeries.new(root, {
   openValueXField: "open", // the bar runs from open...
   valueXField: "close",    // ...to close, floating instead of starting at zero
   categoryYField: "category",
+  maskBullets: false, // a circle near zero isn't cut off at the axis
   fill: root.interfaceColors.get("alternativeBackground") // the theme's contrast color...
 }));
 

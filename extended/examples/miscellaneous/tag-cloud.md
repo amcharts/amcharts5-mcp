@@ -2,7 +2,7 @@
 title: "Tag Cloud"
 source: "https://www.amcharts.com/demos/tag-cloud/"
 category: "miscellaneous"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 Tags sized and colored by weight, each one a link: the languages most used in the 2021 Stack Overflow survey. Click one to open its questions.
@@ -47,12 +47,18 @@ var chart = root.container.children.push(am5.SerialChartContainer.new(root, {
 // Add chart title
 var title = chart.children.push(am5.Label.new(root, {
   text: "Most popular languages, Stack Overflow survey 2021",
-  fontSize: 20,            // in pixels
-  x: am5.percent(50),      // centered across the top...
-  centerX: am5.percent(50) // ...measured from the title's own center
+  fontSize: 20,             // in pixels
+  x: am5.percent(50),       // centered across the top...
+  centerX: am5.percent(50), // ...measured from the title's own center
+  textAlign: "center",
+  oversizedBehavior: "wrap" // two lines where one is too narrow, as on a phone
 }));
 // put the title first in the container, above the word cloud
 chart.children.moveValue(title, 0);
+// the title can be as wide as the chart
+chart.onPrivate("width", function (width) {
+  title.set("maxWidth", width);
+});
 
 // Add series
 // https://docs.amcharts.com/v5/charts/word-cloud/

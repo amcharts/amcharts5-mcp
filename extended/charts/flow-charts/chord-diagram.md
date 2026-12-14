@@ -1,7 +1,7 @@
 ---
 title: "Chord diagram"
 source: "https://docs.amcharts.com/v5/charts/flow-charts/chord-diagram/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 ## Flow chart
@@ -419,6 +419,8 @@ var series = root.container.children.push(
 Chart's outer radius can be set using its `radius` setting.
 
 It can be either percent value (relative to available space) or fixed pixel value.
+
+> **Important:** A pixel value is the diameter of the diagram, not its radius: `radius: 200` draws a ring with a radius of 100 pixels. A percent is not affected: `am5.percent(100)` fills the available space.
 
 Chord diagram's `radius` is set to `90%` by default to leave some space for possible labels.
 

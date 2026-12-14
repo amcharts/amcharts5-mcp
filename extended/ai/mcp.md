@@ -1,7 +1,7 @@
 ---
 title: "amCharts MCP Server"
 source: "https://docs.amcharts.com/v5/ai/mcp/"
-scraped: "2026-11-16"
+scraped: "2026-12-14"
 ---
 
 The amCharts 5 MCP Server gives your AI assistant on-demand access to 1,500+ documents: documentation pages, working code examples, and class API references. It queries only what it needs, keeping your context lean and your code accurate.
@@ -10,15 +10,15 @@ The amCharts 5 MCP Server gives your AI assistant on-demand access to 1,500+ doc
 
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is an open standard that lets AI tools connect to external data sources. Instead of relying solely on training data, the AI can fetch current documentation and examples in real time. Most popular tools already support it, including Claude Code, Claude Desktop, claude.ai, ChatGPT, Cursor, Windsurf, VS Code with GitHub Copilot, Codex CLI, Gemini CLI, and Cline.
 
-In Claude and ChatGPT, the quickest way is the **amCharts 5 plugin**, which also adds the amCharts 5 skill. Elsewhere, connect in one of two ways: the **hosted server** (just add a URL, nothing to install) or a **local install** via npm.
+In Claude and ChatGPT, the quickest way is the **amCharts 5 plugin**, which also adds an amCharts 5 skill. Elsewhere, connect in one of two ways: the **hosted server** (just add a URL, nothing to install) or a **local install** via npm.
 
 ## Installation
 
 ### Claude: the amCharts 5 plugin
 
-The plugin adds this MCP server (hosted, no sign-in) and the [amCharts 5 skill](https://docs.amcharts.com/v5/ai/#5-use-the-amcharts-ai-skill) together:
+The plugin adds this MCP server (hosted, no sign-in) and a short amCharts 5 skill that uses it:
 
-* **claude.ai and the Claude Desktop app** - open the [amCharts 5 plugin](https://claude.ai/customize/plugins/id/88417dfb-479c-409d-8571-796c3a299aac%40anthropic-plugin-directory) and install it.
+* **claude.ai and the Claude Desktop app** - open the [amCharts 5 plugin](https://claude.ai/customize/plugins/id/88417dfb-479c-409d-8571-796c3a299aac%40anthropic-plugin-directory) and install it. Then check that the server is connected: open the plugin from [your plugins](https://claude.ai/customize/plugins/yours) and look under **Connectors**. If amCharts 5 isn't shown as **Connected**, connect it there (no account needed). On Team and Enterprise plans, an Owner adds it for the organization first.
 * **Claude Code** - in a session:
 
 ```sh
@@ -49,7 +49,7 @@ https://mcp.amcharts.com/mcp
 
 Pick your tool below. Each snippet registers the server under the name `amcharts5`.
 
-**Claude Code** - the [plugin](https://docs.amcharts.com/v5/ai/mcp/#claude-the-amcharts-5-plugin) adds the server and the skill. For the server only, one command:
+**Claude Code** - the [plugin](https://docs.amcharts.com/v5/ai/mcp/#claude-the-amcharts-5-plugin) adds the server and a short skill. For the server only, one command:
 
 ```sh
 claude mcp add --transport http amcharts5 https://mcp.amcharts.com/mcp
@@ -57,9 +57,11 @@ claude mcp add --transport http amcharts5 https://mcp.amcharts.com/mcp
 
 Add `-s user` after `add` to make it available in all projects instead of just the current one.
 
-**Claude Desktop / claude.ai** - the [plugin](https://docs.amcharts.com/v5/ai/mcp/#claude-the-amcharts-5-plugin) adds the server and the skill. For the server only, [add amCharts 5 to Claude](https://claude.ai/directory/amcharts) from the Connectors Directory, or go to **Settings > Connectors > Add custom connector** and paste `https://mcp.amcharts.com/mcp`.
+**Claude Desktop / claude.ai** - the [plugin](https://docs.amcharts.com/v5/ai/mcp/#claude-the-amcharts-5-plugin) adds the server and a short skill. For the server only, [add amCharts 5 to Claude](https://claude.ai/directory/amcharts) from the Connectors Directory, or go to **Settings > Connectors > Add custom connector** and paste `https://mcp.amcharts.com/mcp`.
 
 **ChatGPT** - the [plugin](https://docs.amcharts.com/v5/ai/mcp/#chatgpt-the-amcharts-5-plugin) adds the server and the skill. For the server only (also on the Free plan), open [Plugins](https://chatgpt.com/plugins) > **+** > **Add custom MCP server**. Name it amCharts, set the URL to `https://mcp.amcharts.com/mcp` and Authentication to **No authentication**, then click **Create as a plugin**. In a chat, type **@amCharts** to use it.
+
+**Figma Make and the Figma agent** (paid Figma plans) - add a custom connector with the URL `https://mcp.amcharts.com/mcp`. For the steps, see "[Using amCharts 5 with Figma](https://docs.amcharts.com/v5/getting-started/integrations/figma/#figma-make-and-the-figma-agent)".
 
 **Cursor** - add to `.cursor/mcp.json` (or `~/.cursor/mcp.json` for all projects):
 

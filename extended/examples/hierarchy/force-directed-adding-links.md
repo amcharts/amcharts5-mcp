@@ -2,7 +2,7 @@
 title: "Force-Directed Adding Links"
 source: "https://www.amcharts.com/demos/force-directed-adding-links/"
 category: "hierarchy"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A network you draw yourself: click one person, then another, and a line joins them; click a linked pair again to cut it. The forces pull linked people together as you go.
@@ -68,6 +68,8 @@ var chart = root.container.children.push(
   })
 );
 
+var narrow = root.width() <= 400; // a phone: smaller circles, so all of them fit
+
 // Create series
 // https://docs.amcharts.com/v5/charts/hierarchy/#adding
 var series = chart.series.push(
@@ -77,8 +79,8 @@ var series = chart.series.push(
     // the root node isn't drawn, so the people float free of each other
     topDepth: 1,
     initialDepth: 1, // show one level on load: the people
-    maxRadius: 60,   // the biggest value gets a 60px circle...
-    minRadius: 20,   // ...the smallest 20px
+    maxRadius: narrow ? 46 : 60, // the biggest value gets a 60px circle...
+    minRadius: narrow ? 14 : 20, // ...the smallest 20px
     valueField: "value",
     categoryField: "name",
     childDataField: "children",

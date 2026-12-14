@@ -2,7 +2,7 @@
 title: "Spectrum Chart"
 source: "https://www.amcharts.com/demos/spectrum-chart/"
 category: "miscellaneous"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A spectrum chart is a single bar split into periods and colored by status, like a strip of colored tape along a time line. Here, a machine’s afternoon from 11:00 to 17:30: normal running, alarms, anomalies and one critical error.
@@ -117,7 +117,9 @@ series.data.setAll(data);
 
 // A time label where each period starts, and one at the end
 // https://docs.amcharts.com/v5/charts/xy-chart/axes/axis-ranges/
-function addTimeLabel(value, dropped, atEnd) {
+var timeLabels = []; // the labels' axis ranges, from left to right
+
+function addTimeLabel(value, atEnd) {
   var rangeDataItem = xAxis.makeDataItem({
     value: value // the time to label
   });
@@ -127,31 +129,53 @@ function addTimeLabel(value, dropped, atEnd) {
   rangeDataItem.get("grid").set("forceHidden", true); // no grid line, only the tick
 
   rangeDataItem.get("tick").setAll({
-    visible: true,             // show the tick...
-    length: dropped ? 32 : 18, // ...longer under a label that dropped a line...
-    strokeOpacity: 0.2         // ...and faint
+    visible: true,     // show the tick...
+    strokeOpacity: 0.2 // ...faint
   });
 
   rangeDataItem.get("label").setAll({
     centerX: atEnd ? am5.p100 : am5.p0, // the end label ends at its time; the others start at theirs
-    dy: dropped ? 14 : 0,               // a line lower when dropped
     // range labels follow the axis label template, which is hidden: show this one
     forceHidden: false,
     fontSize: 11, // small text
     text: root.dateFormatter.format(new Date(value), "HH:mm") // the time, like 14:03
   });
+
+  timeLabels.push(rangeDataItem);
 }
 
-var dropped = false; // whether the label before went a line lower
-for (var i = 0; i < data.length; i++) {
-  // A label less than 20 minutes after the one before it goes a line lower,
-  // so the two don't overlap
-  dropped = i > 0 && !dropped && data[i].from - data[i - 1].from < 20 * 60 * 1000;
-  addTimeLabel(data[i].from, dropped, false);
-}
-// The end time goes a line lower too when the last period is short
-var last = data[data.length - 1];
-addTimeLabel(last.to, !dropped && last.to - last.from < 30 * 60 * 1000, true);
+data.forEach(function(item) {
+  addTimeLabel(item.from, false);
+});
+addTimeLabel(data[data.length - 1].to, true);
+
+// A label too close to the one before it goes a line lower, so the two don't overlap. How close they are depends on
+// the chart's width: two lines are enough on a computer, a phone takes more
+var labelWidth = 30; // in pixels, like the rest
+var labelGap = 14;
+var lineHeight = 14;
+
+chart.plotContainer.onPrivate("width", function(plotWidth) {
+  var lineEnds = []; // how far each line is filled, in pixels
+
+  timeLabels.forEach(function(rangeDataItem, i) {
+    var x = xAxis.valueToPosition(rangeDataItem.get("value")) * plotWidth;
+    var start = i == timeLabels.length - 1 ? x - labelWidth : x; // the end label is to the left of its time
+
+    // the first line with room
+    var line = 0;
+    while (lineEnds[line] > start) {
+      line++;
+    }
+    lineEnds[line] = start + labelWidth + labelGap;
+
+    rangeDataItem.get("label").set("dy", line * lineHeight);
+    rangeDataItem.get("tick").set("length", 18 + line * lineHeight); // the tick reaches down to its label
+  });
+
+  // the labels past the second line push the legend down
+  xAxis.set("marginBottom", Math.max(0, lineEnds.length - 2) * lineHeight);
+});
 
 // Add legend
 // https://docs.amcharts.com/v5/charts/xy-chart/legend-xy-series/

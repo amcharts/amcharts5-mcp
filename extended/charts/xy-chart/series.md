@@ -1,7 +1,7 @@
 ---
 title: "XY chart series"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/series/"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 This tutorial looks at general concepts behind series - a centerpiece of an XY chart.
@@ -578,6 +578,8 @@ Refer to "[Totals on column stacks](https://docs.amcharts.com/v5/tutorials/total
 Each series needs to know its X and Y axes. Settings `xAxis` and `yAxis` must be set to instances of the axes.
 
 As per data fields section above, assigning certain types of axis, will dictate what names data fields will have to use when setting up the series.
+
+We can move a series to another axis later, e.g. `series.set("yAxis", yAxis2)`, if it's an axis of the same type. For an axis of another type, such as a category axis instead of a date axis, create a new series.
 
 ### Base axis
 

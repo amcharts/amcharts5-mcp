@@ -2,7 +2,7 @@
 title: "Waterfall Chart"
 source: "https://www.amcharts.com/demos/waterfall-chart/"
 category: "column-bar"
-scraped: "2026-11-25"
+scraped: "2026-12-14"
 ---
 
 A waterfall chart walks from one total to another a step at a time: here, from net revenue to operating income. Decreases hang down in red, increases climb in green, and dashed lines carry each level on.
@@ -70,9 +70,17 @@ xRenderer.labels.template.setAll({
   textAlign: "center" // each line centered
 });
 
-// the width of a column's cell changes with the chart's size, and the wrap width follows it
-xAxis.onPrivate("cellWidth", function(cellWidth) {
-  xRenderer.labels.template.set("maxWidth", cellWidth);
+// the room for a column changes with the chart's size, and the wrap width follows it; on a phone it is narrower than
+// the longest word, so the names are slanted instead, each on one line that ends at its column
+chart.plotContainer.onPrivate("width", function(width) {
+  var columnWidth = width / data.length;
+  var slanted = columnWidth < 80;
+  xRenderer.labels.template.setAll({
+    maxWidth: slanted ? 150 : columnWidth,
+    rotation: slanted ? -45 : 0,
+    centerX: slanted ? am5.p100 : am5.p50,
+    centerY: slanted ? am5.p50 : 0
+  });
 });
 
 // Some room at the top for the label above the tallest column

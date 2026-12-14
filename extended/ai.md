@@ -1,7 +1,7 @@
 ---
 title: "amCharts + AI"
 source: "https://docs.amcharts.com/v5/ai/"
-scraped: "2026-11-17"
+scraped: "2026-12-14"
 ---
 
 > AI models know amCharts 5 well - but how you use them makes a big difference. This guide covers the key scenarios and how to get the most out of each one.
@@ -35,12 +35,14 @@ The sections below cover how to get the best results depending on your setup.
 
 ## The amCharts 5 plugin for Claude
 
-In Claude, one plugin adds both the amCharts 5 skill and our hosted MCP server. No sign-in is needed.
+In Claude, one plugin adds our hosted MCP server and a short amCharts 5 skill that uses it. No sign-in is needed.
 
 | Where                                | How                                                                                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | claude.ai and the Claude Desktop app | Open the [amCharts 5 plugin](https://claude.ai/customize/plugins/id/88417dfb-479c-409d-8571-796c3a299aac%40anthropic-plugin-directory) and install it. |
 | Claude Code                          | In a session: `/plugin install amcharts-5@anthropic-plugin-directory`. In your shell: `claude plugin install amcharts-5@anthropic-plugin-directory`.   |
+
+The skill needs the server. In Claude Code it connects by itself. On claude.ai and in the Desktop app, check it after installing: open the plugin from [your plugins](https://claude.ai/customize/plugins/yours) and look under **Connectors**. If amCharts 5 isn't shown as **Connected**, connect it there (no account needed). On Team and Enterprise plans, an Owner adds it for the organization first.
 
 For the MCP server only, without the skill, add the [amCharts 5 connector](https://claude.ai/directory/amcharts) on claude.ai, or run `claude mcp add --transport http amcharts5 https://mcp.amcharts.com/mcp` in Claude Code. See the [MCP server guide](https://docs.amcharts.com/v5/ai/mcp/).
 
@@ -82,7 +84,7 @@ This happens automatically in most cases - you don't need to do anything special
 
 **Even better:** give the chat direct, on-demand access to the full amCharts documentation, examples, and API reference:
 
-* **Claude** (claude.ai and the Desktop app): install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude). It adds our hosted MCP server and the amCharts 5 skill, so Claude applies the amCharts rules in every chat.
+* **Claude** (claude.ai and the Desktop app): install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude). It adds our hosted MCP server and a short skill that uses it, so Claude applies the amCharts rules in every chat.
 * **ChatGPT**: install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt). It adds our hosted MCP server and the amCharts 5 skill. The MCP server can also be [added on its own](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt), on the Free plan too.
 
 Without the plugin, you can add the pieces to Claude separately: the MCP server from the [Connectors Directory](https://claude.ai/directory/amcharts), and the skill by downloading the [amCharts 5 Skill](https://github.com/amcharts/amcharts5-skill) repo as a ZIP and uploading it under **Settings > Skills > Upload skill**.
@@ -134,13 +136,13 @@ Since version 5.22.0, the npm packages work too, with maps of every detail:
 
 ### Web search availability by platform
 
-| Platform                            | Web search     | Notes                                                                                                                                     |
-| ----------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [Claude](https://claude.ai)         | Yes - Built-in | Searches automatically when needed. The [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) adds our skill and MCP server.      |
-| [ChatGPT](https://chatgpt.com)      | Yes - Built-in | Available on all plans, including free. The [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt) adds our skill and MCP server. |
-| [Gemini](https://gemini.google.com) | Yes - Built-in | Uses Google Search grounding.                                                                                                             |
-| [Mistral](https://chat.mistral.ai)  | Yes - Built-in | Web search available in Le Chat.                                                                                                          |
-| [Meta AI](https://meta.ai)          | Yes - Built-in | Can search the web for current info.                                                                                                      |
+| Platform                            | Web search     | Notes                                                                                                                                        |
+| ----------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Claude](https://claude.ai)         | Yes - Built-in | Searches automatically when needed. The [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) adds our MCP server and a short skill. |
+| [ChatGPT](https://chatgpt.com)      | Yes - Built-in | Available on all plans, including free. The [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt) adds our skill and MCP server.    |
+| [Gemini](https://gemini.google.com) | Yes - Built-in | Uses Google Search grounding.                                                                                                                |
+| [Mistral](https://chat.mistral.ai)  | Yes - Built-in | Web search available in Le Chat.                                                                                                             |
+| [Meta AI](https://meta.ai)          | Yes - Built-in | Can search the web for current info.                                                                                                         |
 
 > **Pro tip:** If the AI produces code that doesn't look right, paste the error back and ask it to check the amCharts docs. Models with web search can self-correct very effectively.
 >
@@ -169,7 +171,7 @@ This leads to:
 
 #### 1. Use the MCP Server (recommended)
 
-**In Claude Code**, install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) instead. It adds the MCP server and the amCharts 5 skill in one step:
+**In Claude Code**, install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) instead. It adds the MCP server and a short skill that uses it in one step:
 
 ```sh
 /plugin install amcharts-5@anthropic-plugin-directory
@@ -264,7 +266,9 @@ The AI reads `SKILL.md` first (core patterns + which reference to load), then re
 
 > **Note:** The same content comes with the library, as its [`docs/` folder](https://docs.amcharts.com/v5/ai/#docs-that-come-with-the-library). If amCharts 5 is installed in your project, you may not need to download the skill separately.
 
-**For Claude Code, claude.ai and ChatGPT** - the amCharts 5 plugin for [Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) or [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt) includes the skill. The steps below are for adding the skill on its own.
+**For ChatGPT** - the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt) includes the skill.
+
+**For Claude Code and claude.ai** - with the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), Claude looks up the same content on our MCP server, so you don't need to add this skill. The steps below are for using it without the plugin.
 
 **For Claude Code** - copy the skill folder into your project's `.claude/skills/` folder and it is picked up automatically. The skill is in the `amcharts5-skill` subfolder of the repository:
 
@@ -311,7 +315,7 @@ This guarantees the AI has the right information, regardless of its training dat
 | **Best for**         | Tools without MCP support; offline or air-gapped setups | Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI, and claude.ai / ChatGPT (plugin or connector) |
 | **Stays up to date** | Manual update needed (git pull)                         | Hosted server is always current; local install updates via npx                                                                         |
 
-> **Recommendation:** If your tool supports MCP, use the [MCP server](https://docs.amcharts.com/v5/ai/mcp/) - it has much more content and uses context more efficiently. If your tool doesn't support MCP, use the skill. You can also use both: in Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) installs both at once.
+> **Recommendation:** If your tool supports MCP, use the [MCP server](https://docs.amcharts.com/v5/ai/mcp/) - it has much more content and uses context more efficiently. If your tool doesn't support MCP, use the skill. In Claude and ChatGPT, install the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)): it adds the MCP server, and in ChatGPT the skill too.
 
 ## Scenario 3: Using the API
 
@@ -422,15 +426,15 @@ Not all AI models produce equally good chart code. Based on our testing, here ar
 
 ## Quick reference: what works where
 
-| Technique                                                | Browser chat                                       | Cursor                            | Windsurf                            | VS Code + Copilot                          | Claude Code                      |
-| -------------------------------------------------------- | -------------------------------------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------ | -------------------------------- |
-| Web search                                               | Yes - automatic                                    | Yes - @Web                        | Yes - available                     | Yes - #fetch / #websearch                  | Yes - built-in                   |
-| [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/)                            | Yes - Claude plugin or connector                   | Yes - .cursor/mcp.json            | Yes - mcp_config.json               | Yes - .vscode/mcp.json                     | Yes - plugin or `claude mcp add` |
-| Index amCharts docs                                      | -                                                  | Yes - @Docs                       | -                                   | -                                          | -                                |
-| Project rules file                                       | -                                                  | Yes - AGENTS.md or .cursor/rules/ | Yes - AGENTS.md or .windsurf/rules/ | Yes - AGENTS.md or copilot-instructions.md | Yes - CLAUDE.md                  |
-| Paste docs into prompt                                   | Yes                                                | Yes                               | Yes                                 | Yes                                        | Yes                              |
-| Reference example in project                             | -                                                  | Yes                               | Yes                                 | Yes                                        | Yes                              |
-| [AI skill](https://github.com/amcharts/amcharts5-skill/) | Yes - Claude plugin, upload to claude.ai, or paste | Yes - project root                | Yes - project root                  | Yes - project root                         | Yes - plugin or .claude/skills/  |
+| Technique                                                | Browser chat                                        | Cursor                            | Windsurf                            | VS Code + Copilot                          | Claude Code                      |
+| -------------------------------------------------------- | --------------------------------------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------ | -------------------------------- |
+| Web search                                               | Yes - automatic                                     | Yes - @Web                        | Yes - available                     | Yes - #fetch / #websearch                  | Yes - built-in                   |
+| [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/)                            | Yes - Claude plugin or connector                    | Yes - .cursor/mcp.json            | Yes - mcp_config.json               | Yes - .vscode/mcp.json                     | Yes - plugin or `claude mcp add` |
+| Index amCharts docs                                      | -                                                   | Yes - @Docs                       | -                                   | -                                          | -                                |
+| Project rules file                                       | -                                                   | Yes - AGENTS.md or .cursor/rules/ | Yes - AGENTS.md or .windsurf/rules/ | Yes - AGENTS.md or copilot-instructions.md | Yes - CLAUDE.md                  |
+| Paste docs into prompt                                   | Yes                                                 | Yes                               | Yes                                 | Yes                                        | Yes                              |
+| Reference example in project                             | -                                                   | Yes                               | Yes                                 | Yes                                        | Yes                              |
+| [AI skill](https://github.com/amcharts/amcharts5-skill/) | Yes - ChatGPT plugin, upload to claude.ai, or paste | Yes - project root                | Yes - project root                  | Yes - project root                         | Yes - .claude/skills/            |
 
 **Codex CLI and Gemini CLI** follow the Claude Code column: MCP via their own config file, `AGENTS.md` / `GEMINI.md` as the rules file, web search available, and the skill folder anywhere in the project.
 
