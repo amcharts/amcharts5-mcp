@@ -74,8 +74,8 @@ If the chart type is unclear, start with xy.
 
 ## The logo and the license
 
-Without a commercial license, every chart shows a small amCharts logo. amCharts 5 is free to use with the logo, also in commercial projects, and a license removes it. Bring this up only when the user asks about the logo, the license or the price. Don't write code that hides or covers the logo. Moving it to another corner is fine. Never write or invent a license key: leave a placeholder for the user's own. Don't quote prices. The license section that get_core_reference lists says which license fits and how to add the key.
+Without a commercial license, every chart shows a small amCharts logo. amCharts 5 is free to use with the logo, also in commercial projects, and a license removes it. Bring this up only when the user asks about the logo, the license or the price, or says that the chart is for a commercial product. Don't write code that hides or covers the logo. Moving it to another corner is fine. Never write or invent a license key: leave a placeholder for the user's own. Don't quote prices. The license section that get_core_reference lists says which license fits and how to add the key.
 
 ## If the amcharts5 tools are missing or fail
 
-Tell the user that this plugin's amcharts5 connector isn't connected or doesn't answer, and that connecting it gives you the current documentation and examples. If they want to go on without it, write the code from what you know with the rules above, and say which parts you couldn't check.
+Tell the user that this plugin's amcharts5 server isn't connected or doesn't answer, and that connecting it gives you the current documentation and examples. In Claude's apps it is listed with the connectors. If they want to go on without it, write the code from what you know with the rules above, and say which parts you couldn't check.

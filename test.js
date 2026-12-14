@@ -1675,7 +1675,7 @@ const tests = [
       const left = readdirSync(`${ROOT}/amcharts5-skill/amcharts5-skill/references`).map(f => f.replace(/\.md$/, "")).filter(n => !table.includes(n));
       return missing.length || left.length ? `FAIL (no reference: ${missing.join(", ") || "-"}; not in the table: ${left.join(", ") || "-"})` : `PASS (${named.length} tools, ${table.length} references)`;
     },
-    label: "the Claude plugin's skill — every tool and chart reference it names exists, and none is left out",
+    label: "the Claude plugin's skill — every tool and chart reference it names exists, and no chart reference is left out",
   },
 ];
 

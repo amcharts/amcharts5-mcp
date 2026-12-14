@@ -9,7 +9,7 @@
  *   node scripts/build-plugin.js --check   exit 1 if plugin/ isn't as it should be
  *
  * Generated (never edit them in plugin/, edit the sources):
- *   .claude-plugin/plugin.json   from package.json (version, description, ...)
+ *   .claude-plugin/plugin.json   the manifest, with PLUGIN_VERSION below
  *   .mcp.json                    the hosted server
  *   LICENSE                      the repository's LICENSE
  * Handwritten:
@@ -38,6 +38,14 @@ const PLUGIN = join(ROOT, "plugin");
 const HANDWRITTEN = ["README.md", "skills/amcharts5/SKILL.md"];
 const check = process.argv.includes("--check");
 
+// The plugin has its own version, not the server's: raise it when one of the
+// handwritten files or the manifest changes, and only then publish the plugin.
+const PLUGIN_VERSION = "2.0.0";
+
+// The handwritten files together. The directory refused 455 kB of text and
+// held a file of 42 kB; short is also what the skill is for.
+const MAX_BYTES = 12000;
+
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
 // Every generated file: plugin-relative path -> contents. Sources are read
@@ -48,7 +56,7 @@ const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 files.set(".claude-plugin/plugin.json", JSON.stringify({
   name: "amcharts5",
   displayName: "amCharts 5",
-  version: pkg.version,
+  version: PLUGIN_VERSION,
   description: "Build charts and maps with amCharts 5: the amCharts 5 skill, and the hosted amCharts MCP server for docs, code examples and the API reference",
   author: { name: "amCharts", url: "https://www.amcharts.com" },
   homepage: "https://docs.amcharts.com/v5/ai/",
@@ -83,13 +91,14 @@ const extra = listFiles(PLUGIN)
 // What the directory's "Text changed in a plugin with commands" rule looks
 // for. It matches words, so it also refuses harmless text.
 const REFUSED = [
-  ["code marks", /`/g],
+  ["code marks", /`|~~~|<\/?\w/g],
   ["a web address", /https?:|www\./gi],
   ["code or an address with a dot in it", /\b[A-Za-z_]\w*\.[A-Za-z_]\w*/g],
   ["a link", /\]\(/g],
   ["a variable or character code", /\$\w|\$\{|&#?\w+;/g],
-  ["a command option", /(?<![\w-])--\w+/g],
-  ["a word about commands, packages, settings files or agents", /\b(install\w*|download\w*|shell|bash|terminal|commands?|npm|npx|yarn|pnpm|pip|packages?|settings?|credentials?|secrets?|tokens?|passwords?|hooks?|agents?|subagents?)\b/gi],
+  ["a command option", /(?<![\w-])--?[A-Za-z]\w*/g],
+  ["a package or account name", /(?<!\w)@\w+/g],
+  ["a word about commands, packages, settings files or agents", /\b(\w*install\w*|download\w*|config\w*|curl|sudo|git|brew|shell|bash|terminal|commands?|npm|npx|yarn|pnpm|pip|packages?|settings?|credentials?|secrets?|tokens?|passwords?|hooks?|agents?|subagents?)\b/gi],
 ];
 const refused = HANDWRITTEN.filter((rel) => existsSync(join(PLUGIN, rel))).flatMap((rel) =>
   read(join(PLUGIN, rel)).split("\n").flatMap((line, i) =>
@@ -101,6 +110,8 @@ const refused = HANDWRITTEN.filter((rel) => existsSync(join(PLUGIN, rel))).flatM
 const same = (path, contents) =>
   existsSync(path) && readFileSync(path, "utf8").replace(/\r\n/g, "\n") === contents.replace(/\r\n/g, "\n");
 
+const bytes = HANDWRITTEN.filter((rel) => existsSync(join(PLUGIN, rel))).reduce((sum, rel) => sum + Buffer.byteLength(read(join(PLUGIN, rel))), 0);
+
 if (check) {
   const stale = [...files].filter(([rel, contents]) => !same(join(PLUGIN, rel), contents)).map(([rel]) => rel);
   const missing = HANDWRITTEN.filter((rel) => !existsSync(join(PLUGIN, rel)));
@@ -110,13 +121,14 @@ if (check) {
   for (const rel of extra) console.error(`  extra:   plugin/${rel} (the plugin has only the files listed in scripts/build-plugin.js)`);
   if (refused.length) console.error("The plugin directory refuses a changed text with these in it. Say it in plain words:");
   for (const r of refused) console.error(`  ${r}`);
-  if (stale.length || missing.length || extra.length || refused.length) process.exit(1);
-  console.log(`plugin/ is up to date (version ${pkg.version}).`);
+  if (bytes > MAX_BYTES) console.error(`The plugin's handwritten files have ${bytes} bytes, over the limit of ${MAX_BYTES}. The directory refuses a plugin with too much text; details belong in the full skill, which the server has.`);
+  if (stale.length || missing.length || extra.length || refused.length || bytes > MAX_BYTES) process.exit(1);
+  console.log(`plugin/ is up to date (version ${PLUGIN_VERSION}).`);
 } else {
   for (const [rel, contents] of files) {
     const path = join(PLUGIN, rel);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, contents);
   }
-  console.log(`Wrote ${files.size} files to plugin/ (version ${pkg.version}).`);
+  console.log(`Wrote ${files.size} files to plugin/ (version ${PLUGIN_VERSION}).`);
 }

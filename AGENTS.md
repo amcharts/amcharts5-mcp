@@ -24,7 +24,7 @@ Don't edit generated files by hand; change the generator or its input and rebuil
 
 ## Rules for what the skill and the server say
 
-These cover the skill (SKILL.md, the references, cursorrules), the tool descriptions, and the notes we add to `extended/`.
+These cover the skill (SKILL.md, the references, cursorrules), the Claude plugin's short skill, the tool descriptions, and the notes we add to `extended/`.
 
 - **Describe only the latest amCharts release.**
   - No version history: no "since 5.x", "fixed in", "before 5.x", "older versions", "no longer", and no "(5.21.0)" tags. Users are on the latest version, and history only makes the skill bigger.
@@ -67,8 +67,8 @@ These cover the skill (SKILL.md, the references, cursorrules), the tool descript
 Anthropic's plugin directory checks every update automatically. It refuses a changed text when the plugin has too much text, or has code, commands, package manager names, settings files, variables, links or web addresses in it, and it refuses new or changed images. So the plugin ships a short skill in plain words, and the server supplies the rest.
 
 - **Keep it short and lasting.** Write what stays true from release to release: when to use amCharts, which tool to call for what, the rules for every chart. Details go into the full skill, which the server has.
-- **No code and no addresses.** `npm test` fails on what the directory refuses, with the file and line.
-- **Change it rarely.** A release needs a new plugin version only when one of these texts changes.
+- **No code and no addresses.** `npm test` finds most of what the directory refuses, and fails when the texts grow over 12 kB. Only the directory's own scan is proof.
+- **Change it rarely.** The plugin has its own version, `PLUGIN_VERSION` in `scripts/build-plugin.js`. Raise it when one of its texts changes; a server release alone needs no new plugin version.
 
 ## Making changes
 
