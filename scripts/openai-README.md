@@ -4,8 +4,8 @@ Build charts and maps with [amCharts 5](https://www.amcharts.com/), the JavaScri
 
 - **The amCharts MCP server** at `https://mcp.amcharts.com/mcp`. It gives the assistant:
   - the amCharts 5 skill: rules and working patterns for every chart type in the library, from XY, pie and map charts to hierarchy, flow, radar, stock and Gantt charts, timelines, word clouds and Venn diagrams. It also covers setup, themes, colors, legends, tooltips, exporting, JSON configs, amCharts' packages for React, Vue, Angular, Svelte and React Native, and the mistakes that code written from older knowledge makes most often;
-  - the amCharts 5 documentation, with 170+ tutorials;
-  - 890+ working code examples;
+  - the amCharts 5 documentation;
+  - 690+ working code examples;
   - the API reference for every class, generated from the library's typings;
   - the list of map files.
 
