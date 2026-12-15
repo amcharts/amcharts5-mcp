@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
-## [1.12.0] - Unreleased
+## [1.12.0] - 2026-12-15
 
 What builders asked for and tripped over in November and December. Each item was checked in Chromium on amCharts 5.25.2.
 
