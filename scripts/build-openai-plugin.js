@@ -6,6 +6,9 @@
  *
  *   dist/openai-plugin/                 the package (dist/ is gitignored)
  *   dist/openai-plugin-<version>.zip    the same files, for the upload
+ *   dist/openai-plugin-local/           the same plugin in the Codex
+ *                                       compatibility layout, to try as a
+ *                                       local plugin before the upload
  *
  * Usage:
  *   node scripts/build-openai-plugin.js [--skip-url-check] [--listing=<file>]
@@ -49,6 +52,7 @@ import { createHash } from "crypto";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "dist", "openai-plugin");
+const OUT_LOCAL = join(ROOT, "dist", "openai-plugin-local");
 const SENT = join(ROOT, "scripts", "openai-plugin-sent.json");
 const check = process.argv.includes("--check");
 const sent = process.argv.includes("--sent");
@@ -298,5 +302,35 @@ if (check) {
   }
   writeFileSync(zipPath, zip(entries));
   console.log(`Wrote ${relative(ROOT, OUT)}/ (${files.size} files) and ${relative(ROOT, zipPath)} (${(statSync(zipPath).size / 1024).toFixed(0)} KiB), version ${PLUGIN_VERSION}.`);
+
+  // The same plugin in the Codex compatibility layout, to install as a local
+  // plugin before an upload. The ChatGPT desktop app connects a local plugin's
+  // server only from .mcp.json named in .codex-plugin/plugin.json, not from the
+  // portable mcp.json; a published plugin gets its server through OpenAI's
+  // portal instead. The version carries the files' hash, so the app, which
+  // caches by version, loads each new build.
+  const manifest = JSON.parse(files.get("plugin.json"));
+  const local = new Map([...files].filter(([rel]) => rel !== "plugin.json" && rel !== "mcp.json"));
+  local.set(".codex-plugin/plugin.json", JSON.stringify({
+    name: manifest.name,
+    version: `${PLUGIN_VERSION}-local.${filesHash.slice(0, 8)}`,
+    description: manifest.description,
+    author: manifest.author,
+    homepage: manifest.homepage,
+    repository: manifest.repository,
+    license: manifest.license,
+    keywords: manifest.keywords,
+    skills: "./skills/",
+    mcpServers: "./.mcp.json",
+    interface: { ...ui, logo: ICON, composerIcon: ICON },
+  }, null, 2) + "\n");
+  local.set(".mcp.json", JSON.stringify({ mcpServers: { amcharts5: { url: "https://mcp.amcharts.com/mcp" } } }, null, 2) + "\n");
+  rmSync(OUT_LOCAL, { recursive: true, force: true });
+  for (const [rel, contents] of local) {
+    const path = join(OUT_LOCAL, rel);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, contents);
+  }
+  console.log(`Wrote ${relative(ROOT, OUT_LOCAL)}/, the same plugin to try as a local plugin (version ${PLUGIN_VERSION}-local.${filesHash.slice(0, 8)}).`);
   for (const w of warnings) console.warn(`WARNING: ${w}`);
 }

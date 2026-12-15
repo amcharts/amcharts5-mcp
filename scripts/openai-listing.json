@@ -33,13 +33,13 @@
         {
           "description": "Build a column chart with a cursor",
           "prompt": "Using amCharts 5, make a column chart of the GDP of the five largest economies, with each column in a different color and a cursor. Put the complete HTML page in a code block.",
-          "tools_triggered": "get_quick_start, and get_chart_reference or search_all for the cursor and the colors",
+          "tools_triggered": "get_quick_start, search_all, get_section",
           "expected_behavior": "Returns a complete HTML page with an am5xy.XYChart, a category X axis, a value Y axis, a ColumnSeries whose columns each get their own color, and an am5xy.XYCursor; hovering a column shows its tooltip."
         },
         {
           "description": "Build a rotating globe with lines between cities",
           "prompt": "Using amCharts 5, make a rotating globe, tilted toward the northern hemisphere, with lines connecting London, New York and Tokyo. Put the complete HTML page in a code block.",
-          "tools_triggered": "get_quick_start, then get_example for the globe demo it points to (and get_chart_reference)",
+          "tools_triggered": "get_quick_start, search_all, get_section, get_example",
           "expected_behavior": "Returns a complete HTML page with an am5map.MapChart using geoOrthographic, panX rotateX and panY rotateY, a negative rotationY tilt, am5geodata_worldLow, a MapPointSeries for the three cities and a MapLineSeries connecting them; the globe rotates and can be dragged."
         },
         {
@@ -51,7 +51,7 @@
         {
           "description": "Find a working example",
           "prompt": "Show me a working amCharts 5 Sankey diagram example I can start from.",
-          "tools_triggered": "get_quick_start (or list_examples or search_all, then get_example)",
+          "tools_triggered": "get_quick_start, get_example, get_chart_reference",
           "expected_behavior": "Returns the full code of a working amCharts Sankey diagram, a complete HTML page using am5flow.Sankey with its data."
         }
       ],

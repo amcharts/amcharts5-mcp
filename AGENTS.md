@@ -78,6 +78,7 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 
 - **Its own version.** `PLUGIN_VERSION` in `scripts/build-openai-plugin.js`. Raise it when the short skill, the README, the listing or the icon changes, and write the listing's release notes for that version. A server release alone needs no new upload.
 - **True on the live server**, as for the Claude plugin, the counts in the listing and the README included.
+- **Try it before an upload.** The build also writes `dist/openai-plugin-local/`, the same plugin in OpenAI's older layout (`.codex-plugin/plugin.json` and `.mcp.json`). Install that folder as a local plugin in the ChatGPT desktop app: the app connects a local plugin's server only from that layout. A published plugin gets its server through OpenAI's portal, whose tool names carry a prefix (`amcharts_5.`).
 - **Uploads.** `scripts/openai-plugin-sent.json` records the last ZIP uploaded. After an upload, run `node scripts/build-openai-plugin.js --sent` and commit the record. `npm test` fails when the package changed under the recorded version.
 
 ## Making changes
