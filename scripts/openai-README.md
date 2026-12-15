@@ -20,7 +20,7 @@ Ask for a chart, for example:
 - "Show a world map with a bubble for each of our offices."
 - "Add a date axis with a scrollbar to this line chart."
 
-The assistant writes amCharts 5 code for your page or app, and looks up the documentation, examples or API reference when it needs more.
+The assistant looks up a working example and the documentation on the server, then writes amCharts 5 code for your page or app.
 
 ## What the plugin sends, and privacy
 

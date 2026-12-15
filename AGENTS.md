@@ -74,7 +74,7 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 
 ## The ChatGPT plugin
 
-`npm run build:openai` builds it as a ZIP to upload to OpenAI. It holds the Claude plugin's short skill, without the sentence about Claude's apps (`FOR_CHATGPT` in `scripts/build-openai-plugin.js`), with its own README, listing and icon. OpenAI reviews every new ZIP, but ChatGPT gets the server's changes by itself.
+`npm run build:openai` builds it as a ZIP to upload to OpenAI. It holds the Claude plugin's short skill, without the sentence about Claude's apps (`FOR_CHATGPT` in `scripts/build-openai-plugin.js`), with its own README, listing and icon. `skills/amcharts5/agents/openai.yaml` in the package declares the server as the skill's dependency. OpenAI reviews every new ZIP, but ChatGPT gets the server's changes by itself.
 
 - **Its own version.** `PLUGIN_VERSION` in `scripts/build-openai-plugin.js`. Raise it when the short skill, the README, the listing or the icon changes, and write the listing's release notes for that version. A server release alone needs no new upload.
 - **True on the live server**, as for the Claude plugin, the counts in the listing and the README included.

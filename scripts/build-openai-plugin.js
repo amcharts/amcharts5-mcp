@@ -21,6 +21,8 @@
  *   skills/amcharts5/SKILL.md  the Claude plugin's short skill
  *                 (plugin/skills/amcharts5/SKILL.md), without what is only
  *                 about Claude (FOR_CHATGPT below)
+ *   skills/amcharts5/agents/openai.yaml  declares the server as the skill's
+ *                 dependency, as OpenAI's docs ask of a skill that needs one
  *   assets/icon.png    logo and composer icon (the 558x558 amCharts tile),
  *                      from scripts/openai-icon.png
  *   README.md          from scripts/openai-README.md
@@ -42,7 +44,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, statSync, existsSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
-import { deflateRawSync, crc32 } from "zlib";
+import * as zlib from "zlib";
 import { createHash } from "crypto";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -136,8 +138,8 @@ for (const [from, to] of FOR_CHATGPT) {
   if (skill.includes(from)) skill = skill.replace(from, to);
   else problems.push(`plugin/skills/amcharts5/SKILL.md no longer has "${from.trim()}": update FOR_CHATGPT in scripts/build-openai-plugin.js`);
 }
-for (const line of skill.split("\n").filter((l) => /\bClaude\b/.test(l))) {
-  problems.push(`the skill names Claude, which ChatGPT users don't have; add a replacement to FOR_CHATGPT: "${line.slice(0, 120)}"`);
+for (const line of skill.split("\n").filter((l) => /\b(Claude|Anthropic)\b/.test(l))) {
+  problems.push(`the skill names Claude or Anthropic, which ChatGPT users don't have; add a replacement to FOR_CHATGPT: "${line.slice(0, 120)}"`);
 }
 
 if (problems.length) {
@@ -184,6 +186,16 @@ files.set("mcp.json", JSON.stringify({
 }, null, 2) + "\n");
 
 files.set("skills/amcharts5/SKILL.md", skill);
+// The skill only works with the server. The format is that of OpenAI's own
+// skills (github.com/openai/skills, e.g. chatgpt-apps/agents/openai.yaml).
+files.set("skills/amcharts5/agents/openai.yaml", `dependencies:
+  tools:
+    - type: "mcp"
+      value: "amcharts5"
+      description: "amCharts MCP server: the amCharts 5 docs, examples, API reference and map files"
+      transport: "streamable_http"
+      url: "https://mcp.amcharts.com/mcp"
+`);
 files.set("README.md", text(join(ROOT, "scripts", "openai-README.md")));
 files.set("LICENSE", text(join(ROOT, "LICENSE")));
 files.set("assets/icon.png", readFileSync(join(ROOT, "scripts", "openai-icon.png")));
@@ -197,9 +209,9 @@ function zip(entries) {
   const dosTime = 0, dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
   for (const [name, contents] of entries) {
     const data = Buffer.isBuffer(contents) ? contents : Buffer.from(contents, "utf8");
-    const packed = deflateRawSync(data, { level: 9 });
+    const packed = zlib.deflateRawSync(data, { level: 9 });
     const nameBuf = Buffer.from(name, "utf8");
-    const crc = crc32(data);
+    const crc = zlib.crc32(data);
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0);
     header.writeUInt16LE(20, 4);        // version needed
@@ -239,8 +251,8 @@ function zip(entries) {
   return Buffer.concat([...local, centralBuf, end]);
 }
 
-const entries = [...files].sort(([a], [b]) => a.localeCompare(b));
-const zipBuf = zip(entries);
+// Code-unit order, so the order (and the hash) doesn't depend on the locale
+const entries = [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 // The record holds a hash of the files, not of the ZIP: compression can differ
 // between Node versions, and the deploy workflow runs --check elsewhere
@@ -267,8 +279,12 @@ if (check) {
     console.error(`${relative(ROOT, zipPath)} is missing. Build and upload it first: npm run build:openai`);
     process.exit(1);
   }
-  if (sha256(readFileSync(zipPath)) !== sha256(zipBuf)) {
+  if (sha256(readFileSync(zipPath)) !== sha256(zip(entries))) {
     console.error(`${relative(ROOT, zipPath)} isn't what the sources build now. Rebuild it and upload that ZIP, then record it.`);
+    process.exit(1);
+  }
+  if (last?.version === PLUGIN_VERSION && last.files_sha256 !== filesHash) {
+    console.error(`${relative(ROOT, SENT)} already has ${PLUGIN_VERSION} with other contents. A second upload needs a new version: raise PLUGIN_VERSION.`);
     process.exit(1);
   }
   writeFileSync(SENT, JSON.stringify({ version: PLUGIN_VERSION, files_sha256: filesHash }, null, 2) + "\n");
@@ -280,7 +296,7 @@ if (check) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, contents);
   }
-  writeFileSync(zipPath, zipBuf);
+  writeFileSync(zipPath, zip(entries));
   console.log(`Wrote ${relative(ROOT, OUT)}/ (${files.size} files) and ${relative(ROOT, zipPath)} (${(statSync(zipPath).size / 1024).toFixed(0)} KiB), version ${PLUGIN_VERSION}.`);
   for (const w of warnings) console.warn(`WARNING: ${w}`);
 }
