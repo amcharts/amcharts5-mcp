@@ -1733,6 +1733,9 @@ const tests = [
     ["rotating globe", "html", (t) => t.startsWith('# Quick Start: Rotating Globe\n*(source: the amCharts demo get_example(path: "examples/maps/rotating-globe"))'), "the demo with that title, before a longer example that shares a word"],
     ["stock chart with volume", "html", (t) => t.startsWith("# Quick Start: Stock chart with volume panel and Bollinger Bands"), "the longer example, not a demo whose title only starts so (Volume Profile)"],
     ["rotating globe with line series", "esm", (t) => t.includes('(source: skill/map.md') && t.includes('> The complete example for "rotating globe with line series" is "Globe with animated flight path'), "under ES modules, the closest example with a pointer to the longer one"],
+    ["globe with sankey", "html", (t) => t.includes('> The closest complete example to "globe with sankey": it may leave out part of what was asked.'), "a longer example matched on one word says it may leave something out"],
+    ["map sankey", "html", (t) => !t.includes("> The closest complete example") && !/Longer examples:[^\n]*map-sankey-coffee-supply-chain/.test(t) && /Longer examples:[^\n]*map-sankey-oil-export-flows/.test(t), "a longer example the whole request names: no such note, and not listed again under the longer ones"],
+    ["animated flight path", "html", (t) => t.includes("(source: the example get_example(") && t.includes("This is an example written for the amCharts skill.") && !t.includes("amCharts demo"), "an example written for the skill isn't called an amCharts demo"],
   ].map(([chartType, format, ok, what], i) => ({
     send: { jsonrpc: "2.0", id: 230 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType, format } } },
     check: (r) => { const text = r.result?.content?.[0]?.text || ""; return ok(text) ? "PASS" : `FAIL (${text.split("\n").slice(0, 3).join(" | ").slice(0, 200)})`; },

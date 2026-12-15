@@ -216,7 +216,7 @@ function moreExampleNamed(extra, asked) {
   // a word in the title as asked or singular ("globes"; "bands" in "Bollinger Bands")
   const hasEither = (title, w) => has(title, w) || has(title, singularOf(w, " "));
   const whole = extra.find(e => hasEither(e.title, words));
-  if (whole) return whole;
+  if (whole) return { ...whole, whole: true };
   const each = words.split(" ").filter(w => w && !FILLER_WORDS.has(w));
   const isKind = (w) => Object.hasOwn(CHART_TYPE_MAP, w) && !FAMILY_WORDS.has(w);
   const kinds = each.filter(w => isKind(w) || isKind(singularOf(w, " ")));
@@ -528,13 +528,15 @@ export function registerTools(server, content) {
 
   // get_quick_start's answer from a demo, or from an example written for the
   // skill: the example, as get_example gives it
-  function demoQuickStart(demo, more) {
+  function demoQuickStart(demo, more, lead = "") {
     const body = exampleText(demo.key).split("\n").slice(1).join("\n").trim();
-    return `# Quick Start: ${demo.title}\n*(source: ${demoKind(demo.key)} get_example(path: "${demo.key}"))*\n\n${body}${WHEN_ADAPTING}${more}`;
+    return `# Quick Start: ${demo.title}\n*(source: ${demoKind(demo.key)} get_example(path: "${demo.key}"))*\n\n${lead}${body}${WHEN_ADAPTING}${more}`;
   }
 
   // "the amCharts demo", or for one written for the skill "the example"
   const demoKind = (key) => /^amcharts5-mcp:/.test(examples.get(key)?.source || "") ? "the example" : "the amCharts demo";
+  // An example by its title, a demo as "the amCharts demo "…""
+  const titleOf = (key, title) => demoKind(key) === "the example" ? `"${title}"` : `the amCharts demo "${title}"`;
 
   // What to use instead of a tutorial the docs no longer have, or null
   function replacedTutorial(key) {
@@ -868,7 +870,8 @@ export function registerTools(server, content) {
         const demo = demoNamed(chartType);
         if (demo) {
           const esm = format === "esm" ? ` It loads amCharts with script tags: with ES modules, import the same packages instead (\`index.js\` is \`@amcharts/amcharts5\`, \`xy.js\` is \`@amcharts/amcharts5/xy\`, \`themes/Animated.js\` is \`@amcharts/amcharts5/themes/Animated\`).` : "";
-          return { content: [{ type: "text", text: demoQuickStart(demo, `\n\nThis is an amCharts demo.${esm} More like it: search_all(${JSON.stringify(echo(chartType.trim()))}); the chart types: list_chart_types.`) }] };
+          const kind = demoKind(demo.key) === "the example" ? "an example written for the amCharts skill" : "an amCharts demo";
+          return { content: [{ type: "text", text: demoQuickStart(demo, `\n\nThis is ${kind}.${esm} More like it: search_all(${JSON.stringify(echo(chartType.trim()))}); the chart types: list_chart_types.`) }] };
         }
         return {
           content: [{ type: "text", text: `No reference or demo found for "${echo(chartType)}". search_all(${JSON.stringify(echo(String(chartType).trim()))}) searches the docs and examples; list_chart_types lists the chart types.` }],
@@ -891,10 +894,15 @@ export function registerTools(server, content) {
         const others = doc.sections.filter(s => s !== example && /^Example\b/i.test(s.heading) && /```html/.test(s.body));
         // The reference's longer examples, kept in the MCP's examples
         const extra = moreExamples(doc);
-        const longer = extra.length ? ` Longer examples: ${extra.map(e => `${e.title}: get_example(path: "${e.path}")`).join("; ")}.` : "";
-        const more = others.length
-          ? `\n\nOther examples here: ${others.map(s => `get_section("${key}", ${JSON.stringify(s.heading)})`).join(", ")}.${longer} The whole reference: get_chart_reference("${key}").`
-          : `\n\n${longer ? longer.trim() + " " : ""}The whole reference: get_chart_reference("${key}").`;
+        // What else there is, leaving out the longer example given as the answer
+        const moreBut = (given) => {
+          const rest = extra.filter(e => e.path !== given);
+          const longer = rest.length ? ` Longer examples: ${rest.map(e => `${e.title}: get_example(path: "${e.path}")`).join("; ")}.` : "";
+          return others.length
+            ? `\n\nOther examples here: ${others.map(s => `get_section("${key}", ${JSON.stringify(s.heading)})`).join(", ")}.${longer} The whole reference: get_chart_reference("${key}").`
+            : `\n\n${longer ? longer.trim() + " " : ""}The whole reference: get_chart_reference("${key}").`;
+        };
+        const more = moreBut(null);
         // Asked for a type no example here shows ("candlestick", "waterfall"): say so,
         // or name the longer example that shows it ("map sankey")
         const asked = chartType.trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
@@ -914,12 +922,15 @@ export function registerTools(server, content) {
         const demo = wholeDemo || (!named && !family && !longerNamed ? demoNamed(chartType, headNamed, key) : null);
         if (demo && format !== "esm") return { content: [{ type: "text", text: demoQuickStart(demo, more) }] };
         if (longerNamed && format !== "esm" && examples.has(longerNamed.path)) {
-          return { content: [{ type: "text", text: demoQuickStart({ key: longerNamed.path, title: examples.get(longerNamed.path).title }, more) }] };
+          // Matched on a word of the request ("globe with sankey"), not all of it
+          const lead = longerNamed.whole ? "" : `> The closest complete example to "${echo(chartType.trim())}": it may leave out part of what was asked. search_all(${JSON.stringify(echo(chartType.trim()))}) finds others.\n\n`;
+          return { content: [{ type: "text", text: demoQuickStart({ key: longerNamed.path, title: examples.get(longerNamed.path).title }, moreBut(longerNamed.path), lead) }] };
         }
+        const below = `below is this reference's ${closest ? "closest" : "first"} example${format === "esm" ? " under ES module imports" : ""}`;
         const unnamed = longerNamed
-          ? `> The complete example for "${echo(chartType.trim())}" is "${longerNamed.title}": get_example(path: "${longerNamed.path}"). Below is this reference's ${closest ? "closest" : "first"} example.\n\n`
+          ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(longerNamed.path, longerNamed.title)}: get_example(path: "${longerNamed.path}"). It loads amCharts with script tags; ${below}.\n\n`
           : demo
-          ? `> The complete example for "${echo(chartType.trim())}" is ${demoKind(demo.key)} "${demo.title}": get_example(path: "${demo.key}"). It loads amCharts with script tags; below is this reference's ${closest ? "closest" : "first"} example under ES module imports.\n\n`
+          ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(demo.key, demo.title)}: get_example(path: "${demo.key}"). It loads amCharts with script tags; ${below}.\n\n`
           : !named && !family
             ? `> No example in this reference is named "${echo(chartType.trim())}"; this is ${closest ? "the closest" : "its first"}. How to make one: get_chart_reference("${key}") or search_all("${echo(chartType.trim())}").\n\n`
             : "";
