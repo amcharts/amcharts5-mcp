@@ -1706,6 +1706,22 @@ const tests = [
     check: (r) => /\*\*In a page that blocks cdn\.amcharts\.com\*\*/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
     label: "get_example, a demo with another library from jsDelivr — still has the note",
   },
+  {
+    // A short pointer had Claude drop dist/ and guess the map file's place
+    send: { jsonrpc: "2.0", id: 227, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "rotating globe with line series" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const from = text.includes("(source: skill/map.md");
+      const note = /`https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5@[\d.]+\/dist\/index\.js`/.test(text) && /Map files are under `https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5-geodata@[\d.]+\/dist\/`/.test(text);
+      return from && note ? "PASS" : `FAIL (from the skill: ${from}; the note: ${note})`;
+    },
+    label: "get_quick_start, a skill example — the whole jsDelivr note, with the map files' place",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 228, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "sankey" } } },
+    check: (r) => /\bpaddingRight: \d+/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
+    label: "get_quick_start('sankey') — room for the last column's labels",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every

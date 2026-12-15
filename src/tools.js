@@ -926,10 +926,14 @@ export function registerTools(server, content) {
             return { content: [{ type: "text", text }] };
           }
         } else {
-          // The npm-CDN pointer from the reference's script-tag imports
+          // Where the same files are for pages that block cdn.amcharts.com: the
+          // note with a whole address and the map files' package, as for demos
+          // (a short pointer alone had an assistant drop dist/ and guess the
+          // map file's place); else the reference's own pointer
           const cdn = importSection ? extractImportBlock(importSection.body, "html") : "";
           const pointer = cdn.split(/```[\s\S]*?```/).join("\n").split("\n").map(l => l.trim()).filter(Boolean).join("\n");
-          return { content: [{ type: "text", text: title + example.body.trim() + (pointer ? `\n\n${pointer}` : "") + WHEN_ADAPTING + more }] };
+          const npmNote = npmCdnNote(example.body) || (pointer ? `\n\n${pointer}` : "");
+          return { content: [{ type: "text", text: title + example.body.trim() + npmNote + WHEN_ADAPTING + more }] };
         }
       }
 
