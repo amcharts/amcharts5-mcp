@@ -1713,15 +1713,20 @@ const tests = [
       const text = r.result?.content?.[0]?.text || "";
       const from = text.includes("(source: skill/map.md");
       const note = /`https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5@[\d.]+\/dist\/index\.js`/.test(text) && /Map files are under `https:\/\/cdn\.jsdelivr\.net\/npm\/@amcharts\/amcharts5-geodata@[\d.]+\/dist\/`/.test(text);
-      return from && note ? "PASS" : `FAIL (from the skill: ${from}; the note: ${note})`;
+      const short = text.includes("From an npm CDN");
+      return from && note && !short ? "PASS" : `FAIL (from the skill: ${from}; the note: ${note}; the short pointer too: ${short})`;
     },
-    label: "get_quick_start, a skill example — the whole jsDelivr note, with the map files' place",
+    label: "get_quick_start, a skill example — the whole jsDelivr note, with the map files' place, instead of the short pointer",
   },
-  {
-    send: { jsonrpc: "2.0", id: 228, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "sankey" } } },
-    check: (r) => /\bpaddingRight: \d+/.test(r.result?.content?.[0]?.text || "") ? "PASS" : "FAIL",
-    label: "get_quick_start('sankey') — room for the last column's labels",
-  },
+  // The theme's padding is 10; the labels sit 15 px beside the last nodes
+  ...[["sankey", "paddingRight", "column"], ["vertical sankey", "paddingBottom", "row"]].map(([chartType, setting, where], i) => ({
+    send: { jsonrpc: "2.0", id: 228 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType } } },
+    check: (r) => {
+      const padding = Number((r.result?.content?.[0]?.text || "").match(new RegExp(`\\b${setting}: (\\d+)`))?.[1]);
+      return padding >= 30 ? `PASS (${padding})` : `FAIL (${setting}: ${padding || "none"})`;
+    },
+    label: `get_quick_start('${chartType}') — ${setting} leaves room for the last ${where}'s labels`,
+  })),
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every
