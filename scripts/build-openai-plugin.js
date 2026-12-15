@@ -7,38 +7,66 @@
  *   dist/openai-plugin/                 the package (dist/ is gitignored)
  *   dist/openai-plugin-<version>.zip    the same files, for the upload
  *
- * Usage: node scripts/build-openai-plugin.js [--skip-url-check] [--listing=<file>] [--committed-skill]
+ * Usage:
+ *   node scripts/build-openai-plugin.js [--skip-url-check] [--listing=<file>]
+ *   node scripts/build-openai-plugin.js --check   exit 1 if the package changed
+ *                                                 under a version already uploaded
+ *   node scripts/build-openai-plugin.js --sent    after an upload: record the ZIP
+ *                                                 in dist/ as uploaded
  *
  * Package contents (all at the ZIP root):
  *   plugin.json   portable manifest; extensions["com.openai"].interface is the
  *                 listing, from scripts/openai-listing.json
  *   mcp.json      the hosted server, https://mcp.amcharts.com/mcp
- *   skills/amcharts5/  SKILL.md and references/ from the amcharts5-skill submodule
+ *   skills/amcharts5/SKILL.md  the Claude plugin's short skill
+ *                 (plugin/skills/amcharts5/SKILL.md), without what is only
+ *                 about Claude (FOR_CHATGPT below)
  *   assets/icon.png    logo and composer icon (the 558x558 amCharts tile),
  *                      from scripts/openai-icon.png
  *   README.md          from scripts/openai-README.md
  *   LICENSE            the repository's LICENSE
  * No Claude-specific files (.claude-plugin/, .mcp.json), hooks or apps.
  *
+ * The short skill has the assistant look things up on the server, which has
+ * the full skill. ChatGPT gets the server's changes by itself, but every new
+ * ZIP goes through OpenAI's review. So the plugin has its own version and is
+ * uploaded only when its own texts change.
+ *
+ * scripts/openai-plugin-sent.json records the version of the last ZIP uploaded
+ * and a SHA-256 of its files. `npm test` runs --check.
+ *
  * The script fails if a listing field breaks OpenAI's limits, or (unless
- * --skip-url-check) a listing URL doesn't answer 200.
+ * --skip-url-check, --check or --sent) a listing URL doesn't answer 200.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, statSync, existsSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
 import { deflateRawSync, crc32 } from "zlib";
-import { execFileSync } from "child_process";
+import { createHash } from "crypto";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SKILL_SRC = join(ROOT, "amcharts5-skill", "amcharts5-skill");
 const OUT = join(ROOT, "dist", "openai-plugin");
+const SENT = join(ROOT, "scripts", "openai-plugin-sent.json");
+const check = process.argv.includes("--check");
+const sent = process.argv.includes("--sent");
+
+// The plugin has its own version, not the server's: raise it when the short
+// skill, the README, the listing or the icon changes, and only then upload.
+const PLUGIN_VERSION = "2.0.0";
+
+// What the Claude plugin's short skill says about Claude only: [text, replacement].
+// Each text must be in the skill, so a changed sentence isn't missed.
+const FOR_CHATGPT = [
+  [" In Claude's apps it is listed with the connectors.", ""],
+];
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 // --listing=<file> reads another listing file (for testing the checks)
 const listingArg = process.argv.find((a) => a.startsWith("--listing="));
 const listingPath = listingArg ? listingArg.slice("--listing=".length) : join(ROOT, "scripts", "openai-listing.json");
 const listing = JSON.parse(readFileSync(listingPath, "utf8"));
+const text = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 
 // --- Listing limits (developers.openai.com/plugins/deploy/submission) ---
 const problems = [];
@@ -58,11 +86,15 @@ if (!Array.isArray(listing.capabilities) || listing.capabilities.length > 20) pr
 (listing.capabilities || []).forEach((c, i) => maxLen(`capabilities[${i}]`, c, 120));
 if (!Array.isArray(listing.defaultPrompt) || listing.defaultPrompt.length > 3) problems.push("defaultPrompt: at most 3");
 (listing.defaultPrompt || []).forEach((p, i) => maxLen(`defaultPrompt[${i}]`, p, 128));
+// The release notes are for this version
+if (publication?.release_notes && !publication.release_notes.startsWith(`${PLUGIN_VERSION}: `)) {
+  problems.push(`publication.release_notes must start with "${PLUGIN_VERSION}: " and describe this version`);
+}
 const urls = ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"];
 for (const key of urls) {
   if (!/^https:\/\/[^@\s]+$/.test(listing[key] || "")) problems.push(`${key} must be an https URL without credentials`);
 }
-if (!process.argv.includes("--skip-url-check")) {
+if (!process.argv.includes("--skip-url-check") && !check && !sent) {
   for (const key of urls) {
     try {
       const res = await fetch(listing[key], { redirect: "manual" });
@@ -97,21 +129,31 @@ if (review && !review.demo_recording_url) {
 } else if (review?.demo_recording_url && !/^https:\/\//.test(review.demo_recording_url)) {
   problems.push("review.demo_recording_url must be an https URL");
 }
+
+// --- The short skill, without what is only about Claude ---
+let skill = text(join(ROOT, "plugin", "skills", "amcharts5", "SKILL.md"));
+for (const [from, to] of FOR_CHATGPT) {
+  if (skill.includes(from)) skill = skill.replace(from, to);
+  else problems.push(`plugin/skills/amcharts5/SKILL.md no longer has "${from.trim()}": update FOR_CHATGPT in scripts/build-openai-plugin.js`);
+}
+for (const line of skill.split("\n").filter((l) => /\bClaude\b/.test(l))) {
+  problems.push(`the skill names Claude, which ChatGPT users don't have; add a replacement to FOR_CHATGPT: "${line.slice(0, 120)}"`);
+}
+
 if (problems.length) {
-  console.error(`Listing problems (${relative(ROOT, listingPath)}):\n  ` + problems.join("\n  "));
+  console.error(`ChatGPT plugin problems (${relative(ROOT, listingPath)}, plugin/skills/amcharts5/SKILL.md):\n  ` + problems.join("\n  "));
   process.exit(1);
 }
 
 // --- Package files: path in the package -> contents ---
 const files = new Map();
-const text = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 const ICON = "./assets/icon.png";
 
 files.set("plugin.json", JSON.stringify({
   $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   name: "amcharts5",
-  version: pkg.version,
-  description: "Build charts and maps with amCharts 5: the amCharts 5 skill, and the hosted amCharts MCP server for docs, code examples and the API reference",
+  version: PLUGIN_VERSION,
+  description: "Build charts and maps with amCharts 5: a short skill, and the hosted amCharts MCP server with the full amCharts 5 skill, the docs, code examples and the API reference",
   author: { name: "amCharts", url: "https://www.amcharts.com" },
   homepage: "https://docs.amcharts.com/v5/ai/",
   repository: "https://github.com/amcharts/amcharts5-mcp",
@@ -141,36 +183,12 @@ files.set("mcp.json", JSON.stringify({
   },
 }, null, 2) + "\n");
 
-// --committed-skill takes the skill from the submodule's last commit, leaving
-// out unfinished, uncommitted work in it
-if (process.argv.includes("--committed-skill")) {
-  const git = (...args) => execFileSync("git", ["-C", join(ROOT, "amcharts5-skill"), ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  const prefix = "amcharts5-skill/";
-  const tracked = git("ls-tree", "-r", "--name-only", "HEAD", prefix).split("\n")
-    .filter((p) => p === `${prefix}SKILL.md` || /^amcharts5-skill\/references\/[^/]+\.md$/.test(p))
-    .sort();
-  for (const p of tracked) {
-    files.set(`skills/amcharts5/${p.slice(prefix.length)}`, git("show", `HEAD:${p}`).replace(/\r\n/g, "\n"));
-  }
-} else {
-  files.set("skills/amcharts5/SKILL.md", text(join(SKILL_SRC, "SKILL.md")));
-  for (const name of readdirSync(join(SKILL_SRC, "references")).filter((f) => f.endsWith(".md")).sort()) {
-    files.set(`skills/amcharts5/references/${name}`, text(join(SKILL_SRC, "references", name)));
-  }
-}
+files.set("skills/amcharts5/SKILL.md", skill);
 files.set("README.md", text(join(ROOT, "scripts", "openai-README.md")));
 files.set("LICENSE", text(join(ROOT, "LICENSE")));
 files.set("assets/icon.png", readFileSync(join(ROOT, "scripts", "openai-icon.png")));
 
-// --- Write the folder ---
-rmSync(OUT, { recursive: true, force: true });
-for (const [rel, contents] of files) {
-  const path = join(OUT, rel);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, contents);
-}
-
-// --- Write the ZIP (deflate; no dependencies) ---
+// --- The ZIP (deflate; no dependencies) ---
 function zip(entries) {
   const local = [];
   const central = [];
@@ -221,7 +239,48 @@ function zip(entries) {
   return Buffer.concat([...local, centralBuf, end]);
 }
 
-const zipPath = join(ROOT, "dist", `openai-plugin-${pkg.version}.zip`);
-writeFileSync(zipPath, zip([...files].sort(([a], [b]) => a.localeCompare(b))));
-console.log(`Wrote ${relative(ROOT, OUT)}/ (${files.size} files) and ${relative(ROOT, zipPath)} (${(statSync(zipPath).size / 1024).toFixed(0)} KiB), version ${pkg.version}.`);
-for (const w of warnings) console.warn(`WARNING: ${w}`);
+const entries = [...files].sort(([a], [b]) => a.localeCompare(b));
+const zipBuf = zip(entries);
+const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
+// The record holds a hash of the files, not of the ZIP: compression can differ
+// between Node versions, and the deploy workflow runs --check elsewhere
+const contentHash = createHash("sha256");
+for (const [name, contents] of entries) {
+  const data = Buffer.isBuffer(contents) ? contents : Buffer.from(contents, "utf8");
+  contentHash.update(`${name}\0${data.length}\0`).update(data);
+}
+const filesHash = contentHash.digest("hex");
+const zipPath = join(ROOT, "dist", `openai-plugin-${PLUGIN_VERSION}.zip`);
+const last = existsSync(SENT) ? JSON.parse(readFileSync(SENT, "utf8")) : null;
+
+if (check) {
+  // The same version with other contents would be a second, different 2.0.0
+  if (last?.version === PLUGIN_VERSION && last.files_sha256 !== filesHash) {
+    console.error(`The ChatGPT plugin ${PLUGIN_VERSION} was uploaded with other contents (scripts/openai-plugin-sent.json). Raise PLUGIN_VERSION in scripts/build-openai-plugin.js and write the listing's release notes for it.`);
+    process.exit(1);
+  }
+  console.log(last?.version === PLUGIN_VERSION
+    ? `The ChatGPT plugin ${PLUGIN_VERSION} is as uploaded.`
+    : `The ChatGPT plugin ${PLUGIN_VERSION} is not uploaded yet${last ? ` (the last upload was ${last.version})` : ""}.`);
+} else if (sent) {
+  if (!existsSync(zipPath)) {
+    console.error(`${relative(ROOT, zipPath)} is missing. Build and upload it first: npm run build:openai`);
+    process.exit(1);
+  }
+  if (sha256(readFileSync(zipPath)) !== sha256(zipBuf)) {
+    console.error(`${relative(ROOT, zipPath)} isn't what the sources build now. Rebuild it and upload that ZIP, then record it.`);
+    process.exit(1);
+  }
+  writeFileSync(SENT, JSON.stringify({ version: PLUGIN_VERSION, files_sha256: filesHash }, null, 2) + "\n");
+  console.log(`Recorded the ChatGPT plugin ${PLUGIN_VERSION} as uploaded in ${relative(ROOT, SENT)}. Commit that file.`);
+} else {
+  rmSync(OUT, { recursive: true, force: true });
+  for (const [rel, contents] of files) {
+    const path = join(OUT, rel);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, contents);
+  }
+  writeFileSync(zipPath, zipBuf);
+  console.log(`Wrote ${relative(ROOT, OUT)}/ (${files.size} files) and ${relative(ROOT, zipPath)} (${(statSync(zipPath).size / 1024).toFixed(0)} KiB), version ${PLUGIN_VERSION}.`);
+  for (const w of warnings) console.warn(`WARNING: ${w}`);
+}

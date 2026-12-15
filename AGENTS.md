@@ -17,8 +17,8 @@ The amCharts 5 MCP server (npm `@amcharts/amcharts5-mcp`, hosted at https://mcp.
 | Examples | `extended/examples/<category>/` (amcharts.com demos), `json-configs/` (generated: `npm run build:json-configs`), `docs-demos/` (the docs pages' demos, written by the docs importer) |
 | Geodata index | `extended/geodata/index.json` (generated: `npm run build:geodata`) |
 | Claude plugin | `plugin/`: a short hand-written skill (`plugin/skills/amcharts5/SKILL.md`) that has the assistant look things up on the server, and a hand-written `plugin/README.md`; `npm run build:plugin` writes the other files. See "The Claude plugin" |
-| ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip`; with the full skill; its listing is `scripts/openai-listing.json`, its README and icon are `scripts/openai-README.md` and `scripts/openai-icon.png` |
-| Tests | `npm test`: example and docs-link checks, the plugin check, then `test.js` (tool calls against the server) |
+| ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip` with the Claude plugin's short skill; its listing is `scripts/openai-listing.json`, its README and icon are `scripts/openai-README.md` and `scripts/openai-icon.png`. See "The ChatGPT plugin" |
+| Tests | `npm test`: example and docs-link checks, the two plugins' checks, then `test.js` (tool calls against the server) |
 
 Don't edit generated files by hand; change the generator or its input and rebuild.
 
@@ -70,6 +70,15 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 - **No code and no addresses.** `npm test` finds most of what the directory refuses, and fails when the texts grow over 12 kB. Only the directory's own scan is proof.
 - **True on the live server.** The plugin is published apart from the server, so its texts name only what the live server has. `npm test` checks the names against this branch's server only.
 - **Change it rarely.** The plugin has its own version, `PLUGIN_VERSION` in `scripts/build-plugin.js`. Raise it when one of its texts changes; a server release alone needs no new plugin version.
+- **The ChatGPT plugin shares its skill.** A change to `plugin/skills/amcharts5/SKILL.md` is a change to the ChatGPT plugin too.
+
+## The ChatGPT plugin
+
+`npm run build:openai` builds it as a ZIP to upload to OpenAI. It holds the Claude plugin's short skill, without the sentence about Claude's apps (`FOR_CHATGPT` in `scripts/build-openai-plugin.js`), with its own README, listing and icon. OpenAI reviews every new ZIP, but ChatGPT gets the server's changes by itself.
+
+- **Its own version.** `PLUGIN_VERSION` in `scripts/build-openai-plugin.js`. Raise it when the short skill, the README, the listing or the icon changes, and write the listing's release notes for that version. A server release alone needs no new upload.
+- **True on the live server**, as for the Claude plugin, the counts in the listing and the README included.
+- **Uploads.** `scripts/openai-plugin-sent.json` records the last ZIP uploaded. After an upload, run `node scripts/build-openai-plugin.js --sent` and commit the record. `npm test` fails when the package changed under the recorded version.
 
 ## Making changes
 

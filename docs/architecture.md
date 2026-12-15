@@ -77,7 +77,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 ## Plugins and listings
 
 - **Claude plugin:** `plugin/`, a short skill that uses the server. Anthropic's plugin directory follows the branch `plugin-release`, not `main`.
-- **ChatGPT plugin:** `npm run build:openai` builds a ZIP that is uploaded on platform.openai.com. Its listing text is `scripts/openai-listing.json`.
+- **ChatGPT plugin:** `npm run build:openai` builds a ZIP that is uploaded on platform.openai.com, with the Claude plugin's short skill. Its listing text is `scripts/openai-listing.json`; `scripts/openai-plugin-sent.json` records the last upload.
 - **MCP registry:** `server.json`, published as `io.github.amcharts/amcharts5`.
 
-The amCharts team publishes each release to these.
+The amCharts team publishes each release to the MCP registry. Each plugin has its own version and is published only when its own texts change.

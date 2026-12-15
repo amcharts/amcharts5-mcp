@@ -2,19 +2,15 @@
 
 Build charts and maps with [amCharts 5](https://www.amcharts.com/), the JavaScript charting library, with your AI assistant. The plugin bundles two things:
 
-- **The amCharts 5 skill.** Rules and working patterns for every chart type in the library:
-  - XY charts (line, column, area, candlestick, scatter), pie and funnel charts, maps;
-  - hierarchy charts (treemap, sunburst, force-directed), flow charts (Sankey, chord);
-  - radar charts and gauges, stock charts, Gantt charts, timelines, word clouds and Venn diagrams.
-
-  It also covers setup, themes, colors, legends, tooltips, exporting, JSON configs, and amCharts' packages for React, Vue, Angular, Svelte and React Native. It lists the mistakes that code written from older knowledge makes most often. The assistant reads the skill when a request is about amCharts or a chart it can build, and opens a chart type's reference only when it needs it.
 - **The amCharts MCP server** at `https://mcp.amcharts.com/mcp`. It gives the assistant:
+  - the amCharts 5 skill: rules and working patterns for every chart type in the library, from XY, pie and map charts to hierarchy, flow, radar, stock and Gantt charts, timelines, word clouds and Venn diagrams. It also covers setup, themes, colors, legends, tooltips, exporting, JSON configs, amCharts' packages for React, Vue, Angular, Svelte and React Native, and the mistakes that code written from older knowledge makes most often;
   - the amCharts 5 documentation, with 170+ tutorials;
   - 890+ working code examples;
   - the API reference for every class, generated from the library's typings;
   - the list of map files.
 
   All its tools are read-only.
+- **A short skill.** It tells the assistant when to use amCharts, which of the server's tools to call for what, and the rules every chart needs. The assistant reads it when a request is about amCharts or a chart it can build. The skill holds no reference material of its own, so the plugin stays current without an update: the server has the current content.
 
 ## Using it
 
@@ -39,6 +35,6 @@ The details are in the [Privacy section of the server's README](https://github.c
 ## More
 
 - **amCharts and AI:** https://docs.amcharts.com/v5/ai/
-- **Source:** generated from the [amCharts 5 skill](https://github.com/amcharts/amcharts5-skill) and the [amcharts5-mcp repository](https://github.com/amcharts/amcharts5-mcp), which also holds the MCP server.
+- **Source:** the [amcharts5-mcp repository](https://github.com/amcharts/amcharts5-mcp), which also holds the MCP server. The skill the server serves is the [amCharts 5 skill](https://github.com/amcharts/amcharts5-skill).
 - **Issues:** https://github.com/amcharts/amcharts5-mcp/issues
 - **License:** MIT (this plugin). amCharts 5 has its own license: see [Licenses explained](https://www.amcharts.com/pricing/licenses-explained/).

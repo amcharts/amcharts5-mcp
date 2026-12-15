@@ -1662,7 +1662,7 @@ const tests = [
     label: "list_geodata('time zone') — says the zones are standard time",
   },
   {
-    // The Claude plugin's short skill sends the assistant to the server's tools and chart references by name
+    // The plugins' short skill (Claude and ChatGPT) sends the assistant to the server's tools and chart references by name
     send: { jsonrpc: "2.0", id: 205, method: "tools/list", params: {} },
     check: (r) => {
       const tools = (r.result?.tools || []).map(t => t.name);
@@ -1675,7 +1675,7 @@ const tests = [
       const left = readdirSync(`${ROOT}/amcharts5-skill/amcharts5-skill/references`).map(f => f.replace(/\.md$/, "")).filter(n => !table.includes(n));
       return missing.length || left.length ? `FAIL (no reference: ${missing.join(", ") || "-"}; not in the table: ${left.join(", ") || "-"})` : `PASS (${named.length} tools, ${table.length} references)`;
     },
-    label: "the Claude plugin's skill — every tool and chart reference it names exists, and no chart reference is left out",
+    label: "the plugins' short skill — every tool and chart reference it names exists, and no chart reference is left out",
   },
   {
     // Claude's artifacts block cdn.amcharts.com without an error

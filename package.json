@@ -18,7 +18,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node scripts/check-examples.js && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node test.js",
+    "test": "node scripts/check-examples.js && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node scripts/build-openai-plugin.js --check && node test.js",
     "check:examples": "node scripts/check-examples.js",
     "check:storage": "npm run build:worker && node scripts/check-worker-storage.mjs",
     "usage": "node scripts/usage-report.mjs",
