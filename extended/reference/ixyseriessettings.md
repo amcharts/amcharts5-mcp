@@ -2,7 +2,7 @@
 title: "IXYSeriesSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ixyseriessettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -18,8 +18,8 @@ TypeScript: `am5xy.IXYSeriesSettings` (`import type { IXYSeriesSettings } from "
 - **exactLocationY** (`boolean`) — default `false` — Places data points at their exact date on a `DateAxis` Y axis, ignoring `locationY`. Columns are not affected. _Since 5.13.0._
 - **useSelectionExtremes** (`boolean`) — Makes the value axis scale to the series' values within the visible range only, instead of all its values. Useful for stacked series. _Since 5.10.11._
 - **minBulletDistance** (`number`) — default `0` _(code fallback)_ — Hides the bullets while data items are, on average, closer than this many pixels to each other along the base axis. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#bullets
-- **xAxis** (`IXYAxis`) — The X axis the series is plotted against. Must be set when creating the series; it can be switched to another axis of the same type later.
-- **yAxis** (`IXYAxis`) — The Y axis the series is plotted against. Must be set when creating the series; it can be switched to another axis of the same type later.
+- **xAxis** (`IXYAxis`) — The X axis the series is plotted against. Must be set when creating the series; it can be switched to another axis of the same type later. Switching to an axis of another type (for example from a `DateAxis` to a `CategoryAxis`) is not supported: create a new series.
+- **yAxis** (`IXYAxis`) — The Y axis the series is plotted against. Must be set when creating the series; it can be switched to another axis of the same type later. Switching to an axis of another type (for example from a `DateAxis` to a `CategoryAxis`) is not supported: create a new series.
 - **stacked** (`boolean`) — default `false` _(code fallback)_ — Stacks the series on the one before it in the chart's `series` that has the same axes and is of the same type. The first series of a stack doesn't need it set. Stacking goes by data item index, so all stacked series need the same data items (dates or categories), in the same order. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#stacked-series
 - **stackToNegative** (`boolean`) — default `true` _(theme)_ — When stacking, puts negative values on the negative values below and positive on positive, so the stack grows away from zero both ways. With `false`, each value goes on the one right below it, whatever its sign. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#negative-value-stacking
 - **baseAxis** (`IXYAxis`) — The axis the series runs along, such as the category axis of a column series; the other axis holds its values. If not set, the chart picks the Y axis when it is a category or date axis, and the X axis otherwise. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#base-axis
@@ -48,10 +48,10 @@ TypeScript: `am5xy.IXYSeriesSettings` (`import type { IXYSeriesSettings } from "
 - **highValueYShow** (`"highValueYWorking" | "highValueYChange" | "highValueYChangePercent" | "highValueYChangeSelection" | "highValueYChangeSelectionPercent" | "highValueYChangePrevious" | "highValueYChangePreviousPercent"`) — default `"highValueYWorking"` _(class default)_ — Which form of the high Y value the series plots; see `valueYShow`.
 - **highValueXGrouped** (`"open" | "high" | "close" | "average" | "sum" | "extreme"`) — default `"high"` _(class default)_ — How grouping combines the high X values; see `valueXGrouped`.
 - **highValueYGrouped** (`"open" | "high" | "close" | "average" | "sum" | "extreme"`) — default `"high"` _(class default)_ — How grouping combines the high Y values; see `valueYGrouped`.
-- **lowLocationX** (`number`) — default `0.5` — Horizontal location of the low data point relative to its cell. `0` - beginning, `0.5` - middle, `1` - end.
-- **lowLocationY** (`number`) — default `0.5` — Vertical location of the low data point relative to its cell. `0` - beginning, `0.5` - middle, `1` - end.
-- **highLocationX** (`number`) — default `0.5` — Horizontal location of the high data point relative to its cell. `0` - beginning, `0.5` - middle, `1` - end.
-- **highLocationY** (`number`) — default `0.5` — Vertical location of the high data point relative to its cell. `0` - beginning, `0.5` - middle, `1` - end.
+- **lowLocationX** (`number`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect.
+- **lowLocationY** (`number`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect.
+- **highLocationX** (`number`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect.
+- **highLocationY** (`number`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect.
 - **categoryXField** (`string`) — Data field with the X category. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#data-fields
 - **categoryYField** (`string`) — Data field with the Y category. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#data-fields
 - **openCategoryXField** (`string`) — Data field with the X category a column starts at, so that it can span several categories. Docs: https://docs.amcharts.com/v5/charts/xy-chart/series/#data-fields
@@ -66,7 +66,7 @@ TypeScript: `am5xy.IXYSeriesSettings` (`import type { IXYSeriesSettings } from "
 - **snapTooltip** (`boolean`) — default `false` _(theme)_ — Lets the cursor show the nearest data item even when there is none in the date interval under the pointer. Works only with a `DateAxis`.
 - **legendRangeLabelText** (`string`) — Text of the series' legend label while the cursor is not over any of its data items. If not set, `legendLabelText` is used.
 - **legendRangeValueText** (`string`) — Text of the series' legend value label while the cursor is not over any of its data items.
-- **maskBullets** (`boolean`) — default `true` _(theme)_ — Clips the series' bullets to the plot area.
+- **maskBullets** (`boolean | "hide"`) — default `true` _(theme)_ — What happens to the series' bullets at the edge of the plot area: • `true`: clipped. • `false`: not clipped, also when completely outside. • `"hide"`: not clipped, but hidden if the point they are attached to is outside the series' axes.
 - **seriesTooltipTarget** (`"series" | "bullet"`) — default `"series"` _(theme)_ — Where the series' tooltip takes its color from: the series (on a column series, the hovered column), or the data item's first bullet.
 - **tooltipPositionX** (`"open" | "high" | "low" | "value"`) — default `"value"` — Which of the data item's X values the series' tooltip points at. _Since 5.0.16._
 - **tooltipPositionY** (`"open" | "high" | "low" | "value"`) — default `"value"` — Which of the data item's Y values the series' tooltip points at. _Since 5.0.16._
@@ -86,6 +86,6 @@ Names only — see the declaring interface's page (e.g. `get_api_reference("ISer
 
 - _ISeriesSettings_: ariaDataTable, ariaSummary, autoLabels, calculateAggregates, customValueField, excludeFromAggregate, fill, fillGradient, fillPattern, heatRules, idField, legendDataItem, legendValueText, linkTarget, name, sequencedDelay, sequencedInterpolation, stroke, strokeGradient, urlField, valueField
 - _IComponentSettings_: interpolationDuration, interpolationEasing
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, opacity, position, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

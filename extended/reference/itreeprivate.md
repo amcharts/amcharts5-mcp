@@ -2,7 +2,7 @@
 title: "ITreePrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/itreeprivate/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -13,8 +13,7 @@ TypeScript: `am5hierarchy.ITreePrivate` (`import type { ITreePrivate } from "@am
 
 ## Private settings
 
-- **scaleX** (`number`) — Current horizontal scale.
-- **scaleY** (`number`) — Current vertical scale.
+_(none declared here — all inherited)_
 
 ## Other inherited private settings
 

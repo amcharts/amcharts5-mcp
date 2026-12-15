@@ -1,7 +1,7 @@
 ---
 title: "object"
 type: "namespace"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Helpers exported as `am5.object`.

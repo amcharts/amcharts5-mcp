@@ -2,7 +2,7 @@
 title: "BeginPath"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/beginpath/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 An `Op` subclass.

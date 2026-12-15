@@ -1,7 +1,7 @@
 ---
 title: "Axes"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/"
-scraped: "2026-11-25"
+scraped: "2026-12-15"
 ---
 
 This tutorial looks into how to get the most of the axes on an XY chart.
@@ -219,6 +219,68 @@ var xRenderer = am5xy.AxisRendererX.new(root, {
 * A label that would be cut off at the edge of the chart, or overlap another axis's labels, is hidden. A value axis gives way to a category or date axis.
 
 The [`ResponsiveMax` theme](https://docs.amcharts.com/v5/concepts/responsive-max/) turns it on for every axis.
+
+#### Rotating, staggering or wrapping labels
+
+When category labels don't fit side by side, `autoLabels` hides some of them. Since version 5.25.2, `autoLabelBehavior` can rotate them, place every other one in a second row, or wrap them instead:
+
+TypeScript:
+
+```ts
+let xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "rotate"
+});
+```
+
+JavaScript:
+
+```js
+var xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "rotate"
+});
+```
+
+![Column chart with four of its seven category labels shown](https://docs.amcharts.com/v5/images/charts/xy-chart/axes/index/auto_label_behavior_hide.png "`autoLabelBehavior: \"hide\"` (default)")
+
+![Column chart with all category labels, rotated](https://docs.amcharts.com/v5/images/charts/xy-chart/axes/index/auto_label_behavior_rotate.png "`autoLabelBehavior: \"rotate\"`")
+
+![Column chart with all category labels in two rows, with longer ticks to the second row](https://docs.amcharts.com/v5/images/charts/xy-chart/axes/index/auto_label_behavior_stagger.png "`autoLabelBehavior: \"stagger\"`, with ticks on")
+
+![Column chart with all category labels, the long ones wrapped in two lines](https://docs.amcharts.com/v5/images/charts/xy-chart/axes/index/auto_label_behavior_wrap.png "`autoLabelBehavior: \"wrap\"`")
+
+| Renderer setting        | Default  | Description                                                                                                              |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `autoLabelBehavior`     | `"hide"` | `"hide"`, `"rotate"`, `"stagger"` or `"wrap"`.                                                                           |
+| `autoLabelRotation`     | `-45`    | Angle of rotated labels.                                                                                                 |
+| `autoLabelStaggerShift` |          | How far, in pixels, the second row is from the first. If not set, it depends on the height of the tallest label in view. |
+
+* Labels that still don't fit are hidden. Once labels fit again, they go back to a single line.
+* While the axis is zoomed or panned, labels don't rotate, change rows or get a new wrapping width until it stops.
+* `"wrap"` wraps labels to the width of their category, without breaking words. The labels' `paddingLeft` and `paddingRight` set the gap between them.
+* If ticks are visible, those of the second row get longer by the same distance. To show only those, set `length: 0` on ticks:
+
+TypeScript:
+
+```ts
+xRenderer.ticks.template.setAll({
+  visible: true,
+  length: 0
+});
+```
+
+JavaScript:
+
+```js
+xRenderer.ticks.template.setAll({
+  visible: true,
+  length: 0
+});
+```
+
+* With `maxWidth` and [`oversizedBehavior`](https://docs.amcharts.com/v5/concepts/common-elements/labels/#oversized-text) set, labels are wrapped, truncated or scaled first, then rotated or staggered if they still don't fit. With `"wrap"`, `oversizedBehavior` is applied at the width of the category instead of wrapping, e.g. `"truncate"` shortens labels to it. Don't tie `maxWidth` to the axis' `cellWidth`: such labels always fit.
+* It works on a horizontal category axis. Labels inside the plot area, labels of axis ranges and labels with their own `rotation` are left as they are.
 
 ### Minor grid
 
@@ -515,6 +577,8 @@ Some axis types (e.g. value axis or date axis) will apply formatting to their la
 ### Label rotation
 
 In some cases, when there are more labels to fit them nicely, we can rotate them. An axis can accommodate more labels if they are rotated to vertical or diagonal.
+
+To rotate category labels only when they don't fit, see [Rotating, staggering or wrapping labels](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels).
 
 We can use a `rotation` setting on an axis' label template to set the angle at which to rotate the angle.
 

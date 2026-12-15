@@ -2,7 +2,7 @@
 title: "IMapSankeySeriesSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/imapsankeyseriessettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -22,7 +22,7 @@ TypeScript: `am5map.IMapSankeySeriesSettings` (`import type { IMapSankeySeriesSe
 - **maxWidth** (`number`) — default `5` — Width of the band with the largest value, in degrees. Other bands are as wide as their share of that value.
 - **resolution** (`number`) — default `50` — Points worked out along each curve of a band. More is smoother.
 - **nodePadding** (`number`) — default `0.3` — How far, in degrees, a node reaches past the bands it holds: added to a circle's radius, or to each end of a bar. Hides thin gaps between the bands and the node.
-- **autoSort** (`boolean`) — default `true` — Stacks the bands at each node by the latitude of their other end, so bands heading north sit above those heading south and don't cross.
+- **autoSort** (`boolean`) — default `true` — Stacks the bands at each node by the latitude of their other end, so bands heading north sit above those heading south and don't cross. With `orientation: "vertical"`, by its longitude, from west to east.
 - **antimeridian** (`"short" | "long"`) — default `"short"` — How links without `waypoints` treat the 180th meridian: • `"short"` - take the shorter way, across it if need be (from China to the US, east over the Pacific). • `"long"` - never cross it, going the long way round.
 - **nodeType** (`"circle" | "bar"`) — default `"circle"` — Shape of the nodes, styled via `nodes.mapPolygons.template`: • `"circle"` - a circle around all bands at the node. • `"bar"` - a bar across the bands, as in a classic Sankey diagram.
 - **nodeWidth** (`number`) — default `1` — Thickness of a bar node, in degrees, along the way the bands run. Only with `nodeType: "bar"`.
@@ -50,6 +50,6 @@ Names only — see the declaring interface's page (e.g. `get_api_reference("IMap
 - _IMapSeriesSettings_: exclude, geodataNames, geoJSON, geometryField, geometryTypeField, include
 - _ISeriesSettings_: ariaDataTable, ariaSummary, autoLabels, calculateAggregates, customValueField, excludeFromAggregate, fill, fillGradient, fillPattern, heatRules, legendDataItem, legendLabelText, legendValueText, linkTarget, name, sequencedDelay, sequencedInterpolation, stroke, strokeGradient, urlField
 - _IComponentSettings_: interpolationDuration, interpolationEasing
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, minHeight, minWidth, numberFormatter, opacity, position, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

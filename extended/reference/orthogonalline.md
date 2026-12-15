@@ -2,7 +2,7 @@
 title: "OrthogonalLine"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/orthogonalline/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Draws a line of horizontal and vertical segments through `points`, with rounded corners.

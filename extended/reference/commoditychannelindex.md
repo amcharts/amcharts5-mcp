@@ -2,7 +2,7 @@
 title: "CommodityChannelIndex"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/commoditychannelindex/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Commodity Channel Index indicator: how far the typical price (average of high, low and close) is from its `period` average, relative to its mean deviation. Drawn in a panel of its own.

@@ -2,7 +2,7 @@
 title: "Role"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/role/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ARIA roles an element can have.

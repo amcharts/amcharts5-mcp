@@ -2,7 +2,7 @@
 title: "Treemap"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/treemap/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A treemap: nodes as rectangles sized by value, each inside its parent's rectangle. A click on a node zooms into it.
@@ -32,7 +32,7 @@ Extends: Hierarchy → Series → Component → Container → Sprite → Entity 
 Public properties (not settings):
 
 - **rectangles** (`ListTemplate<RoundedRectangle>`) — List of node rectangles; configure them all through `rectangles.template`.
-- **rectangleTemplate** (`Template<RoundedRectangle>`)
+- **rectangleTemplate** (`Template<RoundedRectangle>`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect. Use `rectangles.template`.
 
 ## Other inherited methods
 

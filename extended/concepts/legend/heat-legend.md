@@ -1,7 +1,7 @@
 ---
 title: "Heat legend"
 source: "https://docs.amcharts.com/v5/concepts/legend/heat-legend/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 > Heat legend is a visual tool that usually compliments a chart with heat rules.
@@ -119,7 +119,7 @@ Heat legend will display a gradient along itself starting at `startColor` and en
 
 If we would rather it display incremental steps, we can set legend's `stepCount` setting.
 
-It accepts any integer value.
+It accepts any integer value. The first step is `startColor`, the last `endColor` (since 5.25.2).
 
 TypeScript:
 

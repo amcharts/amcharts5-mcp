@@ -2,7 +2,7 @@
 title: "ITextSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/itextsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -36,8 +36,8 @@ TypeScript: `am5.ITextSettings` (`import type { ITextSettings } from "@amcharts/
 - **direction** (`"ltr" | "rtl"`)
 - **textBaseline** (`"top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom"`)
 - **oversizedBehavior** (`"none" | "hide" | "fit" | "wrap" | "wrap-no-break" | "truncate"`) — default `"none"` _(code fallback)_
-- **breakWords** (`boolean`) — default `false` _(code fallback)_
-- **ellipsis** (`string`)
+- **breakWords** (`boolean`)
+- **ellipsis** (`string`) — default `"..."` _(code fallback)_
 - **minScale** (`number`) — default `0` _(code fallback)_
 - **populateText** (`boolean`)
 - **ignoreFormatting** (`boolean`) — default `false` _(code fallback)_

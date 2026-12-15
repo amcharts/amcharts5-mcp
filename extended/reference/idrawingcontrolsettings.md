@@ -2,7 +2,7 @@
 title: "IDrawingControlSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idrawingcontrolsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -18,7 +18,7 @@ TypeScript: `am5stock.IDrawingControlSettings` (`import type { IDrawingControlSe
 - **tool** (`DrawingTools`) — default `"Line"` _(theme)_ — The tool in use; the one set at the start is the default.
 - **scrollable** (`boolean`) — default `true` _(theme)_ — Limits the tool list's height to the chart's height minus 100 pixels, scrolling the rest. _Since 5.9.5._
 - **toolSettings** (`{ [index: string]: any; }`) — default `{}` _(code fallback)_ — Settings for the drawing series of each tool, keyed by tool name. _Since 5.5.2._ Docs: https://docs.amcharts.com/v5/charts/stock/toolbar/drawing-control/#tool-settings
-- **series** (`XYSeries[]`) — default `[]` _(code fallback)_ — Series to attach drawings to. Each panel's main series (`stockSeries` on its panel, the first series on others) is added automatically.
+- **series** (`XYSeries[]`) — Series to attach drawings to. Each panel's main series (`stockSeries` on its panel, the first series on others) is added automatically.
 - **colors** (`ColorSet`) — Colors to offer in the color pickers. Docs: https://docs.amcharts.com/v5/charts/stock/toolbar/drawing-control/#colors
 - **strokeColor** (`Color`) — default `am5.color(0x882dff)` _(theme)_ — Line color of new drawings; changing it also restyles the selected ones.
 - **strokeWidth** (`number`) — default `2` _(theme)_ — Line width of new drawings, in pixels.

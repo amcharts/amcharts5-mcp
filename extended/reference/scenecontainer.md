@@ -2,7 +2,7 @@
 title: "SceneContainer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/scenecontainer/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A `SceneNode` subclass.

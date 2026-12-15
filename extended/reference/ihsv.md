@@ -2,7 +2,7 @@
 title: "iHSV"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ihsv/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Represents an interface for an object that represents an HSV color.

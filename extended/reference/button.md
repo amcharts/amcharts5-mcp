@@ -2,7 +2,7 @@
 title: "Button"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/button/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Draws an interactive button.

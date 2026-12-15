@@ -2,7 +2,7 @@
 title: "AnnotationShape"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/annotationshape/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Shapes an annotation can have.

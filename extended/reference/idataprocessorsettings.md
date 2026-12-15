@@ -2,7 +2,7 @@
 title: "IDataProcessorSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idataprocessorsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -13,7 +13,7 @@ TypeScript: `am5.IDataProcessorSettings` (`import type { IDataProcessorSettings 
 
 ## Settings
 
-- **dateFormat** (`string`) — Format of the string dates in `dateFields`, such as `"yyyy-MM-dd"`. Without it, strings are read by the browser's `Date`, which takes a date-only string such as `"2024-03-15"` as midnight UTC.
+- **dateFormat** (`string`) — Format of the string dates in `dateFields`, such as `"yyyy-MM-dd"`. Without it, strings are read by the browser's `Date`, which takes a date-only string such as `"2024-03-15"` as midnight UTC. The strings are read as local time of the browser, or as UTC if the root's `utc` is on. The root's `timezone` is not used: for dates of another time zone, use timestamps, or strings with their own UTC offset, such as `"2024-03-15T10:00:00+09:00"` (format `"i"`).
 - **dateFields** (`string[]`) — Data fields to convert to timestamps. A nested field is written as a path, such as `"values.date"`.
 - **numericFields** (`string[]`) — Data fields to convert to numbers. A nested field is written as a path, such as `"values.value"`.
 - **colorFields** (`string[]`) — Data fields to convert to `Color` objects. A nested field is written as a path, such as `"values.color"`.

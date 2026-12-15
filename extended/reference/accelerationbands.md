@@ -2,10 +2,10 @@
 title: "AccelerationBands"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/accelerationbands/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
-Acceleration Bands indicator: bands above the high and below the low that widen as the high-low range grows, and their middle line, each averaged over `period`. Drawn over the main series.
+Acceleration Bands indicator: bands above the high and below the low that widen as the high-low range grows, and between them the simple moving average of `field` (the close by default), each averaged over `period`. Drawn over the main series.
 
 Docs: https://docs.amcharts.com/v5/charts/stock/indicators/
 

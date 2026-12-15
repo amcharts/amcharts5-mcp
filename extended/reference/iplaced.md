@@ -2,7 +2,7 @@
 title: "IPlaced"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iplaced/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A child placed left to right: its `x` and the left and right of its bounds.

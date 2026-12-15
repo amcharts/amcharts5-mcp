@@ -2,7 +2,7 @@
 title: "ISeriesSummaryItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iseriessummaryitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 One data item in a series' summary for screen readers.

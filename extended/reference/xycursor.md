@@ -2,7 +2,7 @@
 title: "XYCursor"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/xycursor/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Crosshair lines over an `XYChart` that follow the pointer and show the axis and series tooltips. Dragging can zoom or select (`behavior`).

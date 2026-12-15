@@ -2,7 +2,7 @@
 title: "IDisposer"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idisposer/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Defines interface for disposable objects.

@@ -2,7 +2,7 @@
 title: "DropdownListControl"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/dropdownlistcontrol/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A control with a dropdown list of items, which can be searchable.

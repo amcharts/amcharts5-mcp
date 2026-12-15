@@ -2,7 +2,7 @@
 title: "CurveColumnSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/curvecolumnseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A column series for a `CurveChart`, `SerpentineChart` or `SpiralChart`. Its columns bend along the curve.

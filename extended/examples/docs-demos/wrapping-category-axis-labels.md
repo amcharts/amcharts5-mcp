@@ -2,7 +2,7 @@
 title: "Wrapping category axis labels"
 source: "https://docs.amcharts.com/embeds/v5/wrapping-category-axis-labels/"
 category: "docs-demos"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 docsPages: ["tutorials/auto-wrapping-category-axis-labels"]
 ---
 
@@ -100,9 +100,7 @@ var series = chart.series.push(
 // Set data
 var data = [
   {
-    country: "Long name number one...",
-    countryFull:
-      "Long name number one Long name number one Long name number one Long name number one Long name number one Long name number one",
+    country: "Long name number one",
     value: 2025
   },
   {
@@ -141,11 +139,6 @@ var data = [
 
 xAxis.data.setAll(data);
 series.data.setAll(data);
-
-xAxis.get("renderer").labels.template.setAll({
-  tooltipText: "a {countryFull}",
-  interactive: true
-});
 
 // Make stuff animate on load
 // https://docs.amcharts.com/v5/concepts/animations/

@@ -1,7 +1,7 @@
 ---
 title: "Formatting date/time and numbers using \"Intl\" object"
 source: "https://docs.amcharts.com/v5/tutorials/formatting-date-time-and-numbers-using-intl-object/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 > The Intl object is the namespace for the ECMAScript Internationalization API, which provides language sensitive string comparison, number formatting, and date and time formatting. This tutorial will show how you can use Intl options and locales for date/time and number formatting in place of string-based amCharts format definitions.
@@ -69,6 +69,10 @@ root.dateFormatter.set("dateFormat", {
 ```
 
 > **Important:** By default date/time will be formatted to the browser's locale. We can override it by setting a locale code. This is described in section "[Specifying locales](#specifying-locales)" section later in this tutorial.
+
+Since version 5.25.2, dates follow the chart's time zone (`root.utc` or `root.timezone`), as with string formats. To show another zone, add the `timeZone` option, e.g. `timeZone: "America/New_York"`.
+
+> **More info:** See "[Root element: Time zone](https://docs.amcharts.com/v5/getting-started/root-element/#time-zone)".
 
 ### Date format options
 

@@ -2,7 +2,7 @@
 title: "IAxisRendererXSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iaxisrendererxsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -16,6 +16,9 @@ TypeScript: `am5xy.IAxisRendererXSettings` (`import type { IAxisRendererXSetting
 
 - **opposite** (`boolean`) — default `false` _(theme)_ — Puts the axis above the plot area instead of below it. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/#axis-position
 - **inside** (`boolean`) — default `false` — Draws the axis's labels and ticks inside the plot area. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/#labelsticks-inside-plot-area
+- **autoLabelBehavior** (`"hide" | "wrap" | "rotate" | "stagger"`) — default `"hide"` — What `autoLabels` does when there is no room for all labels side by side: • `"hide"` - hides some of the labels. • `"rotate"` - rotates the labels by `autoLabelRotation`. • `"stagger"` - moves every other label to a second row, by `autoLabelStaggerShift`. Its tick, if ticks are visible, gets longer by as much. • `"wrap"` - wraps the labels to the width of their category, without breaking words. If `oversizedBehavior` is set on the labels, that is applied to them at this width instead. Labels that still don't fit are hidden. Labels go back to a single line once they fit again. While the axis is being zoomed or panned, they change only when it stops. Works only on a `CategoryAxis` with `autoLabels` set to `true`. Does nothing for labels inside the plot area, labels with their own `rotation`, and labels of axis ranges. _Since 5.25.2._ Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels
+- **autoLabelRotation** (`number`) — default `-45` — Angle in degrees for labels rotated by `autoLabelBehavior: "rotate"`. _Since 5.25.2._ Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels
+- **autoLabelStaggerShift** (`number`) — How far, in pixels, `autoLabelBehavior: "stagger"` moves labels to the second row, and how much longer it makes their ticks. If not set, the height of the tallest label in view. _Since 5.25.2._ Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels
 
 ## Inherited settings with a different default on AxisRendererX
 

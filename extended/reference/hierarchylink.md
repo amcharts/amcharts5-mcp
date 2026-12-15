@@ -2,7 +2,7 @@
 title: "HierarchyLink"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/hierarchylink/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A line linking two nodes of a `LinkedHierarchy` series.

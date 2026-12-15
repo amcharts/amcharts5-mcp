@@ -2,7 +2,7 @@
 title: "AnnotatorEditor"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/annotatoreditor/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 The annotation mode of an `Annotator`: its toolbar, and drawing, picking and changing annotations. Loaded when annotation mode first opens.

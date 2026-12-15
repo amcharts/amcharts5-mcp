@@ -1,7 +1,7 @@
 ---
 title: "Animations"
 source: "https://docs.amcharts.com/v5/concepts/animations/"
-scraped: "2026-11-14"
+scraped: "2026-12-15"
 ---
 
 ## Animated theme
@@ -220,7 +220,9 @@ pointSeries.bullets.push(function() {
 });
 ```
 
-Animations start when the setting is applied, restart when it changes, and stop when the element is disposed. When the setting changes, the settings its animations animated are put back to what they held first, then the new list starts. When the chart is [serialized](https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/), the configured values are saved, not whatever value the animation was at.
+Animations start when the setting is applied, restart when it changes, and stop when the element is disposed. When the chart is [serialized](https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/), the configured values are saved, not whatever value the animation was at.
+
+NOTE When the `animations` setting changes, the settings its animations animated are put back to what they held first, then the new list starts.
 
 > **Note:** Unlike `animate()`, where `loops: Infinity` means forever, here it's `loops: 0`. The `animations` setting is available since version 5.20.8.
 
@@ -593,15 +595,3 @@ series.animate({
 | `am5.ease.yoyo`  | Plays animation to the end value, then returns back to the starting value, using supplied basic function. |
 
 Example: [Easing functions](https://docs.amcharts.com/embeds/v5/easing-functions-2/). Its code: get_example(path: "examples/docs-demos/easing-functions-2").
-
-### Easing by name
-
-`am5.ease.byName(name, mode)` returns an easing function by its name — `"linear"`, `"quad"`, `"cubic"`, `"exp"`, `"sine"`, `"circle"`, `"bounce"` or `"elastic"` — optionally wrapped by `mode`: `"in"` (default), `"out"` or `"inOut"`. An unknown name gives `linear`.
-
-`am5.ease.easingInfo(easing)` does the opposite: it returns `{ easing, ease?, yoyo? }` describing a function, or `undefined` for one that cannot be named. Functions made with `out()`, `inOut()` and `yoyo()` keep the name of the function they wrap; a function of your own, a wrapped `pow`, or a combination like `out(yoyo(...))` has none.
-
-```javascript
-am5.ease.byName("cubic", "out");                     // same as am5.ease.out(am5.ease.cubic)
-am5.ease.easingInfo(am5.ease.yoyo(am5.ease.sine));   // { easing: "sine", yoyo: true }
-am5.ease.easingInfo(function(t) { return t * t; });  // undefined
-```

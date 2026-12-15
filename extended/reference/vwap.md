@@ -2,7 +2,7 @@
 title: "VWAP"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/vwap/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Volume-Weighted Average Price indicator: `field` averaged over the last `period` data items, weighted by volume. Drawn over the main series; needs a `volumeSeries`.

@@ -2,7 +2,7 @@
 title: "ChartSerializer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/chartserializer/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Serializes a whole chart, with its axes, series, data and legends, into a config that `JsonParser` builds the chart from again. Unlike `Serializer`, by default it writes states and adapters, keeps adapter callbacks as functions, and goes 10 levels deep.
@@ -29,13 +29,13 @@ Extends: Serializer → Entity → Settings
 
 ## Methods
 
-- `reset(): void` — Clears what the serializer remembers from an earlier `serializeAll()`. Call it before serializing again with the same serializer.
+- `reset(): void` — Clears what the serializer remembers from an earlier `serializeAll()`, which also does this when it starts.
+- `serialize(source: unknown, depth?: number, full?: boolean, forceParse?: boolean): unknown` — Serializes an object into a plain object.
 - `serializeAll(source: Container): any` — Serializes a chart, or a container with charts, into a config object. Parameters: `source`: Chart or container. Returns: Config
 
 ## Other inherited methods
 
-Names only — see the declaring class's page (e.g. `get_api_reference("Serializer")`) for signatures and descriptions.
+Names only — see the declaring class's page (e.g. `get_api_reference("Entity")`) for signatures and descriptions.
 
-- _Serializer_: serialize
 - _Entity_: get, isType, remove, set, setTimeout
 - _Settings_: animate, dispose, has, isDisposed, off, offDebounced, offDebouncedPrivate, offPrivate, on, onDebounced, onPrivate, onPrivateDebounced, once, onceDebounced, removeAll, setAll

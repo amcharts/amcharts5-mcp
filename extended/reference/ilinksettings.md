@@ -2,7 +2,7 @@
 title: "ILinkSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ilinksettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -15,7 +15,7 @@ TypeScript: `am5.ILinkSettings` (`import type { ILinkSettings } from "@amcharts/
 ## Settings
 
 - **points** (`IPoint[]`) — Points the link goes through, in pixels. Between two points that differ in both x and y it goes horizontally first, then vertically.
-- **cornerRadius** (`number`) — default `8` _(theme)_
+- **cornerRadius** (`number`) — default `10` — Radius of the rounded corners where the line turns, in pixels.
 
 ## Inherited settings with a different default on Link
 
@@ -25,6 +25,6 @@ TypeScript: `am5.ILinkSettings` (`import type { ILinkSettings } from "@amcharts/
 
 Names only — see the declaring interface's page (e.g. `get_api_reference("IContainerSettings")`) for types, defaults and descriptions.
 
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, opacity, position, role, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

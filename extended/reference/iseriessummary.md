@@ -2,7 +2,7 @@
 title: "ISeriesSummary"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iseriessummary/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A summary of a series' data, as returned by `getSummary()`.

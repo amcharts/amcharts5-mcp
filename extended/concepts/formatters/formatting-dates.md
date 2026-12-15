@@ -1,7 +1,7 @@
 ---
 title: "Formatting dates"
 source: "https://docs.amcharts.com/v5/concepts/formatters/formatting-dates/"
-scraped: "2026-11-16"
+scraped: "2026-12-15"
 ---
 
 This tutorial takes a look at date formatter - helper object used to format date/time throughout the chart.
@@ -165,6 +165,8 @@ JavaScript:
 ```js
 root.utc = true;
 ```
+
+Dates formatted with [`Intl` options](#using-intl-object-formats) follow these settings too (since 5.25.2).
 
 For more information on setting time zones refer to "Root element: [Time zone](https://docs.amcharts.com/v5/getting-started/root-element/#time-zone)".
 

@@ -1,7 +1,7 @@
 ---
 title: "Handling long category axis labels"
 source: "https://docs.amcharts.com/v5/tutorials/handling-long-category-axis-labels/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 > This tutorial looks at ways on how to handle situations where labels of a CategoryAxis are too long to comfortably fit.
@@ -10,7 +10,33 @@ This tutorial looks at ways on how to handle situations where labels of a [Categ
 
 ## Wrapping or truncating
 
-This sections shows how we can use an event and `oversizedBehavior` on axis labels, to make them auto-wrap automatically.
+Since version 5.25.2, an X axis renderer can wrap labels to the width of their category:
+
+TypeScript:
+
+```ts
+let xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "wrap"
+});
+```
+
+JavaScript:
+
+```js
+var xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "wrap"
+});
+```
+
+To truncate them to that width instead, also set `oversizedBehavior: "truncate"` on the labels.
+
+For all settings, see [Rotating, staggering or wrapping labels](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels).
+
+### Wrapping in earlier versions
+
+We can use an event and `oversizedBehavior` on axis labels. Leave `autoLabels` off:
 
 TypeScript:
 
@@ -96,7 +122,31 @@ Example: [Auto-truncating category axis labels](https://docs.amcharts.com/embeds
 
 ## Auto-rotating labels
 
-Another option is to automatically rotate labels when certain threshold of axis' cell width is reached.
+Since version 5.25.2, an X axis renderer can rotate labels, or place every other one in a second row, when they don't fit side by side:
+
+TypeScript:
+
+```ts
+let xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "rotate" // or "stagger"
+});
+```
+
+JavaScript:
+
+```js
+var xRenderer = am5xy.AxisRendererX.new(root, {
+  autoLabels: true,
+  autoLabelBehavior: "rotate" // or "stagger"
+});
+```
+
+For all settings, see [Rotating, staggering or wrapping labels](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels).
+
+### In earlier versions
+
+We can rotate labels ourselves, when the axis' cell width gets smaller than the labels.
 
 This needs `autoLabels: false` on the X axis renderer. With `autoLabels` on (the `ResponsiveMax` theme turns it on) the axis skips labels that don't fit, so they are never rotated:
 

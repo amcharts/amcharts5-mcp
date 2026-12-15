@@ -2,7 +2,7 @@
 title: "ITextLayoutState"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/itextlayoutstate/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Layout results that belong to the text's display object. Layout reads the current values and updates them in place.

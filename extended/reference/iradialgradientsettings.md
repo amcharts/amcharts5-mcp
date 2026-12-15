@@ -2,7 +2,7 @@
 title: "IRadialGradientSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iradialgradientsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -14,7 +14,7 @@ TypeScript: `am5.IRadialGradientSettings` (`import type { IRadialGradientSetting
 
 ## Settings
 
-- **radius** (`number | Percent`) — Gradient radius in pixels or percent (relative to the `target`).
+- **radius** (`number | Percent`) — default `100%` — Radius of the gradient, in pixels or percent. A percent is of half the shorter side of the element, or of the radius of a circle or a slice.
 - **x** (`number | Percent`) — Horizontal position of the gradient's center, in pixels or as a percent of the element's width.
 - **y** (`number | Percent`) — Vertical position of the gradient's center, in pixels or as a percent of the element's height.
 

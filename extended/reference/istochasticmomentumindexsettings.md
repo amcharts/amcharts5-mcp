@@ -2,7 +2,7 @@
 title: "IStochasticMomentumIndexSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/istochasticmomentumindexsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -17,7 +17,7 @@ TypeScript: `am5stock.IStochasticMomentumIndexSettings` (`import type { IStochas
 - **emaColor** (`Color`) — default `am5.color(0xff903f)` _(theme)_ — Color of the signal line.
 - **kPeriod** (`number`) — Not used: the K period is set with `period`.
 - **dPeriod** (`number`) — default `3` _(theme)_ — Period of the two exponential moving averages that smooth the index.
-- **emaPeriod** (`number`) — default `3` _(theme)_ — Period of the signal line, a moving average of the index.
+- **emaPeriod** (`number`) — default `3` _(theme)_ — Period of the signal line, an exponential moving average of the index.
 
 ## Inherited settings with a different default on StochasticMomentumIndex
 
@@ -37,6 +37,6 @@ TypeScript: `am5stock.IStochasticMomentumIndexSettings` (`import type { IStochas
 Names only — see the declaring interface's page (e.g. `get_api_reference("IIndicatorSettings")`) for types, defaults and descriptions.
 
 - _IIndicatorSettings_: autoOpenSettings, legend, stockChart, stockSeries, volumeSeries
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, opacity, role, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

@@ -2,7 +2,7 @@
 title: "IDateAxisSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idateaxissettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -19,7 +19,7 @@ TypeScript: `am5xy.IDateAxisSettings` (`import type { IDateAxisSettings } from "
 - **endLocation** (`number`) — default `1` _(theme)_ — Where within the last period the axis ends, from `0` (its start) to `1` (its end): `0.5` cuts off the second half of the last period.
 - **groupData** (`boolean`) — default `false` _(theme)_ — Groups data items into longer intervals from `groupIntervals` whenever more than `groupCount` of them would be in view, and back as the chart zooms in. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#dynamic-data-item-grouping
 - **groupCount** (`number`) — default `500` _(theme)_ — Most data items to show at once before `groupData` groups them into a longer interval. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#dynamic-data-item-grouping
-- **groupInterval** (`ITimeInterval`) — Groups data into this interval at any zoom, when `groupData` is on. It must be one of `groupIntervals`. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#dynamic-data-item-grouping
+- **groupInterval** (`ITimeInterval`) — Groups data into this interval at any zoom, when `groupData` is on, instead of choosing one of `groupIntervals`. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#dynamic-data-item-grouping
 - **groupIntervals** (`ITimeInterval[]`) — default `[{ timeUnit: "millisecond", count: 1 }, { timeUnit: "millisecond", count: 10 }, { timeUnit: "millisecond", count: 100 }, { timeUnit: "second", count: 1 }, { timeUnit: "second", count: 10 }, { timeU…` _(theme)_ — Intervals `groupData` can group data into, from shortest to longest. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#dynamic-data-item-grouping
 - **gridIntervals** (`ITimeInterval[]`) — default computed at runtime _(theme)_ — Intervals the grid and labels can be placed at, from shortest to longest. The axis uses the shortest that keeps grid lines at least `minGridDistance` apart. Docs: https://docs.amcharts.com/v5/charts/xy-chart/axes/date-axis/#grid-granularity
 - **markUnitChange** (`boolean`) — default `true` _(theme)_ — Formats labels where a new period begins, such as the first day of a month, with `periodChangeDateFormats` instead of `dateFormats`.
@@ -44,6 +44,6 @@ Names only — see the declaring interface's page (e.g. `get_api_reference("IVal
 - _IValueAxisSettings_: autoZoom, baseValue, calculateTotals, extraMax, extraMin, extraTooltipPrecision, fillRule, logarithmic, max, maxPrecision, min, numberFormat, preferredDecimals, strictMinMaxSelection, syncWithAxis, syncZeros, tooltipNumberFormat, treatZeroAs
 - _IAxisSettings_: bullet, end, fixAxisSize, maxDeviation, maxZoomCount, minorAxisFillsEnabled, minZoomCount, panX, panY, renderer, snapTooltip, start, tooltip, tooltipLocation, zoomable, zoomOut, zoomX, zoomY
 - _IComponentSettings_: interpolationDuration, interpolationEasing
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, opacity, position, role, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

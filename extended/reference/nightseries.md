@@ -2,7 +2,7 @@
 title: "NightSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/nightseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Shades the part of a map where it is night, with the twilight in steps, and shows the sun.

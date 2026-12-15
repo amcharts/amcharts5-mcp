@@ -1,7 +1,7 @@
 ---
 title: "Labels"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/labels/"
-scraped: "2026-11-25"
+scraped: "2026-12-15"
 ---
 
 ## Creating labels
@@ -200,6 +200,30 @@ xAxis.get("renderer").labels.template.setAll({
   oversizedBehavior: "truncate",
   maxWidth: 150,
   ellipsis: "..."
+});
+```
+
+`breakWords` sets whether a word can be cut in the middle (default: `true`). With `false`, text is cut between words, unless not even one word fits. Respected with `"truncate"` since 5.25.2.
+
+### Maximum characters
+
+`maxChars` cuts the text to a number of characters, regardless of width. Placeholders such as `{name}` are filled in first, and formatting codes such as `[bold]` don't count (since 5.25.2). The text is cut between words unless `breakWords: true` is set, and ends with `ellipsis`.
+
+TypeScript:
+
+```ts
+series.labels.template.setAll({
+  text: "{category}",
+  maxChars: 20
+});
+```
+
+JavaScript:
+
+```js
+series.labels.template.setAll({
+  text: "{category}",
+  maxChars: 20
 });
 ```
 

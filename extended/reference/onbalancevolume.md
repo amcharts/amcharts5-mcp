@@ -2,7 +2,7 @@
 title: "OnBalanceVolume"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/onbalancevolume/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 On Balance Volume indicator: a running total of volume, added on data items that close higher than the previous one and subtracted on those that close lower. Drawn in a panel of its own.

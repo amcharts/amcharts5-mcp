@@ -1,7 +1,7 @@
 ---
 title: "Root element"
 source: "https://docs.amcharts.com/v5/getting-started/root-element/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 All charts and their controls are created in a root element. This tutorial examines some of its functionality and configuration options.
@@ -682,7 +682,7 @@ JavaScript:
 root.touchGestures = "auto";
 ```
 
-With `"auto"`, some elements take any swipe that starts on them: scrollbar grips, buttons and other draggable elements, drawing on a stock chart, a cursor that selects only up and down, and radar charts.
+With `"auto"`, some elements take any swipe that starts on them: scrollbar grips, buttons and other draggable elements, drawing on a stock chart, a cursor that selects only up and down, radar charts, and a container with a `verticalScrollbar` (e.g. a [legend](https://docs.amcharts.com/v5/concepts/legend/#scrollable-legend)) whose content doesn't fit (since 5.25.2).
 
 With `"tap"` or `"auto"`, a swipe that scrolls the page doesn't move the chart.
 

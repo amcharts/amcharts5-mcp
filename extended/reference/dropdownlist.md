@@ -2,7 +2,7 @@
 title: "DropdownList"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/dropdownlist/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A dropdown list for the controls of a `StockToolbar`.

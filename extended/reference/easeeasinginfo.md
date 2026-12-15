@@ -1,7 +1,7 @@
 ---
 title: "ease.easingInfo"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Returns what an easing function is, by name, or `undefined` for one that was not made from the functions here.

@@ -2,7 +2,7 @@
 title: "SpriteEventDispatcher"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/spriteeventdispatcher/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 An `EventDispatcher` for `Sprite`.

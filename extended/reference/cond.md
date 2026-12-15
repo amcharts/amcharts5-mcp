@@ -2,7 +2,7 @@
 title: "Cond"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/cond/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ============================================================================ MISC ============================================================================

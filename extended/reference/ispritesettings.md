@@ -2,7 +2,7 @@
 title: "ISpriteSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ispritesettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -32,8 +32,8 @@ TypeScript: `am5.ISpriteSettings` (`import type { ISpriteSettings } from "@amcha
 - **marginBottom** (`number`) — Bottom margin in pixels.
 - **visible** (`boolean`) — default `true` _(theme)_ — Whether the element is shown. Unlike `show()` and `hide()`, it does not animate.
 - **position** (`"absolute" | "relative"`) — default `"relative"` _(theme)_ — Positioning of the element. `"absolute"` leaves the element out of its parent's layout and size: it is placed by its `x` and `y` only.
-- **dx** (`number`) — default `0` _(code fallback)_ — Horizontal shift in pixels. Can be negative to shift leftward.
-- **dy** (`number`) — default `0` _(code fallback)_ — Vertical shift in pixels. Can be negative to shift upward.
+- **dx** (`number`) — default `0` _(code fallback)_ — Horizontal shift in pixels. Can be negative to shift leftward. It has no effect where the parent's `layout` sets the horizontal position (a horizontal or a grid layout), or on an element with `position: "absolute"` and no `x`. Use `marginLeft` in a layout.
+- **dy** (`number`) — default `0` _(code fallback)_ — Vertical shift in pixels. Can be negative to shift upward. It has no effect where the parent's `layout` sets the vertical position (a vertical or a grid layout), or on an element with `position: "absolute"` and no `y`. Use `marginTop` in a layout.
 - **interactive** (`boolean`) — Makes the element respond to the pointer. Adding a pointer event listener to it turns this on.
 - **tooltipText** (`string`) — Text of the element's tooltip. It can hold data placeholders, such as `{value}`.
 - **tooltipHTML** (`string`) — HTML content of the element's tooltip, shown in place of `tooltipText`. _Since 5.2.11._

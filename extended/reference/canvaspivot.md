@@ -2,7 +2,7 @@
 title: "CanvasPivot"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/canvaspivot/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 **Deprecated:** Renamed to `ScenePivot`.

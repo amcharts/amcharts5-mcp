@@ -2,7 +2,7 @@
 title: "IDatePickerLocale"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idatepickerlocale/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Names of days and months for a `DatePicker`.

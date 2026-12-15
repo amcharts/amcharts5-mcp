@@ -2,7 +2,7 @@
 title: "IGanttDateAxisDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iganttdateaxisdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -13,7 +13,7 @@ TypeScript: not exported by name from the package.
 
 ## Data item fields
 
-- **active** (`boolean`) — `true` once the user has marked this date by clicking the lower date axis. Its grid line is then hidden, so only the mark shows.
+- **active** (`boolean`) — **Deprecated:** Will be removed in a later version. Not used: it has no effect.
 
 ## Other inherited data item fields
 

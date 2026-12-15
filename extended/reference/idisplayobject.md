@@ -2,7 +2,7 @@
 title: "IDisplayObject"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idisplayobject/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -17,6 +17,7 @@ TypeScript: not exported by name from the package.
 - **interactive** (`boolean`)
 - **inactive** (`boolean`)
 - **wheelable** (`boolean`)
+- **_scrollArea** (`(point: IPoint) => boolean`)
 - **cancelTouch** (`boolean`)
 - **touchAxis** (`"x" | "xy"`)
 - **isMeasured** (`boolean`)

@@ -2,7 +2,7 @@
 title: "MapChartDefaultTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/mapchartdefaulttheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Built-in theme rules: `MapChart` adds this theme to its default themes, so its rules apply to that element and everything inside it.

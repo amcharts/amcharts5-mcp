@@ -2,7 +2,7 @@
 title: "ProgressPie"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/progresspie/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A ring that fills clockwise from the top as `value` goes from `0` to `1`, with the percent shown in the middle.

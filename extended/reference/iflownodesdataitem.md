@@ -2,7 +2,7 @@
 title: "IFlowNodesDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iflownodesdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -28,7 +28,7 @@ TypeScript: `am5flow.IFlowNodesDataItem` (`import type { IFlowNodesDataItem } fr
 - **sumWorking** (`number`) — _(internal)_
 - **incomingLinks** (`DataItem<IFlowDataItem>[]`) — Data items of the links that come into the node.
 - **outgoingLinks** (`DataItem<IFlowDataItem>[]`) — Data items of the links that go out of the node.
-- **depth** (`number`) — Depth of the node.
+- **depth** (`number`) — **Deprecated:** Will be removed in a later version. Not set by the series.
 
 ## Other inherited data item fields
 

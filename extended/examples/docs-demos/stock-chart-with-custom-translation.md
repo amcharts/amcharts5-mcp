@@ -2,7 +2,7 @@
 title: "Stock chart with custom translation"
 source: "https://docs.amcharts.com/embeds/v5/stock-chart-with-custom-translation/"
 category: "docs-demos"
-scraped: "2026-11-16"
+scraped: "2026-12-15"
 docsPages: ["charts/stock/translating-stock-chart"]
 ---
 
@@ -390,7 +390,7 @@ function loadData(ticker, series, granularity) {
   // https://docs.amcharts.com/v5/charts/xy-chart/series/#setting-data
   am5.net
     .load(
-      "https://www.amcharts.com/wp-content/uploads/assets/docs/stock/" +
+      "https://www.amcharts.com/static/assets/docs/stock/" +
         ticker +
         "_" +
         granularity +

@@ -2,7 +2,7 @@
 title: "AxisRenderer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/axisrenderer/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Base class for axis renderers, which draw an axis's line, labels, ticks, grid and fills. Not used on its own.

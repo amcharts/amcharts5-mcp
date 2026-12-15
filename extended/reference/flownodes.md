@@ -2,7 +2,7 @@
 title: "FlowNodes"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/flownodes/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Holds instances of nodes for a `Flow` series.

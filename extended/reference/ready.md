@@ -1,7 +1,7 @@
 ---
 title: "ready"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Calls `f` when the DOM is ready, or right away if it already is.

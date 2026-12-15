@@ -2,7 +2,7 @@
 title: "ILabelSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ilabelsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -31,7 +31,7 @@ TypeScript: `am5.ILabelSettings` (`import type { ILabelSettings } from "@amchart
 - **direction** (`"ltr" | "rtl"`) — default `"ltr"` — Text direction.
 - **textBaseline** (`"top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom"`) — The baseline the text is aligned to vertically, as in the canvas `textBaseline`.
 - **oversizedBehavior** (`"none" | "hide" | "fit" | "wrap" | "wrap-no-break" | "truncate"`) — What to do with text that does not fit the label's `maxWidth` (or `maxHeight`): `"hide"` it, `"fit"` it by scaling it down, `"wrap"` it onto more lines, wrap it without breaking words (`"wrap-no-break"`), or `"truncate"` it with an ellipsis. LIMITATIONS: on circular labels, the only values supported are `"hide"` and `"truncate"`. The latter will ignore `breakWords` setting. Docs: https://docs.amcharts.com/v5/concepts/common-elements/labels/#oversized-text
-- **breakWords** (`boolean`) — default `false` — Lets truncation cut words in the middle. Wrapping does not use it.
+- **breakWords** (`boolean`) — Whether a word can be cut in the middle when the text is shortened. The default is `true` for `oversizedBehavior: "truncate"`, and `false` for `maxChars`. With `false` the text is cut between words, unless not even one word fits. Wrapping does not use it.
 - **ellipsis** (`string`) — default `"…"` — Characters added at the end of truncated text. The default Unicode ellipsis (`"…"`) is missing from some fonts. If it looks broken, use other characters, e.g.:
 
   ```ts
@@ -46,7 +46,7 @@ TypeScript: `am5.ILabelSettings` (`import type { ILabelSettings } from "@amchart
 - **shadowOffsetX** (`number`) — Horizontal shadow offset in pixels. Docs: https://docs.amcharts.com/v5/concepts/colors-gradients-and-patterns/shadows/
 - **shadowOffsetY** (`number`) — Vertical shadow offset in pixels. Docs: https://docs.amcharts.com/v5/concepts/colors-gradients-and-patterns/shadows/
 - **shadowOpacity** (`number`) — Opacity of the shadow, from `0` to `1`. If not set, the shadow takes the opacity of the text. Docs: https://docs.amcharts.com/v5/concepts/colors-gradients-and-patterns/shadows/
-- **maxChars** (`number`) — Maximum number of characters in the label. A longer `text` is cut, using the `breakWords` and `ellipsis` settings. _Since 5.7.2._
+- **maxChars** (`number`) — Maximum number of characters in the label, counted after placeholders such as `{name}` are filled in and without formatting codes such as `[bold]`. A longer `text` is cut, using the `breakWords` and `ellipsis` settings. _Since 5.7.2._
 
 ## Inherited settings with a different default on Label
 
@@ -59,6 +59,6 @@ TypeScript: `am5.ILabelSettings` (`import type { ILabelSettings } from "@amchart
 
 Names only — see the declaring interface's page (e.g. `get_api_reference("IContainerSettings")`) for types, defaults and descriptions.
 
-- _IContainerSettings_: background, html, interactiveChildren, layout, mask, maskContent, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, html, interactiveChildren, layout, mask, maskContent, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, position, role, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

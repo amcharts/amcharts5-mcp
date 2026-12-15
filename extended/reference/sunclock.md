@@ -2,7 +2,7 @@
 title: "SunClock"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/sunclock/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Keeps a series' `sunPosition` worked out from its `sunDate`.

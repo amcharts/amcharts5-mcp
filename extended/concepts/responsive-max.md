@@ -1,7 +1,7 @@
 ---
 title: "ResponsiveMax theme"
 source: "https://docs.amcharts.com/v5/concepts/responsive-max/"
-scraped: "2026-12-07"
+scraped: "2026-12-15"
 ---
 
 > ResponsiveMax fits charts into small spaces: axis labels, pie labels, legends and scrollbars adapt to the room they have.
@@ -70,6 +70,8 @@ The theme turns on these settings. They act on large charts too: a desktop chart
 | Legends        | [`autoFit`](https://docs.amcharts.com/v5/concepts/legend/#fitting-into-the-chart)                             | Only when the legend doesn't fit: it gets smaller, then scrolls, and long names are shortened.                                                                                                             |
 | Stock toolbars | `autoFit` on the [toolbar](https://docs.amcharts.com/v5/charts/stock/toolbar/)                                | Controls that don't fit in one row fold, a step at a time: first to icons, then the period buttons into one. Since 5.23.0.                                                                                 |
 | Root           | [`touchGestures: "auto"`](https://docs.amcharts.com/v5/getting-started/root-element/#touch-related-options)   | A vertical swipe on the chart scrolls the page; a sideways or two-finger swipe works the chart. Only with the theme set on the root, and `touchGestures` or `tapToActivate` not set in code. Since 5.23.0. |
+
+Category labels that don't fit are hidden. To rotate, stagger or wrap them instead, set [`autoLabelBehavior`](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels) on the X axis renderer (since 5.25.2).
 
 ### On small charts
 

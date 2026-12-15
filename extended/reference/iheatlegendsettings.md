@@ -2,7 +2,7 @@
 title: "IHeatLegendSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iheatlegendsettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -23,13 +23,13 @@ TypeScript: `am5.IHeatLegendSettings` (`import type { IHeatLegendSettings } from
 - **endValue** (`number`) — default `1` _(code fallback)_ — The highest value, at the end of the scale.
 - **startText** (`string`) — Text of the start label. If not set, it shows `startValue`.
 - **endText** (`string`) — Text of the end label. If not set, it shows `endValue`.
-- **stepCount** (`number`) — default `1` _(theme)_ — Number of color steps. At `1` the scale is a smooth gradient. Docs: https://docs.amcharts.com/v5/concepts/legend/heat-legend/#gradient-or-steps
+- **stepCount** (`number`) — default `1` _(theme)_ — Number of color steps, from `startColor` in the first to `endColor` in the last. At `1` the scale is a smooth gradient. Docs: https://docs.amcharts.com/v5/concepts/legend/heat-legend/#gradient-or-steps
 - **orientation** (`"horizontal" | "vertical"`) — Orientation of the scale: `"horizontal"` runs from start on the left to end on the right, `"vertical"` from start at the bottom to end at the top. Docs: https://docs.amcharts.com/v5/concepts/legend/heat-legend/#orientation
 
 ## Other inherited settings
 
 Names only — see the declaring interface's page (e.g. `get_api_reference("IContainerSettings")`) for types, defaults and descriptions.
 
-- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar
+- _IContainerSettings_: background, direction, html, interactiveChildren, layout, mask, maskContent, paddingBottom, paddingLeft, paddingRight, paddingTop, reverseChildren, setStateOnChildren, verticalScrollbar, wheelDuration, wheelEasing, wheelSensitivity
 - _ISpriteSettings_: active, appearDelay, appearDuration, ariaChecked, ariaControls, ariaCurrent, ariaDescription, ariaExpanded, ariaHidden, ariaLabel, ariaLive, ariaOrientation, ariaSelected, ariaValueMax, ariaValueMin, ariaValueNow, ariaValueText, autoAppear, blur, brightness, centerX, centerY, clickAnnounceText, contrast, crisp, cursorOverStyle, dateFormatter, disabled, draggable, durationFormatter, dx, dy, exportable, filter, focusable, focusableGroup, forceHidden, forceInactive, height, hoverOnFocus, hue, interactive, invert, isMeasured, layer, layerMargin, marginBottom, marginLeft, marginRight, marginTop, maxHeight, maxWidth, minHeight, minWidth, numberFormatter, opacity, position, role, rotation, saturate, scale, sepia, showTooltipOn, tabindexOrder, templateField, toggleKey, tooltip, tooltipHTML, tooltipPosition, tooltipText, tooltipX, tooltipY, visible, wheelable, width, x, y
 - _IEntitySettings_: animations, id, ignoreThemes, stateAnimationDuration, stateAnimationEasing, themes, themeTags, themeTagsSelf, userData

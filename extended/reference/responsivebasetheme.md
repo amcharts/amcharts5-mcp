@@ -2,7 +2,7 @@
 title: "ResponsiveBaseTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/responsivebasetheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 What the responsive themes share: the breakpoints, the functions that test them, and the rules that apply while the chart's size meets a condition.
@@ -28,7 +28,7 @@ Public properties (not settings):
 
 - `addRule(rule: IResponsiveRule): IResponsiveRule` — Adds a responsive rule and returns it. It applies at once if it is relevant. Parameters: `rule`: Responsive rule. Returns: Responsive rule Docs: https://docs.amcharts.com/v5/concepts/responsive/
 - `dispose(): void`
-- `removeRule(rule: IResponsiveRule): void` — Removes a responsive rule from the theme. Parameters: `rule`: Responsive rule.
+- `removeRule(rule: IResponsiveRule): void` — Removes a responsive rule from the theme, taking back its settings if it applies. Parameters: `rule`: Responsive rule.
 
 ## Static methods
 

@@ -2,7 +2,7 @@
 title: "IFlowDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iflowdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -16,7 +16,7 @@ TypeScript: `am5flow.IFlowDataItem` (`import type { IFlowDataItem } from "@amcha
 - **value** (`number`) — Link value.
 - **valueWorking** (`number`) — _(internal)_
 - **link** (`FlowLink`) — The link element drawn for this data item.
-- **fill** (`Color`) — Link's color.
+- **fill** (`Color`) — **Deprecated:** Will be removed in a later version. Not set by the series: a link's color is in its `link` element.
 - **d3SankeyLink** (`d3sankey.SankeyLink<d3sankey.SankeyExtraProperties, d3sankey.SankeyExtraProperties>`) — _(internal)_
 - **targetId** (`string`) — ID of the target node.
 - **sourceId** (`string`) — ID of the source node.

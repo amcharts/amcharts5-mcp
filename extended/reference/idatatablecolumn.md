@@ -2,7 +2,7 @@
 title: "IDataTableColumn"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idatatablecolumn/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 One column of a data table for screen readers: a heading and its values.

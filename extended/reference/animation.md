@@ -2,7 +2,7 @@
 title: "Animation"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/animation/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 An animation of a setting, returned by `animate()`. It can be paused, resumed, stopped or waited for.

@@ -2,7 +2,7 @@
 title: "IDropdownControlPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idropdowncontrolprivate/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance

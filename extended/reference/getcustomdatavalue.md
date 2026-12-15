@@ -1,7 +1,7 @@
 ---
 title: "getCustomDataValue"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Returns a value from target `Sprite`'s `customData`.

@@ -2,7 +2,7 @@
 title: "IInteractiveNode"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iinteractivenode/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A display object as the interaction code sees it.
@@ -16,6 +16,7 @@ TypeScript: not exported by name from the package.
 
 - **interactive** (`boolean`)
 - **wheelable** (`boolean`)
+- **_scrollArea** (`(point: IPoint) => boolean`)
 - **cursorOverStyle** (`string`)
 - **_replacedCursorStyle** (`string`)
 - **_parent** (`N`)

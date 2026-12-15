@@ -2,7 +2,7 @@
 title: "SelectKeys"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/selectkeys/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Selects all the keys of T which have a value of U.

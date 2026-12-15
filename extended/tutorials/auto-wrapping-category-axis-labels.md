@@ -1,12 +1,14 @@
 ---
 title: "Auto-wrapping category axis labels"
 source: "https://docs.amcharts.com/v5/tutorials/auto-wrapping-category-axis-labels/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 > This demo shows how we can use an event and oversizedBehavior on labels of a category axis, to wrap them automatically.
 
 This demo shows how we can use an event and `oversizedBehavior` on labels of [a category axis](https://docs.amcharts.com/v5/charts/xy-chart/axes/category-axis/), to wrap them automatically. The event sets the labels' `maxWidth` whenever the width of the axis' cells (private setting `cellWidth`) changes.
+
+Since version 5.25.2, an X axis renderer can do this by itself, with [`autoLabelBehavior: "wrap"`](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels).
 
 ## The code
 

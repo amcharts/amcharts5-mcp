@@ -2,7 +2,7 @@
 title: "Language"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/language/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Translates the text prompts of charts into the root's locale. Available as `root.language`.
@@ -29,7 +29,7 @@ Extends: Entity → Settings
 - `translateAll<Key extends keyof ILocaleSettings>(list: Array<Key>, locale?: ILocale): Array<string>` — Translates a list of prompts. With the default locale, returns the list as it is. Parameters: `list`: Array of prompts to translate; `locale`: Target locale. Returns: Array of translations
 - `translateAny(prompt: string, locale?: ILocale, ...rest: Array<string>): string` — Same as `translate()`, but takes any prompt, including custom ones added with `setTranslationAny()`. Parameters: `prompt`: Prompt to translate; `locale`: Target locale; the root's locale if not given. Returns: Translation
 - `translateEmpty<Key extends keyof ILocaleSettings>(prompt: Key, locale?: ILocale, ...rest: Array<string>): string` — Same as `translate()`, but returns an empty string when the prompt has no translation. Parameters: `prompt`: Prompt to translate; `locale`: Target locale; the root's locale if not given. Returns: Translation
-- `translateFunc<Key extends keyof ILocaleFunctions>(prompt: Key, locale?: ILocale): ILocaleFunctions[Key]` — Returns a function of the root's locale, such as `"_dateOrd"`, which gives the ordinal suffix of a day. A function that returns an empty string if the locale has none. Parameters: `prompt`: Function name; `locale`: Locale. Returns: Function
+- `translateFunc<Key extends keyof ILocaleFunctions>(prompt: Key, locale?: ILocale): ILocaleFunctions[Key]` — Returns a function of a locale, such as `"_dateOrd"`, which gives the ordinal suffix of a day. A function that returns an empty string if the locale has none. Parameters: `prompt`: Function name; `locale`: Target locale; the root's locale if not given. Returns: Function
 
 ## Other inherited methods
 

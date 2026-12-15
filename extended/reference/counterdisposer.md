@@ -2,7 +2,7 @@
 title: "CounterDisposer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/counterdisposer/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A disposer that disposes itself once every disposer returned by `increment()` has been disposed.

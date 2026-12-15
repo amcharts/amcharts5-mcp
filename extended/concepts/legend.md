@@ -1,7 +1,7 @@
 ---
 title: "Legend"
 source: "https://docs.amcharts.com/v5/concepts/legend/"
-scraped: "2026-11-25"
+scraped: "2026-12-15"
 ---
 
 Legend is a universal control that can be used on virtually any chart type, fed by series or other sources. This tutorial will cover common techniques of using a legend.
@@ -735,6 +735,8 @@ var legend = chart.children.push(am5.Legend.new(root, {
 > **Note:** Please note that `height` needs to be set for this to work properly.
 
 Example: [Pie chart with scrollable legend](https://docs.amcharts.com/embeds/v5/pie-chart-with-scrollable-legend/). Its code: get_example(path: "examples/docs-demos/pie-chart-with-scrollable-legend").
+
+The wheel and touch scroll the legend. To change how far and how smoothly the wheel scrolls, see [Wheel and touch scrolling](https://docs.amcharts.com/v5/concepts/common-elements/containers/#wheel-and-touch-scrolling).
 
 ## External container
 

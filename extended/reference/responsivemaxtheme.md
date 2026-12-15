@@ -2,7 +2,7 @@
 title: "ResponsiveMaxTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/responsivemaxtheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 A theme that fits charts to small spaces by adapting them, hiding parts only as the last step. It turns on the settings that fit labels and legends to the room they have:

@@ -1,7 +1,7 @@
 ---
 title: "Containers"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/containers/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 A container is an element that can have child elements as well as a background. Most of the elements on a chart are containers. The chart itself is also a container.
@@ -320,6 +320,46 @@ var legend = chart.children.push(am5.Legend.new(root, {
 > **Note:** Please note that `height` needs to be set for this to work properly.
 
 Example: [Pie chart with scrollable legend](https://docs.amcharts.com/embeds/v5/pie-chart-with-scrollable-legend/). Its code: get_example(path: "examples/docs-demos/pie-chart-with-scrollable-legend").
+
+### Wheel and touch scrolling
+
+The mouse wheel scrolls the content anywhere inside the container, a fixed number of pixels per notch, like a scrollable page element. On a touch screen, dragging the content with a finger scrolls it, with momentum on release. A tap still toggles a legend item. A mouse drag doesn't scroll the content.
+
+| Setting            | Default                        | Description                                                                                                       |
+| ------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `wheelSensitivity` | `1`                            | Multiplies how far a wheel notch scrolls: `2` twice as far, `0.5` half.                                           |
+| `wheelDuration`    | `0`                            | How long (ms) the content glides to its new position after a notch. `0` scrolls at once. `Animated` theme: `150`. |
+| `wheelEasing`      | `am5.ease.out(am5.ease.cubic)` | [Easing](https://docs.amcharts.com/v5/concepts/animations/#easing-functions) of the glide.                                                 |
+
+Touchpads and systems set to reduce motion always scroll at once. All three settings since 5.25.2.
+
+TypeScript:
+
+```ts
+let legend = chart.children.push(am5.Legend.new(root, {
+  height: am5.percent(100),
+  verticalScrollbar: am5.Scrollbar.new(root, {
+    orientation: "vertical"
+  }),
+  wheelSensitivity: 0.5,
+  wheelDuration: 300
+}));
+```
+
+JavaScript:
+
+```js
+var legend = chart.children.push(am5.Legend.new(root, {
+  height: am5.percent(100),
+  verticalScrollbar: am5.Scrollbar.new(root, {
+    orientation: "vertical"
+  }),
+  wheelSensitivity: 0.5,
+  wheelDuration: 300
+}));
+```
+
+With [`touchGestures: "auto"`](https://docs.amcharts.com/v5/getting-started/root-element/#touch-related-options), a container whose content doesn't fit takes any swipe that starts on it, so a vertical swipe scrolls it, not the page.
 
 ## Zoomable container
 

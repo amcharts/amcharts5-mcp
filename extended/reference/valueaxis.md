@@ -2,7 +2,7 @@
 title: "ValueAxis"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/valueaxis/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 An axis with a numeric scale.

@@ -2,7 +2,7 @@
 title: "AxisRendererCurveX"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/axisrenderercurvex/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Renderer for the X axis of a `CurveChart`, which runs along the line given in `points`.

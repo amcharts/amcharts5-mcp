@@ -1,7 +1,7 @@
 ---
 title: "Bullets"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/bullets/"
-scraped: "2026-12-14"
+scraped: "2026-12-15"
 ---
 
 This tutorial will look into all aspects of using bullets on series.
@@ -695,6 +695,20 @@ var series = chart.series.push(am5xy.ColumnSeries.new(root, {
 ![Column chart with the tallest column's bullet shown in full above the plot area](https://docs.amcharts.com/v5/images/concepts/common-elements/bullets/unmasked_bullets.png "`maskBullets: false`")
 
 Example: [Column series with bullet masking disabled](https://docs.amcharts.com/embeds/v5/column-series-with-bullet-masking-disabled/). Its code: get_example(path: "examples/docs-demos/column-series-with-bullet-masking-disabled").
+
+On a chart that can be zoomed, `false` also shows bullets that are completely outside the plot area. Since version 5.25.2, set `"hide"` to hide those, and still show bullets at the edge in full:
+
+TypeScript:
+
+```ts
+series.set("maskBullets", "hide");
+```
+
+JavaScript:
+
+```js
+series.set("maskBullets", "hide");
+```
 
 > **More info:** For more information on how to work around bullet masking and related issues, refer to "[Handling bullet masking](https://docs.amcharts.com/v5/tutorials/handling-bullet-masking/)" tutorial.
 

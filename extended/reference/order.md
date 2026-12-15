@@ -2,7 +2,7 @@
 title: "Order"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/order/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 TypeScript: not exported by name from the package.

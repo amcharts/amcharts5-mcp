@@ -2,7 +2,7 @@
 title: "IExportingPDFOptions"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iexportingpdfoptions/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 ## Inheritance
@@ -16,7 +16,7 @@ TypeScript: not exported by name from the package.
 - **includeData** (`boolean`) — Adds a table of the `dataSource` data below the chart image.
 - **imageFormat** (`"png" | "jpg"`) — default `"png"` — Format of the chart image in the PDF.
 - **fontSize** (`number`) — default `14` — Font size of the title, the page URL and the data table.
-- **align** (`"left" | "center" | "middle"`) — default `"left"` — Horizontal alignment of the chart image on the page: `"left"`, `"center"` or `"right"`.
+- **align** (`"left" | "right" | "center" | "middle"`) — default `"left"` — Horizontal alignment of the chart image on the page: `"left"`, `"center"` or `"right"`. `"middle"` is not supported by PDFs.
 - **addURL** (`boolean`) — default `true` — Adds the URL of the page the chart was exported from.
 - **pageSize** (`pageSizes`) — default `"A4"` — Page size.
 - **pageOrientation** (`"landscape" | "portrait"`) — default `"portrait"` — Page orientation.

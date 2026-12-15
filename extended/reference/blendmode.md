@@ -2,7 +2,7 @@
 title: "BlendMode"
 type: "enum"
 source: "https://docs.amcharts.com/v5/reference/blendmode/"
-generatedFrom: "@amcharts/amcharts5@5.25.1"
+generatedFrom: "@amcharts/amcharts5@5.25.2"
 ---
 
 Blend modes for the `blendMode` setting of a `Graphics`. Each value is a canvas composite operation.

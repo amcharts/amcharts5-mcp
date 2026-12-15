@@ -1,7 +1,7 @@
 ---
 title: "Handling bullet masking"
 source: "https://docs.amcharts.com/v5/tutorials/handling-bullet-masking/"
-scraped: "2026-12-13"
+scraped: "2026-12-15"
 ---
 
 This tutorial is a collection of techniques that can be used to tackle various approaches to masking of bullets on an XY chart.
@@ -56,7 +56,21 @@ Now that we have disabled bullet masking, they're no longer constrained to plot 
 
 ![Zoomed line chart with bullets drawn outside the plot area, beside the axes](https://docs.amcharts.com/v5/images/tutorials/handling-bullet-masking/out-of-bounds-bullets-1024x588.png)
 
-To work around it, we will use bullet element's events to capture the moment when its X coordinate changes, then check if it falls within plot container, and hide or show it accordingly.
+Since version 5.25.2, set `maskBullets` to `"hide"`. Bullets at the edge are shown in full, and those attached to a point outside the axes are hidden:
+
+TypeScript:
+
+```ts
+series.set("maskBullets", "hide");
+```
+
+JavaScript:
+
+```js
+series.set("maskBullets", "hide");
+```
+
+In earlier versions, we can use bullet element's events to capture the moment when its X coordinate changes, then check if it falls within plot container, and hide or show it accordingly.
 
 TypeScript:
 

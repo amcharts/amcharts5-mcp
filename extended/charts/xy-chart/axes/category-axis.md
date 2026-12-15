@@ -1,7 +1,7 @@
 ---
 title: "Category axis"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/category-axis/"
-scraped: "2026-11-16"
+scraped: "2026-12-15"
 ---
 
 Category axis type allows plotting data attached to string-based names (categories).
@@ -174,5 +174,6 @@ Read more about pre-zooming using series events in "[Zoom and pan: Pre-zooming a
 
 * [Using adapters on category axis labels](https://docs.amcharts.com/v5/tutorials/using-adapters-on-category-axis-labels/)
 * [Auto-wrapping category axis labels](https://docs.amcharts.com/v5/tutorials/auto-wrapping-category-axis-labels/)
+* [Rotating, staggering or wrapping labels that don't fit](https://docs.amcharts.com/v5/charts/xy-chart/axes/#rotating-staggering-or-wrapping-labels)
 * [Column labels as categories](https://docs.amcharts.com/v5/tutorials/column-labels-as-categories/)
 * [Handling long category axis labels](https://docs.amcharts.com/v5/tutorials/handling-long-category-axis-labels/)
