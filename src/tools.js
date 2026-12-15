@@ -210,11 +210,12 @@ function moreExamples(doc) {
 // winning ("map sankey oil")
 function moreExampleNamed(extra, asked) {
   const norm = (s) => String(s ?? "").trim().toLowerCase().replace(/[\s_\-–—]+/g, " ");
-  const words = norm(asked).replace(/ (charts?|diagrams?|graphs?)$/, "");
+  const words = norm(asked).replace(/^(a|an|the) /, "").replace(/ (charts?|diagrams?|graphs?)$/, "");
   if (!words) return null;
   const has = (title, w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(norm(title));
-  // a word in the title as asked or singular ("globes"; "bands" in "Bollinger Bands")
-  const hasEither = (title, w) => has(title, w) || has(title, singularOf(w, " "));
+  // a word in the title as asked, singular or plural ("globes"; "band" or
+  // "bands" in "Bollinger Bands")
+  const hasEither = (title, w) => has(title, w) || has(title, singularOf(w, " ")) || has(title, `${w}s`);
   const whole = extra.find(e => hasEither(e.title, words));
   if (whole) return { ...whole, whole: true };
   const each = words.split(" ").filter(w => w && !FILLER_WORDS.has(w));
@@ -226,7 +227,8 @@ function moreExampleNamed(extra, asked) {
     const count = each.filter(w => hasEither(e.title, w)).length;
     if (count > most) { best = e; most = count; }
   }
-  return best;
+  // "whole" too when the title has every word asked, if not in that order
+  return best && most === each.length ? { ...best, whole: true } : best;
 }
 
 // Words that don't tell examples apart ("globe with map sankey")
