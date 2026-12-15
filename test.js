@@ -1152,42 +1152,41 @@ const tests = [
   },
   {
     // The longest examples moved from the references to the MCP's examples: a quick start
-    // asked for one points to it, and lists the others
+    // asked for one gives it whole, and lists the others
     send: { jsonrpc: "2.0", id: 110, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "map sankey" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      if (!text.includes('The complete example for "map sankey" is') || !text.includes('get_example(path: "examples/maps/map-sankey-coffee-supply-chain")')) return `FAIL (${text.slice(0, 200)})`;
+      if (!text.includes('(source: the example get_example(path: "examples/maps/map-sankey-coffee-supply-chain"))')) return `FAIL (${text.slice(0, 200)})`;
       return text.includes('get_example(path: "examples/maps/globe-with-animated-flight-path")') ? "PASS" : "FAIL (the other longer examples aren't listed)";
     },
-    label: "get_quick_start('map sankey') — names the moved Map Sankey example and lists the longer ones",
+    label: "get_quick_start('map sankey') — the moved Map Sankey example, and a list of the longer ones",
   },
   {
     send: { jsonrpc: "2.0", id: 111, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "globe" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      return text.includes('The complete example for "globe" is') && text.includes('get_example(path: "examples/maps/globe-with-animated-flight-path")')
+      return text.includes('(source: the example get_example(path: "examples/maps/globe-with-animated-flight-path"))')
         ? "PASS" : `FAIL (${text.slice(0, 200)})`;
     },
-    label: "get_quick_start('globe') — the map reference, naming the moved globe example",
+    label: "get_quick_start('globe') — the moved globe example",
   },
   {
     send: { jsonrpc: "2.0", id: 112, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "map sankey oil" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      return /^> The complete example for "map sankey oil" is "Map Sankey — Oil[^\n]*get_example\(path: "examples\/maps\/map-sankey-oil-export-flows"\)/m.test(text)
+      return text.includes('(source: the example get_example(path: "examples/maps/map-sankey-oil-export-flows"))')
         ? "PASS" : `FAIL (${text.slice(0, 200)})`;
     },
-    label: "get_quick_start('map sankey oil') — names the moved example with the most of the asked words",
+    label: "get_quick_start('map sankey oil') — the moved example with the most of the asked words",
   },
   {
     send: { jsonrpc: "2.0", id: 113, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "bollinger band" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      return /^> The complete example for "bollinger band" is [^\n]*get_example\(path: "examples\/stock\/stock-chart-with-volume-and-bollinger-bands"\)/m.test(text)
-        && !text.includes("No example in this reference is named")
+      return text.includes('(source: the example get_example(path: "examples/stock/stock-chart-with-volume-and-bollinger-bands"))')
         ? "PASS" : `FAIL (${text.slice(0, 200)})`;
     },
-    label: "get_quick_start('bollinger band') — a chart-type word of the phrase names the moved example",
+    label: "get_quick_start('bollinger band') — the moved example a chart-type word of the phrase names",
   },
   {
     send: { jsonrpc: "2.0", id: 114, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "world map" } } },
@@ -1235,7 +1234,7 @@ const tests = [
     send: { jsonrpc: "2.0", id: 119, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "globes" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      return /^> The complete example for "globes" is [^\n]*get_example\(path: "examples\/maps\/globe-with-animated-flight-path"\)/m.test(text)
+      return text.includes('(source: the example get_example(path: "examples/maps/globe-with-animated-flight-path"))')
         ? "PASS" : `FAIL (${text.slice(0, 200)})`;
     },
     label: "get_quick_start('globes') — the moved example named by the singular",
@@ -1708,7 +1707,7 @@ const tests = [
   },
   {
     // A short pointer had Claude drop dist/ and guess the map file's place
-    send: { jsonrpc: "2.0", id: 227, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "rotating globe with line series" } } },
+    send: { jsonrpc: "2.0", id: 227, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "us map with connection lines" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
       const from = text.includes("(source: skill/map.md");
@@ -1726,6 +1725,18 @@ const tests = [
       return padding >= 30 ? `PASS (${padding})` : `FAIL (${setting}: ${padding || "none"})`;
     },
     label: `get_quick_start('${chartType}') — ${setting} leaves room for the last ${where}'s labels`,
+  })),
+  // Given map.md's closest example and a pointer to the globe, a model started
+  // from the closest: a flat US map
+  ...[
+    ["rotating globe with line series", "html", (t) => t.startsWith("# Quick Start: Globe with animated flight path") && t.includes('(source: the example get_example(path: "examples/maps/globe-with-animated-flight-path"))') && t.includes("**In a page that blocks cdn.amcharts.com**"), "the longer example it names, whole, with the jsDelivr note"],
+    ["rotating globe", "html", (t) => t.startsWith('# Quick Start: Rotating Globe\n*(source: the amCharts demo get_example(path: "examples/maps/rotating-globe"))'), "the demo with that title, before a longer example that shares a word"],
+    ["stock chart with volume", "html", (t) => t.startsWith("# Quick Start: Stock chart with volume panel and Bollinger Bands"), "the longer example, not a demo whose title only starts so (Volume Profile)"],
+    ["rotating globe with line series", "esm", (t) => t.includes('(source: skill/map.md') && t.includes('> The complete example for "rotating globe with line series" is "Globe with animated flight path'), "under ES modules, the closest example with a pointer to the longer one"],
+  ].map(([chartType, format, ok, what], i) => ({
+    send: { jsonrpc: "2.0", id: 230 + i, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType, format } } },
+    check: (r) => { const text = r.result?.content?.[0]?.text || ""; return ok(text) ? "PASS" : `FAIL (${text.split("\n").slice(0, 3).join(" | ").slice(0, 200)})`; },
+    label: `get_quick_start('${chartType}', ${format}) — ${what}`,
   })),
 ];
 

@@ -526,11 +526,15 @@ export function registerTools(server, content) {
     return byHead && referenceKey === "map" && !byHead.key.startsWith("examples/maps/") ? null : byHead;
   }
 
-  // get_quick_start's answer from a demo: the demo, as get_example gives it
+  // get_quick_start's answer from a demo, or from an example written for the
+  // skill: the example, as get_example gives it
   function demoQuickStart(demo, more) {
     const body = exampleText(demo.key).split("\n").slice(1).join("\n").trim();
-    return `# Quick Start: ${demo.title}\n*(source: the amCharts demo get_example(path: "${demo.key}"))*\n\n${body}${WHEN_ADAPTING}${more}`;
+    return `# Quick Start: ${demo.title}\n*(source: ${demoKind(demo.key)} get_example(path: "${demo.key}"))*\n\n${body}${WHEN_ADAPTING}${more}`;
   }
+
+  // "the amCharts demo", or for one written for the skill "the example"
+  const demoKind = (key) => /^amcharts5-mcp:/.test(examples.get(key)?.source || "") ? "the example" : "the amCharts demo";
 
   // What to use instead of a tutorial the docs no longer have, or null
   function replacedTutorial(key) {
@@ -897,15 +901,25 @@ export function registerTools(server, content) {
         // the family's own words, also as "world maps" or "World Map chart"
         const plain = singularOf(asked.replace(/ (charts?|diagrams?|graphs?)$/, ""), " ");
         const family = [asked, plain].some(a => a === key || FAMILY_WORDS.has(a));
-        const longerNamed = !named && moreExampleNamed(extra, chartType);
-        // else an amCharts demo named so ("stacked column" → "Stacked Column Chart"):
-        // the demo itself, or under ES modules a pointer to it
-        const demo = !named && !family && !longerNamed ? demoNamed(chartType, headNamed, key) : null;
+        // A demo whose title is the whole request ("rotating globe" → "Rotating
+        // Globe") comes before a longer example that shares a word with it
+        const longerMatch = !named && moreExampleNamed(extra, chartType);
+        const titled = longerMatch && !family ? demoNamed(chartType, true, key) : null;
+        const wholeDemo = titled?.whole ? titled : null;
+        const longerNamed = wholeDemo ? null : longerMatch;
+        // else an amCharts demo named so ("stacked column" → "Stacked Column Chart").
+        // The demo or the longer example itself, or under ES modules a pointer to
+        // it: given the closest example and a pointer, a model started from the
+        // closest ("rotating globe with line series" got a flat US map)
+        const demo = wholeDemo || (!named && !family && !longerNamed ? demoNamed(chartType, headNamed, key) : null);
         if (demo && format !== "esm") return { content: [{ type: "text", text: demoQuickStart(demo, more) }] };
+        if (longerNamed && format !== "esm" && examples.has(longerNamed.path)) {
+          return { content: [{ type: "text", text: demoQuickStart({ key: longerNamed.path, title: examples.get(longerNamed.path).title }, more) }] };
+        }
         const unnamed = longerNamed
           ? `> The complete example for "${echo(chartType.trim())}" is "${longerNamed.title}": get_example(path: "${longerNamed.path}"). Below is this reference's ${closest ? "closest" : "first"} example.\n\n`
           : demo
-          ? `> The complete example for "${echo(chartType.trim())}" is the amCharts demo "${demo.title}": get_example(path: "${demo.key}"). It loads amCharts with script tags; below is this reference's ${closest ? "closest" : "first"} example under ES module imports.\n\n`
+          ? `> The complete example for "${echo(chartType.trim())}" is ${demoKind(demo.key)} "${demo.title}": get_example(path: "${demo.key}"). It loads amCharts with script tags; below is this reference's ${closest ? "closest" : "first"} example under ES module imports.\n\n`
           : !named && !family
             ? `> No example in this reference is named "${echo(chartType.trim())}"; this is ${closest ? "the closest" : "its first"}. How to make one: get_chart_reference("${key}") or search_all("${echo(chartType.trim())}").\n\n`
             : "";
