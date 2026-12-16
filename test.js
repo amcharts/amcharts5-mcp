@@ -100,14 +100,17 @@ const stalePins = servedTexts.flatMap(({ file, text }) =>
     .filter(m => m[1] !== libraryVersion).map(m => `${file}: ${m[1]}`));
 // SKILL.md names the pinned release once, in "Latest release covered here". Its "New in" list and
 // cursorrules' copy name the newest release that added settings: one list in each, the same release, not newer than the pin
-const versionNumber = (v) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
+const versionNumber = (v) => [...v.split("."), "0", "0"].slice(0, 3).reduce((n, part) => n * 1000 + Number(part), 0);
 const skillText = readFileSync(`${ROOT}/amcharts5-skill/amcharts5-skill/SKILL.md`, "utf8");
 const rulesText = readFileSync(`${ROOT}/amcharts5-skill/cursorrules`, "utf8");
+const latestMentions = (text) => (text.match(/latest release covered here/gi) || []).length;
 const latestCovered = [...skillText.matchAll(/Latest release covered here: \*\*(\d+\.\d+\.\d+)\*\*/g)].map(m => m[1]);
-const newInOf = (text) => [...text.matchAll(/New in (\d+\.\d+\.\d+)/g)].map(m => m[1]);
+// A "New in" heading, bold or a Markdown heading, however its version is written
+const newInOf = (text) => [...text.matchAll(/^(?:#+\s*|\*\*)New in\s+(?:v|amCharts\s+)?(\d+\.\d+(?:\.\d+)?)/gim)].map(m => m[1]);
 const [newInSkill, newInRules] = [newInOf(skillText), newInOf(rulesText)];
 const skillVersionProblems = [
-  ...(latestCovered.length === 1 && latestCovered[0] === libraryVersion ? [] : [`"Latest release covered here" in SKILL.md: ${latestCovered.join(", ") || "missing"}`]),
+  ...(latestMentions(skillText) === 1 && latestCovered.length === 1 && latestCovered[0] === libraryVersion && latestMentions(rulesText) === 0
+    ? [] : [`"Latest release covered here": SKILL.md ${latestCovered.join(", ") || "none in bold"} (${latestMentions(skillText)} mentions), cursorrules ${latestMentions(rulesText)} mentions`]),
   ...(newInSkill.length === 1 && newInRules.length === 1 && newInSkill[0] === newInRules[0] && versionNumber(newInSkill[0]) <= versionNumber(libraryVersion)
     ? [] : [`"New in" in SKILL.md: ${newInSkill.join(", ") || "none"}, in cursorrules: ${newInRules.join(", ") || "none"}`]),
 ];

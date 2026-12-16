@@ -46,9 +46,9 @@ am5.type.…
 
 - `Keyof` (type)
 - `Optional` (type)
-- `PLACEHOLDER` (constant)
-- `PLACEHOLDER2` (constant)
-- `Public` (type)
+- `PLACEHOLDER` (constant) _(internal)_
+- `PLACEHOLDER2` (constant) _(internal)_
+- `Public` (type) _(internal)_
 - `Select` (type)
 - `SelectKeys` (type)
 - `Type` (type)

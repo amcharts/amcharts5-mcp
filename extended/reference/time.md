@@ -49,4 +49,4 @@ am5.time.…
 
 - `ITimeInterval` (interface)
 - `TimeUnit` (type)
-- `timeUnitDurations` (constant)
+- `timeUnitDurations` (constant) _(internal)_

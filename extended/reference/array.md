@@ -54,4 +54,4 @@ am5.array.…
 ## Other members
 
 - `Ordering` (type)
-- `SortResult` (interface)
+- `SortResult` (interface) _(internal)_

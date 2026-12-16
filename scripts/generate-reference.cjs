@@ -1168,7 +1168,7 @@ function emitNamespace(ns) {
     } else {
       const d = (target.declarations || [])[0];
       const kind = d ? (ts.isInterfaceDeclaration(d) ? "interface" : ts.isTypeAliasDeclaration(d) ? "type" : ts.isVariableDeclaration(d) ? "constant" : ts.isClassDeclaration(d) ? "class" : "member") : "member";
-      others.push(`- \`${m.getName()}\` (${kind})`);
+      others.push(`- \`${m.getName()}\` (${kind})${tagsOf(target).ignore ? " _(internal)_" : ""}`);
     }
   }
   const parts = [`Helpers exported as \`${full}\`.`, "## Import\n\n```js\n" + `import * as ${ns.alias} from "${ns.module}";\n\n${full}.…` + "\n```"];
