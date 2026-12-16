@@ -97,8 +97,12 @@ const servedFiles = ["extended", "amcharts5-skill/amcharts5-skill"].flatMap(dir 
 const servedTexts = [...servedFiles, `${ROOT}/amcharts5-skill/cursorrules`].map(file => ({ file: file.slice(ROOT.length + 1), text: readFileSync(file, "utf8") }));
 const stalePins = servedTexts.flatMap(({ file, text }) => [
   ...text.matchAll(/(?:@amcharts\/amcharts5@|ajax\/libs\/amcharts5\/|cdn\.amcharts\.com\/lib\/version\/)(\d+\.\d+\.\d+)/g),
-  ...(/SKILL\.md$|cursorrules$/.test(file) ? text.matchAll(/(?:Latest release covered here: \*\*|New in )(\d+\.\d+\.\d+)/g) : []),
+  ...(/SKILL\.md$|cursorrules$/.test(file) ? text.matchAll(/Latest release covered here: \*\*(\d+\.\d+\.\d+)/g) : []),
 ].filter(m => m[1] !== libraryVersion).map(m => `${file}: ${m[1]}`));
+// The skill's "New in" list names the newest release that added settings: one release, not newer than the pin
+const versionNumber = (v) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
+const newInVersions = [...new Set(servedTexts.filter(({ file }) => /SKILL\.md$|cursorrules$/.test(file))
+  .flatMap(({ text }) => [...text.matchAll(/New in (\d+\.\d+\.\d+)/g)].map(m => m[1])))];
 const geodataPins = new Set(servedTexts.flatMap(({ text }) => [...text.matchAll(/@amcharts\/amcharts5-geodata@(\d+\.\d+\.\d+)/g)].map(m => m[1])));
 // The tools are registered in tools.js, show_chart in show-chart.js
 const toolsSource = readFileSync(`${ROOT}/src/tools.js`, "utf8") + readFileSync(`${ROOT}/src/show-chart.js`, "utf8");
@@ -1594,8 +1598,8 @@ const tests = [
   },
   {
     send: { jsonrpc: "2.0", id: 188, method: "ping" },
-    check: () => stalePins.length === 0 && geodataPins.size === 1 ? "PASS" : `FAIL (${stalePins.length} pins differ from ${libraryVersion}: ${stalePins.slice(0, 3).join("; ")}; geodata versions: ${[...geodataPins]})`,
-    label: "served content: every version pin matches the amCharts version this repo is pinned to, and geodata uses one version",
+    check: () => stalePins.length === 0 && geodataPins.size === 1 && newInVersions.length === 1 && versionNumber(newInVersions[0]) <= versionNumber(libraryVersion) ? "PASS" : `FAIL (${stalePins.length} pins differ from ${libraryVersion}: ${stalePins.slice(0, 3).join("; ")}; geodata versions: ${[...geodataPins]}; "New in" names: ${newInVersions.join(", ") || "none"})`,
+    label: "served content: every version pin matches the amCharts version this repo is pinned to, geodata uses one version, and the skill's \"New in\" list names one release no newer than the pin",
   },
   {
     send: { jsonrpc: "2.0", id: 189, method: "ping" },
