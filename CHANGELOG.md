@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Claude and ChatGPT plugins 2.1.0**, both published 2026-12-16. The short skill has a section on charts in the chat: start from a JSON example, copy the person's numbers exactly, then call `show_chart`. Its description also covers a chart the person wants drawn in the chat, when they name no other tool. Both READMEs say what a chart sends and that usage is counted. The ChatGPT listing has the live server's counts, a Sankey prompt and a `show_chart` test case.
 - **`show_chart`'s description names the world-region maps** (Europe, Asia and the others) among the maps it draws, as its check already allowed.
-- **`show_chart`'s check warns about a setting in "properties"**, such as `heatRules`: the parser makes it a plain property there, so a heat map drew without its colors and nothing said why. A block that changes an object the setting holds, such as an axis's renderer, still passes.
+- **`show_chart`'s check warns about a setting in "properties"**, such as `heatRules`: the parser makes it a plain property there, so a heat map drew without its colors and nothing said why. A block that changes an object the setting holds, such as an axis's renderer, still passes, and so does an axis's `bullet`, which the parser sets from "properties".
 - **Docs pages re-imported:** `ai` and `ai/mcp` have a "Charts in the chat" section, and `ai/mcp` a "Privacy" section. The artifacts section of `ai` is "Charts in artifacts and previews".
 - **`show_chart`'s title is "amCharts chart".** Claude's app puts "Show" or "Hide" before it on the row that folds the chart, which read "Show Show a chart".
 

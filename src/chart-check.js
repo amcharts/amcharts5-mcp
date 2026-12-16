@@ -366,10 +366,11 @@ export function checkConfig(config, index) {
         say(warnings, path, `"${key}" isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
       // A setting named here works only as a block that configures the object
-      // the setting already holds (an axis's renderer); the parser makes any
-      // other value (heatRules, a number, a new object) a plain property
-      else if (cls && !part && !(isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
-        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". In "properties" the parser leaves it out.`);
+      // the setting already holds (an axis's renderer), or as an axis's
+      // "bullet", which the parser sets from here; it makes any other value
+      // (heatRules, a number, a new object) a plain property
+      else if (cls && !part && key !== "bullet" && !(isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
+        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". In "properties" it has no effect.`);
       }
       if (key === "data") {
         if (typeof v === "string") checkString(v, at, usable);
