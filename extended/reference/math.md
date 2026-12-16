@@ -26,8 +26,8 @@ am5.math.…
 - `getAngle(point1: IPoint, point2?: IPoint): number` — Returns the angle in degrees from `point1` to `point2`: `0` points right and angles grow clockwise. If `point2` is omitted, returns the angle of `point1` as seen from `0, 0`.
 - `getArcBounds(cx: number, cy: number, startAngle: number, endAngle: number, radius: number): IBounds` — Returns the bounding box of a circular arc.
 - `getArcPoint(radius: number, arc: number): { x: number; y: number; }` — Returns a point on a circle at the given angle, relative to the circle's center.
-- `getCubicControlPointA(p0: IPoint, p1: IPoint, p2: IPoint, tensionX: number, tensionY: number): IPoint` — Returns the first control point for a cubic bezier spline segment interpolating through three consecutive points with the given tension.
-- `getCubicControlPointB(p1: IPoint, p2: IPoint, p3: IPoint, tensionX: number, tensionY: number): IPoint` — Returns the second control point for a cubic bezier spline segment interpolating through three consecutive points with the given tension.
+- `getCubicControlPointA(p0: IPoint, p1: IPoint, p2: IPoint, tensionX: number, tensionY: number): IPoint` _(internal)_ — Returns the first control point for a cubic bezier spline segment interpolating through three consecutive points with the given tension.
+- `getCubicControlPointB(p1: IPoint, p2: IPoint, p3: IPoint, tensionX: number, tensionY: number): IPoint` _(internal)_ — Returns the second control point for a cubic bezier spline segment interpolating through three consecutive points with the given tension.
 - `getPointOnCubicCurve(pointA: IPoint, pointB: IPoint, controlPointA: IPoint, controlPointB: IPoint, position: number): IPoint` — Returns a point on a cubic bezier curve at the given position (0–1).
 - `getPointOnLine(pointA: IPoint, pointB: IPoint, position: number): IPoint` — Returns a point at a relative position along a straight line between two points.
 - `getPointOnQuadraticCurve(pointA: IPoint, pointB: IPoint, controlPoint: IPoint, position: number): IPoint` — Returns a point on a quadratic bezier curve at the given position (0–1).

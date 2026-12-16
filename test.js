@@ -95,14 +95,22 @@ const libraryVersion = JSON.parse(readFileSync(`${ROOT}/node_modules/@amcharts/a
 const servedFiles = ["extended", "amcharts5-skill/amcharts5-skill"].flatMap(dir =>
   readdirSync(`${ROOT}/${dir}`, { recursive: true }).filter(f => /\.(md|json)$/.test(String(f))).map(f => `${ROOT}/${dir}/${f}`));
 const servedTexts = [...servedFiles, `${ROOT}/amcharts5-skill/cursorrules`].map(file => ({ file: file.slice(ROOT.length + 1), text: readFileSync(file, "utf8") }));
-const stalePins = servedTexts.flatMap(({ file, text }) => [
-  ...text.matchAll(/(?:@amcharts\/amcharts5@|ajax\/libs\/amcharts5\/|cdn\.amcharts\.com\/lib\/version\/)(\d+\.\d+\.\d+)/g),
-  ...(/SKILL\.md$|cursorrules$/.test(file) ? text.matchAll(/Latest release covered here: \*\*(\d+\.\d+\.\d+)/g) : []),
-].filter(m => m[1] !== libraryVersion).map(m => `${file}: ${m[1]}`));
-// The skill's "New in" list names the newest release that added settings: one release, not newer than the pin
+const stalePins = servedTexts.flatMap(({ file, text }) =>
+  [...text.matchAll(/(?:@amcharts\/amcharts5@|ajax\/libs\/amcharts5\/|cdn\.amcharts\.com\/lib\/version\/)(\d+\.\d+\.\d+)/g)]
+    .filter(m => m[1] !== libraryVersion).map(m => `${file}: ${m[1]}`));
+// SKILL.md names the pinned release once, in "Latest release covered here". Its "New in" list and
+// cursorrules' copy name the newest release that added settings: one list in each, the same release, not newer than the pin
 const versionNumber = (v) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
-const newInVersions = [...new Set(servedTexts.filter(({ file }) => /SKILL\.md$|cursorrules$/.test(file))
-  .flatMap(({ text }) => [...text.matchAll(/New in (\d+\.\d+\.\d+)/g)].map(m => m[1])))];
+const skillText = readFileSync(`${ROOT}/amcharts5-skill/amcharts5-skill/SKILL.md`, "utf8");
+const rulesText = readFileSync(`${ROOT}/amcharts5-skill/cursorrules`, "utf8");
+const latestCovered = [...skillText.matchAll(/Latest release covered here: \*\*(\d+\.\d+\.\d+)\*\*/g)].map(m => m[1]);
+const newInOf = (text) => [...text.matchAll(/New in (\d+\.\d+\.\d+)/g)].map(m => m[1]);
+const [newInSkill, newInRules] = [newInOf(skillText), newInOf(rulesText)];
+const skillVersionProblems = [
+  ...(latestCovered.length === 1 && latestCovered[0] === libraryVersion ? [] : [`"Latest release covered here" in SKILL.md: ${latestCovered.join(", ") || "missing"}`]),
+  ...(newInSkill.length === 1 && newInRules.length === 1 && newInSkill[0] === newInRules[0] && versionNumber(newInSkill[0]) <= versionNumber(libraryVersion)
+    ? [] : [`"New in" in SKILL.md: ${newInSkill.join(", ") || "none"}, in cursorrules: ${newInRules.join(", ") || "none"}`]),
+];
 const geodataPins = new Set(servedTexts.flatMap(({ text }) => [...text.matchAll(/@amcharts\/amcharts5-geodata@(\d+\.\d+\.\d+)/g)].map(m => m[1])));
 // The tools are registered in tools.js, show_chart in show-chart.js
 const toolsSource = readFileSync(`${ROOT}/src/tools.js`, "utf8") + readFileSync(`${ROOT}/src/show-chart.js`, "utf8");
@@ -1598,8 +1606,8 @@ const tests = [
   },
   {
     send: { jsonrpc: "2.0", id: 188, method: "ping" },
-    check: () => stalePins.length === 0 && geodataPins.size === 1 && newInVersions.length === 1 && versionNumber(newInVersions[0]) <= versionNumber(libraryVersion) ? "PASS" : `FAIL (${stalePins.length} pins differ from ${libraryVersion}: ${stalePins.slice(0, 3).join("; ")}; geodata versions: ${[...geodataPins]}; "New in" names: ${newInVersions.join(", ") || "none"})`,
-    label: "served content: every version pin matches the amCharts version this repo is pinned to, geodata uses one version, and the skill's \"New in\" list names one release no newer than the pin",
+    check: () => stalePins.length === 0 && geodataPins.size === 1 && skillVersionProblems.length === 0 ? "PASS" : `FAIL (${stalePins.length} pins differ from ${libraryVersion}: ${stalePins.slice(0, 3).join("; ")}; geodata versions: ${[...geodataPins]}; ${skillVersionProblems.join("; ")})`,
+    label: "served content: every version pin matches the amCharts version this repo is pinned to, geodata uses one version, SKILL.md names the pin once as its latest release, and its \"New in\" list and cursorrules' name one release no newer than the pin",
   },
   {
     send: { jsonrpc: "2.0", id: 189, method: "ping" },

@@ -24,6 +24,7 @@ Charts in the chat.
   - 5.25.3 draws a Gantt chart whose tasks are set before their rows, which is how Claude's app passes a `show_chart` config.
   - 5.25.3 only fixes bugs, so the skill's "New in 5.25.2" list stays. `npm test` lets that list name a release older than the pin; "Latest release covered here" must name the pin.
   - The CDN links in the docs pages `getting-started` and `ai` are for 5.25.3.
+- **API reference:** helper functions that the typings mark internal (`@ignore`), such as `am5.time.chooseInterval` and `am5.utils.getEventKey`, say _(internal)_, as class members do.
 - **Usage counts are on** on the hosted server: connections and tool calls, by endpoint, tool, result and kind of app. Nothing an app sends is counted. README's "Privacy" section describes them and the charts.
 
 ### Removed

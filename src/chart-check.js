@@ -462,8 +462,8 @@ export function checkConfig(config, index) {
     }
   }
 
-  // A Gantt task belongs to the row whose id it has: a task with an id that no
-  // row has (a typo) makes the chart throw
+  // A Gantt task belongs to the row whose id it has: a task with no id, or with
+  // an id that no row has (a typo), is left off the chart without a word
   const setting = (o, k) => (isObject(o) && isObject(o.settings) && typeof o.settings[k] === "string" ? o.settings[k] : null);
   (function gantts(v) {
     if (Array.isArray(v)) return v.forEach(gantts);

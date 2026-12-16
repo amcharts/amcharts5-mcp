@@ -1159,7 +1159,7 @@ function emitNamespace(ns) {
     if (decls.length) {
       const t = tagsOf(target);
       const lead = docBlocks(docOf(target)).filter((b) => b.text).map((b) => b.text)[0] || "";
-      fns.push(`- \`${signatureText(m.getName(), decls[0])}\`${lead ? ` — ${lead}` : ""}${t.since ? ` _Since ${t.since}._` : ""}`);
+      fns.push(`- \`${signatureText(m.getName(), decls[0])}\`${t.ignore ? " _(internal)_" : ""}${lead ? ` — ${lead}` : ""}${t.since ? ` _Since ${t.since}._` : ""}`);
       if (ns.name === "ease" && ns.alias === "am5") {
         // Easing helpers get pages of their own, e.g. get_api_reference("ease.byName").
         const imp = `import * as am5 from "@amcharts/amcharts5";\n\n${full}.${m.getName()}(…);`;

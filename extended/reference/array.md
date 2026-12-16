@@ -28,13 +28,13 @@ am5.array.…
 - `findMap<A, B>(array: ArrayLike<A>, matches: (value: A, index: number) => B | undefined): B | undefined` — Calls `matches` on each item and returns the first value it returns that is not `undefined`, or `undefined` if there is none.
 - `findReverse<A>(array: ArrayLike<A>, matches: (value: A, index: number) => boolean): A | undefined` — This is the same as `find` except it searches from right to left.
 - `first<A>(array: Array<A>): Optional<A>` — Returns the first item of the array.
-- `getFirstSortedIndex<A>(array: ArrayLike<A>, ordering: (left: A) => Ordering): SortResult` — Same as `getSortedIndex`, except that the index is that of the left-most match.
-- `getSortedIndex<A>(array: ArrayLike<A>, ordering: (left: A) => Ordering): SortResult` — Binary-searches a sorted array. `ordering` returns a negative number for an item before the value searched for, `0` for a match and a positive number for an item after it. The index is that of the right-most match, or where the value would be inserted.
+- `getFirstSortedIndex<A>(array: ArrayLike<A>, ordering: (left: A) => Ordering): SortResult` _(internal)_ — Same as `getSortedIndex`, except that the index is that of the left-most match.
+- `getSortedIndex<A>(array: ArrayLike<A>, ordering: (left: A) => Ordering): SortResult` _(internal)_ — Binary-searches a sorted array. `ordering` returns a negative number for an item before the value searched for, `0` for a match and a positive number for an item after it. The index is that of the right-most match, or where the value would be inserted.
 - `has<A>(array: ArrayLike<A>, element: A): boolean` — Returns `true` if `element` exists in `array`.
 - `indexOf<A>(array: ArrayLike<A>, value: A): number` — Searches `array` for `value`.
 - `insert<A>(array: Array<A>, element: A, index: number): void` — Inserts `element` into `array` at `index`, clamped to `0` to `array.length`.
 - `insertIndex<A>(array: Array<A>, index: number, value: A): void` — Inserts a value into array at specific index.
-- `interleave<A>(array: Array<A>): Array<A>` — Returns a copy of `array` with its two halves taken in turn: 1, 4, 2, 5, 3, 6. Neighbours come from opposite halves.
+- `interleave<A>(array: Array<A>): Array<A>` _(internal)_ — Returns a copy of `array` with its two halves taken in turn: 1, 4, 2, 5, 3, 6. Neighbours come from opposite halves.
 - `keepIf<A>(array: Array<A>, keep: (value: A) => boolean): void` — Removes in place every item for which `keep` returns `false`.
 - `last<A>(array: Array<A>): Optional<A>` — Returns the last item of the array.
 - `map<A, B>(array: ArrayLike<A>, fn: (value: A, index: number) => B): Array<B>` — Calls `fn` function for every member of array and returns a new array out of all outputs.
