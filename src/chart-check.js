@@ -370,7 +370,7 @@ export function checkConfig(config, index) {
       // "bullet", which the parser sets from here; it makes any other value
       // (heatRules, a number, a new object) a plain property
       else if (cls && !part && key !== "bullet" && !(isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
-        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". In "properties" it has no effect.`);
+        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". From "properties" the parser doesn't set it.`);
       }
       if (key === "data") {
         if (typeof v === "string") checkString(v, at, usable);
