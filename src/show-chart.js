@@ -26,7 +26,7 @@ export function registerShowChart(server, registerTool, chart) {
   registerTool(
     "show_chart",
     {
-      title: "Show a chart",
+      title: "amCharts chart",
       description: SHOW_CHART_DESCRIPTION,
       inputSchema: {
         config: z.record(z.string(), z.any()).describe("The amCharts 5 JSON config: an object with a top-level \"type\" (XYChart, PieChart, MapChart, Gantt, Sankey, Treemap…)."),

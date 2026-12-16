@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.13.1] - Unreleased
+
+### Changed
+- **`show_chart`'s title is "amCharts chart".** Claude's app puts "Show" or "Hide" before it on the row that folds the chart, which read "Show Show a chart".
+
 ## [1.13.0] - 2026-12-16
 
 Charts in the chat.
