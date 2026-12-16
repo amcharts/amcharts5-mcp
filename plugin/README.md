@@ -22,7 +22,7 @@ Ask for a chart, for example:
 - "Add a date axis with a scrollbar to this line chart."
 - "Show this budget as a Sankey diagram."
 
-Ask to see your data, and the chart appears right in the chat, with a table of its values and a button that opens it in Chart Maker, amCharts' online editor, to change, save or publish it. Ask for code, and the assistant looks up the documentation and examples it needs and writes amCharts 5 code for your page or app.
+Ask to see your data, and in Claude's chat apps the chart appears right in the chat, with a table of its values and a button that opens it in Chart Maker, amCharts' online editor, to change, save or publish it. Ask for code, and the assistant looks up what it needs and writes amCharts 5 code for your page or app.
 
 ## What the plugin sends, and privacy
 

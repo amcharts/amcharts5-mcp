@@ -30,7 +30,7 @@ The skill is text: it runs nothing and sends nothing. The MCP server receives th
 
 - **What a tool request contains** is used only to build the answer, and is not logged or stored.
 - **Charts in the chat:** `show_chart`'s page runs inside ChatGPT and loads amCharts from `cdn.amcharts.com`. Its "Open in Chart Maker" button puts the chart's config, with its data, into the link it opens on `live.amcharts.com`; nothing is sent until you click it.
-- **Usage counts:** the server counts connections and tool calls: the tool, whether the call succeeded and the kind of app. Each value comes from a fixed list. Nothing the assistant sends is counted or kept: no search phrase, chart, data, IP address or session ID.
+- **Usage counts:** the server counts connections and tool calls: the endpoint, the tool, whether the call succeeded and the kind of app. Each value comes from a fixed list. Nothing the assistant sends is counted or kept: no search phrase, chart, data, IP address or session ID.
 - **Sessions:** the plugin connects to `/mcp`, which has no sessions and keeps no request content.
 - **Logs:** per-request logs are off, so the server doesn't log every request. It runs on Cloudflare Workers, and Cloudflare processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, full URL and request ID, but not its body or tool arguments.
 

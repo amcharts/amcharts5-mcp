@@ -18,8 +18,8 @@
   "privacyPolicyURL": "https://www.amcharts.com/privacy-policy/",
   "termsOfServiceURL": "https://www.amcharts.com/terms-conditions/",
   "defaultPrompt": [
-    "Draw an amCharts Gantt chart here in the chat: Design Jan 5-16, Build Jan 19-Feb 6, Test Feb 9-20.",
-    "Show me a working amCharts 5 Sankey diagram example I can start from.",
+    "Show this budget as an amCharts Sankey diagram here in the chat: Salaries 50, Rent 20, Marketing 30.",
+    "Using amCharts 5, write a web page with a pie chart of these values: Apples 40, Pears 35, Plums 25.",
     "Which amCharts 5 map file has the regions of France, and how do I import it?"
   ],
   "review": {
@@ -28,7 +28,7 @@
         {
           "description": "Draw a chart in the chat",
           "prompt": "Using amCharts 5, show this budget as a Sankey diagram here in the chat: Budget to Salaries 50, Budget to Rent 20, Budget to Marketing 30.",
-          "tools_triggered": "list_examples, get_example, show_chart",
+          "tools_triggered": "list_examples, get_example, get_chart_reference, show_chart",
           "expected_behavior": "Calls show_chart with an amCharts JSON config for a Sankey diagram whose three links carry 50, 20 and 30. The chart appears in the chat, with a folded table of its values and an \"Open in Chart Maker\" button under it."
         },
         {
@@ -74,6 +74,6 @@
     "demo_recording_url": "https://drive.google.com/file/d/1cNVv96IurF51xnC3CxDe0wbnxKTiHfbj/view?usp=sharing"
   },
   "publication": {
-    "release_notes": "2.1.0: The assistant can draw a chart of your data right in the chat with amCharts, with a table of its values and a button that opens it in Chart Maker to change, save or publish it. The listing's counts are current."
+    "release_notes": "2.1.0: The assistant can draw a chart of your data right in the chat with amCharts, with a table of its values and a button that opens it in Chart Maker to change, save or publish it."
   }
 }

@@ -11,7 +11,8 @@ description: >
   amCharts in React, Vue, Angular, Svelte or React Native apps. Also use it when
   the user asks for a chart type that amCharts supports without naming a library,
   if amCharts is already in the project or was discussed in the conversation.
-  Also use it when the user wants a chart of their data drawn right in the chat.
+  Also use it when the user wants a chart of their data drawn right in the chat
+  and names no other tool or library.
 metadata:
   author: amCharts
   category: code
@@ -23,6 +24,8 @@ metadata:
 amCharts 5 is a JavaScript library for charts and maps. Its API is completely different from amCharts 3 and 4, and parts of it are newer than what you may remember. This plugin's amcharts5 server has the current documentation, working examples and the reference for every class. Look things up there before you write code, also when you think you know the answer. An option with a wrong name is ignored without an error, so a guess often gives a chart that is quietly wrong.
 
 ## How to build a chart
+
+These steps write code. To show the user's data in the conversation instead, see A chart in the chat below.
 
 1. Call get_quick_start with the chart type in plain words, such as gauge, stacked column or world map. It returns a working example, or the closest one it has and says so. If it finds nothing, call it with the reference name from the table below. For an app built with React, Vue, Angular, Svelte or React Native, also call it with the framework's name. In a project that imports modules, ask for the esm format; the default is a plain page.
 2. Start from that example. Keep its structure, and put the user's data and wishes into it.
@@ -60,8 +63,8 @@ If the chart type is unclear, start with xy.
 When the user wants to see their data as a chart in the conversation, not code for their own page or app, draw it with show_chart:
 
 1. Start from a JSON example: list_examples with json lists them, and get_example returns one. The json reference from get_chart_reference has the rules.
-2. Put the user's data into it. Copy their numbers exactly: they can check them in a table under the chart.
-3. Call show_chart. The server checks the chart first and says what to fix. Fix it and call show_chart again.
+2. Put the user's data into it, without themes or functions. Copy their numbers exactly: they can check them in a table under the chart.
+3. Call show_chart. The server checks the chart first. If it says what to fix, fix that and call show_chart again.
 
 The chart appears only in chat apps that show tool pages. In a code editor nobody sees it: write code there instead.
 
