@@ -52,7 +52,7 @@
         {
           "description": "Find a working example",
           "prompt": "Show me a working amCharts 5 Sankey diagram example I can start from.",
-          "tools_triggered": "get_quick_start, get_example, get_chart_reference",
+          "tools_triggered": "get_quick_start",
           "expected_behavior": "Returns the full code of a working amCharts Sankey diagram, a complete HTML page using am5flow.Sankey with its data."
         }
       ],
