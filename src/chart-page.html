@@ -22,6 +22,7 @@
   #note { color: var(--muted); margin-right: auto; }
   #save { color: var(--muted); }
   #save button { margin-left: 4px; }
+  #save button[aria-disabled="true"] { cursor: progress; opacity: 0.6; }
   #tables { margin: 6px 4px 0; }
   .caption { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .tablewrap { overflow-x: auto; max-height: 320px; overflow-y: auto; margin-top: 4px; }
@@ -38,9 +39,9 @@
   <div id="chart" hidden></div>
   <div id="status">Drawing the chart…</div>
   <div id="bar" hidden>
-    <span id="note"></span>
+    <span id="note" role="status"></span>
     <button id="values" type="button" aria-expanded="false" aria-controls="tables" hidden>Show values</button>
-    <span id="save" hidden>Save image: <button id="svg" type="button" aria-label="Save the chart as an SVG image">SVG</button> <button id="png" type="button" aria-label="Save the chart as a PNG image">PNG</button></span>
+    <span id="save" role="group" aria-labelledby="saveLabel" hidden><span id="saveLabel">Save image:</span> <button id="svg" type="button" aria-label="Save the chart as an SVG image">SVG</button> <button id="png" type="button" aria-label="Save the chart as a PNG image">PNG</button></span>
     <button id="open" type="button" hidden>Open in Chart Maker</button>
   </div>
   <div id="tables" hidden></div>
@@ -406,13 +407,16 @@
     reportSize();
   }
   function fileName() {
-    var t = String((input && input.title) || "").replace(/[\x00-\x1f\\\/%:"*<>|~?#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    // Leaves out characters file names can't have, and direction marks that could disguise the name
+    var t = String((input && input.title) || "").replace(/[\x00-\x1f\x7f؜‎‏‪-‮⁦-⁩\\\/%:"*<>|~?#]+/g, " ").replace(/\s+/g, " ").trim();
+    // 80 characters, not code units, so an emoji isn't cut in half
+    t = Array.from(t).slice(0, 80).join("").trim();
     return t || "chart";
   }
   var saving = false, exportingLoaded = null;
   function saveImage(format) {
     if (saving || !rendered || !root) return;
-    saving = true;
+    setSaving(true);
     linkNote("Preparing the image…");
     var exporting = null;
     // The exporting plugin loads only when someone saves, so the first drawing doesn't wait for it
@@ -439,9 +443,14 @@
       // After a timeout the app's dialog may still be open and work
       linkNote(/timed out$/.test(why) ? "" : "The image couldn't be saved: " + why);
     }).then(function () {
-      saving = false;
+      setSaving(false);
       if (exporting) exporting.dispose();
     });
+  }
+  // aria-disabled, not disabled, so the focus stays on the button while the app asks
+  function setSaving(on) {
+    saving = on;
+    [ui.svg, ui.png].forEach(function (b) { if (on) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); });
   }
   ui.svg.onclick = function () { saveImage("svg"); };
   ui.png.onclick = function () { saveImage("png"); };

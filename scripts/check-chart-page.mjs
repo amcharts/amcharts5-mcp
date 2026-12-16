@@ -27,6 +27,10 @@ const ok = (c, m) => (c ? 0 : fail(m));
 // Each show_chart call's arguments and result, for the page cases
 const calls = {};
 let PAGE = "";
+// The Gantt's title has a right-to-left mark, and a calendar emoji as its 80th
+// character: the saved name leaves out the mark and keeps the emoji whole
+const TITLES = { gantt: "Chart: gantt‏" + " schedule".repeat(7) + " abcd\u{1F4C5}\u{1F4C5}" };
+const SAVED_NAMES = { gantt: "Chart gantt" + " schedule".repeat(7) + " abcd\u{1F4C5}" };
 
 const state = mkdtempSync(join(tmpdir(), "amcharts5-chart-page-state-"));
 const worker = await startLocalWorker({ name: "chart-page-check", state });
@@ -66,13 +70,14 @@ try {
   // --all: every config we ship, so the page test draws each chart family
   if (process.argv.includes("--all")) for (const f of readdirSync(join(ROOT, "extended/examples/json-configs"))) if (f.endsWith(".md")) charts["all-" + f.slice(0, -3)] = f.slice(0, -3);
   for (const [kind, name] of Object.entries(charts)) {
-    const r = await client.callTool({ name: "show_chart", arguments: { config: configOf(name), title: `Chart: ${kind}` } });
+    const title = TITLES[kind] || `Chart: ${kind}`;
+    const r = await client.callTool({ name: "show_chart", arguments: { config: configOf(name), title } });
     const meta = r._meta?.["amcharts/chart"];
     ok(!r.isError, `${kind}: isError: ${r.content?.[0]?.text}`);
     ok(meta?.drawable === true, `${kind}: not drawable`);
     ok(r.structuredContent?.checked === true, `${kind}: structuredContent.checked is not true`);
     ok(!JSON.stringify(r.structuredContent).includes('"data"'), `${kind}: structuredContent repeats the data`);
-    calls[kind] = { arguments: { config: configOf(name), title: `Chart: ${kind}` }, result: r };
+    calls[kind] = { arguments: { config: configOf(name), title }, result: r };
     console.log(`${kind}: ${r.content?.[0]?.text?.slice(0, 140)} | files ${meta?.files?.join(",")}${meta?.geodata?.length ? " | geodata " + meta.geodata.join(",") : ""}`);
   }
 
@@ -431,7 +436,7 @@ for (const run of runs) {
   if (run.save) {
     const [svg, png] = saved2.map((d) => d && d.contents && d.contents[0] && d.contents[0].resource);
     // The title without the characters file names can't have: "Chart: sankey" saves as "Chart sankey"
-    const name = `Chart ${run.name}`;
+    const name = SAVED_NAMES[run.name] || `Chart ${run.name}`;
     if (!svg || svg.mimeType !== "image/svg+xml" || svg.uri !== `file:///${name}.svg` || !/^<svg[\s>]/.test(svg.text || "") || (svg.text || "").length < 2000) fail(`${label}: no SVG saved (${JSON.stringify(svg || null).slice(0, 160)})`);
     const bytes = png && png.blob ? Buffer.from(png.blob, "base64") : Buffer.alloc(0);
     if (!png || png.mimeType !== "image/png" || png.uri !== `file:///${name}.png` || bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a") fail(`${label}: no PNG saved (${JSON.stringify(png ? { uri: png.uri, mimeType: png.mimeType, blob: (png.blob || "").slice(0, 20) } : null)})`);

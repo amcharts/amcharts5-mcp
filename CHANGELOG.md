@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.14.0] - Unreleased
 
 ### Added
-- **Save image under a chart in the chat.** `show_chart`'s page offers the chart as an SVG or PNG image, in apps that save files for the page (`ui/download-file`), such as Claude. The app asks the person before saving. The image has the chat's background, so a dark chart stays readable. The exporting plugin loads from the CDN only on a click. In apps that don't save files, such as ChatGPT, the control stays hidden, and Chart Maker's own export is the way to save.
+- **Save image under a chart in the chat.** `show_chart`'s page offers the chart as an SVG or PNG image, in apps that save files for the page (`ui/download-file`), such as Claude, which asks the person before saving. The image has a white or dark background to match the chat, so a dark chart stays readable. The exporting plugin loads from the CDN only on a click. In apps that don't save files for the page, the control stays hidden, and Chart Maker's own export is the way to save.
 
 ### Changed
 - **Docs page re-imported:** `ai/mcp` has its opening paragraph once, and its maps line names the world regions.
