@@ -280,6 +280,7 @@ for (const run of runs) {
     ? { arguments: { config: typeof run.forged.config === "function" ? run.forged.config() : run.forged.config, title: run.name }, result: resultOf(run.forged.files || "pie") }
     : structuredClone(calls[run.name]);
   if (run.chartOnly) saved.arguments = { ...saved.arguments, chartOnly: true };
+  const tag = run.switchTo ? `-to-${run.switchTo}` : run.chartOnly ? "-chartonly" : run.hang ? "-hang" : run.control ? `-${run.control}` : run.openai ? "-openai" : run.osDark ? "-osdark" : "";
   const label = `${run.switchTo ? `turned ${run.switchTo}: ` : ""}${run.chartOnly ? "chart only: " : ""}${run.hang ? `${run.hang} hangs: ` : ""}${run.control ? `CONTROL (${run.control}) ` : ""}${run.openai ? "window.openai " : ""}${run.osDark ? "dark OS " : ""}${run.name} ${run.theme} ${run.width}px`;
   const runContext = run.forged?.timezone ? await browser.newContext({ timezoneId: run.forged.timezone }) : context;
   const page = await runContext.newPage();
@@ -362,7 +363,7 @@ for (const run of runs) {
   // "Show values" opens the folded table
   let unfolded = null;
   if (state.valuesButton && !frame.isDetached() && frame.url() === "about:srcdoc") {
-    await page.screenshot({ path: join(out, `${run.name}-${run.theme}-${run.width}-folded.png`), fullPage: true });
+    await page.screenshot({ path: join(out, `${run.name}-${run.theme}-${run.width}${tag}-folded.png`), fullPage: true });
     await frame.click("#wrap > #bar > #values"); await page.waitForTimeout(300);
     unfolded = await frame.evaluate(() => ({ shown: !document.querySelector("#wrap > #tables").hidden, label: document.querySelector("#wrap > #bar > #values").textContent, expanded: document.querySelector("#wrap > #bar > #values").getAttribute("aria-expanded") }));
   }
@@ -370,7 +371,6 @@ for (const run of runs) {
   const noteAfter = navigated ? "" : await frame.evaluate(() => document.querySelector("#wrap > #bar > #note").textContent);
   const host = await page.evaluate(() => ({ log: window.log, sizes: window.sizes, links: window.links, pwned: window.pwned, context: window.context, external: window.external }));
   const pwnedAfter = navigated ? null : await frame.evaluate(() => window.__pwned || null);
-  const tag = run.switchTo ? `-to-${run.switchTo}` : run.chartOnly ? "-chartonly" : run.hang ? "-hang" : run.control ? `-${run.control}` : run.openai ? "-openai" : run.osDark ? "-osdark" : "";
   await page.screenshot({ path: join(out, `${run.name}-${run.theme}-${run.width}${tag}.png`), fullPage: true });
 
   if (run.control === "unlimited") {
