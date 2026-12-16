@@ -3,24 +3,13 @@
 // /mcp must create no Durable Object. A legacy SSE session must leave nothing
 // once it has gone idle, however it ended. Stored data is billed, so an object
 // that is never deleted costs money for good.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
+import { startLocalWorker } from "./local-worker.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PORT = await new Promise((resolve, reject) => {
-  const probe = createServer();
-  probe.once("error", reject);
-  probe.listen(0, "127.0.0.1", () => {
-    const { port } = probe.address();
-    probe.close(() => resolve(port));
-  });
-});
-const BASE = `http://127.0.0.1:${PORT}`;
+let BASE = "";
 const IDLE_SECONDS = 8;
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 const SSE_HEADERS = { "content-type": "application/json" };
@@ -28,11 +17,6 @@ const INITIALIZE = { jsonrpc: "2.0", id: 1, method: "initialize", params: { prot
 const INITIALIZED = { jsonrpc: "2.0", method: "notifications/initialized" };
 const TOOL_CALL = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_all", arguments: { query: "pie chart" } } };
 const MADE_UP_ID = "0123456789abcdef".repeat(4);
-
-if (!existsSync(join(ROOT, "cloudflare", "content.generated.js"))) {
-  console.error("Run `npm run build:worker` first.");
-  process.exit(1);
-}
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const send = async (path, method, headers = {}, body) => {
@@ -132,31 +116,11 @@ function objectsWithStorage(state) {
 }
 
 const state = mkdtempSync(join(tmpdir(), "amcharts5-mcp-storage-"));
-const config = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
-delete config.routes;
-delete config.$schema;
-config.main = "../cloudflare/index.js";
-const configFile = join(ROOT, ".wrangler", "storage-check.local.json");
-mkdirSync(dirname(configFile), { recursive: true });
-writeFileSync(configFile, JSON.stringify(config));
-
-const child = spawn("npx", ["wrangler", "dev", "--config", configFile.replace(/\\/g, "/"), "--local", "--port", String(PORT), "--ip", "127.0.0.1", "--persist-to", state.replace(/\\/g, "/"), "--var", `IDLE_TTL_SECONDS:${IDLE_SECONDS}`, "--show-interactive-dev-session=false"], { cwd: ROOT, shell: true, detached: process.platform !== "win32", stdio: "ignore" });
-const stop = () => {
-  try {
-    if (process.platform === "win32") execFileSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    else process.kill(-child.pid);
-  } catch {}
-  rmSync(configFile, { force: true });
-};
+let stop = () => {};
 
 let exitCode = 1;
 try {
-  let ready = false;
-  for (let i = 0; i < 90 && !ready; i++) {
-    try { ready = (await (await fetch(`${BASE}/`)).text()).startsWith("amCharts 5 MCP server"); } catch {}
-    if (!ready) await wait(2000);
-  }
-  if (!ready) throw new Error("the local Worker didn't start");
+  ({ base: BASE, stop } = await startLocalWorker({ name: "storage-check", state, vars: { IDLE_TTL_SECONDS: IDLE_SECONDS } }));
   await useMcp();
   await wait(1000);
   const fromMcp = objectFiles(state).length;

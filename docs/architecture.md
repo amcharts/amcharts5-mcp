@@ -3,6 +3,7 @@
 ## Summary
 
 - The server answers AI assistants' questions about amCharts 5 from content in this repo: the skill, the docs pages, the API reference, examples and a geodata index. It answers from that content only and calls no other service. The hosted `/mcp` keeps no sessions and no request content (see "Hosted server").
+- It also draws charts in the chat: `show_chart` checks an amCharts JSON config, and a page it serves draws it in apps that show tool pages (see "Charts in the chat").
 - One codebase runs two ways:
   - **npm package**, stdio: `src/index.js`, run with `npx @amcharts/amcharts5-mcp`;
   - **hosted Cloudflare Worker**, Streamable HTTP and SSE: `cloudflare/index.js`, at https://mcp.amcharts.com/mcp.
@@ -21,6 +22,7 @@
 | JSON configs (`extended/examples/json-configs/`) | the npm package's `examples/<name>/config.json` | `npm run build:json-configs` |
 | API reference (`extended/reference/`) | the npm package's typings (TypeScript compiler API), with defaults resolved from theme rules | `npm run build:reference` (`scripts/generate-reference.cjs`; facts the typings lack go in `scripts/reference-notes.md`) |
 | Geodata index (`extended/geodata/index.json`) | `@amcharts/amcharts5-geodata` at `GEODATA_VERSION` | `npm run build:geodata` |
+| Chart index (`src/chart-index.json`), for `show_chart` | the npm package's classes, their settings and the file each is in, and the geodata package's maps | `npm run build:chart-index` (`scripts/build-chart-index.cjs`) |
 
 Links in the content point at docs.amcharts.com: `scripts/docs-links.cjs` rewrites old `www.amcharts.com/docs/v5/` links when pages are imported and the reference is generated.
 
@@ -42,6 +44,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
   - `list_examples`, `get_example`: by path, by name, or by amcharts.com demo or docs embed address;
   - `get_quick_start`: a runnable example from the chart's reference. For a type amCharts has no class for, such as a histogram, the recipe from `xy.md` (`CHART_RECIPES` in `src/content.js`) with the imports and the setup.
 - **Maps:** `list_geodata`, with each map's CDN path, global name and import.
+- **Charts in the chat:** `show_chart`, with an amCharts JSON config.
 - **Search:**
   - `search_all`: everything, meaning the skill, the docs pages, the API reference and the examples;
   - `search_docs`: the skill. With `scope: "all"` it covers everything, like `search_all`.
@@ -62,6 +65,17 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
   - A tutorial (`extended/tutorials/`) has a long title that names one task. Its title counts by the share of it that the query covers (rare words weigh more), and the page ranks at 0.9 of a docs page's weight, so a general question gets the topic's own page first.
 - **Order:** the skill gets a small boost on near-ties. Further sections of the same doc count a little less each, so one page can't fill the results.
 
+## Charts in the chat
+
+`show_chart` (`src/show-chart.js`) shows a chart of the person's data in chat apps that show tool pages (MCP Apps), such as Claude and ChatGPT.
+- **The tool** checks the config (`src/chart-check.js`, against `src/chart-index.json`): its types, settings, refs and data columns, the rules in `json.md`. A config with errors is refused with what to fix. One that passes gets, in `_meta`, the amCharts files and maps its page must load.
+- **The page** (`src/chart-page.html`) is served as the resource `ui://amcharts/chart-v1.html`. It loads amCharts at the pinned version from cdn.amcharts.com, and the maps from `cdn.amcharts.com/lib/5/geodata/`, which serves the newest geodata release (the CDN has no versioned path for maps). It parses the config as data, never as trusted code, and draws it again when the app's theme changes. Under the chart are a folded table of the values and a link that opens the chart in Chart Maker (live.amcharts.com) through the app. `chartOnly` leaves both out.
+- **What it may load:** the resource declares cdn.amcharts.com as the only address to load from and none to connect to; apps that enforce it hold the page to that. The page's own policy also limits pictures to cdn.amcharts.com and `data:` and allows no media, for apps that don't, and the check refuses a config with pictures from elsewhere. Links leave only through the app, and only to Chart Maker.
+- **Checks:**
+  - `npm test` runs `scripts/check-chart-config.mjs` (every JSON config we ship passes, broken ones fail for their reason, the index matches the pin) and the tool calls in `test.js`.
+  - `npm run check:chart-page` runs the Worker locally and plays the chat app in Chromium: the charts draw, nothing loads from elsewhere (pictures included, without the app's policy), no script in a config runs, no link leaves the frame, a config's HTML can't stand in for the page's controls, and a theme change redraws the chart. It needs Playwright's Chromium (`npx playwright install chromium`).
+- **When the library changes:** `npm run build:chart-index` after a new pin; the page loads the version the index was built from.
+
 ## Hosted server
 
 - **What runs it:** `cloudflare/index.js` serves the same tools on two routes.
@@ -70,7 +84,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 - **Privacy:**
   - SSE sessions are deleted 24 hours after their last request.
   - Workers invocation logs and traces are off, so only error and warning messages are logged.
-  - Usage counts (`cloudflare/usage.js`, Workers Analytics Engine) are off; a `USAGE` binding in `wrangler.jsonc` turns them on. They hold fixed labels only: endpoint, kind of app, connection or tool call, tool name, result. `npm run usage` prints them.
+  - Usage counts (`cloudflare/usage.js`, Workers Analytics Engine, the `USAGE` binding in `wrangler.jsonc`) hold fixed labels only: endpoint, kind of app, connection or tool call, tool name, result. `npm run usage` prints them.
   - README's "Privacy" section describes this and must stay true.
 - **Deploying:** a push to `main` runs the tests and deploys (`.github/workflows/deploy.yml`, wrangler).
 

@@ -1,6 +1,6 @@
 {
   "name": "@amcharts/amcharts5-mcp",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "mcpName": "io.github.amcharts/amcharts5",
   "description": "On-demand access to amCharts 5 docs, code examples, and API reference",
   "type": "module",
@@ -18,9 +18,10 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node scripts/check-examples.js && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node scripts/build-openai-plugin.js --check && node test.js",
+    "test": "node scripts/check-examples.js && node scripts/check-chart-config.mjs && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node scripts/build-openai-plugin.js --check && node test.js",
     "check:examples": "node scripts/check-examples.js",
     "check:storage": "npm run build:worker && node scripts/check-worker-storage.mjs",
+    "check:chart-page": "npm run build:worker && node scripts/check-chart-page.mjs",
     "usage": "node scripts/usage-report.mjs",
     "build:examples": "node scripts/build-examples.js",
     "clean:examples": "node scripts/clean-examples2.js && node scripts/clean-all.js extended/examples && node scripts/check-examples.js",
@@ -30,6 +31,7 @@
     "build:plugin": "node scripts/build-plugin.js",
     "build:openai": "node scripts/build-openai-plugin.js",
     "build:json-configs": "node scripts/build-json-configs.js",
+    "build:chart-index": "node scripts/build-chart-index.cjs",
     "dev:worker": "npm run build:worker && wrangler dev",
     "deploy": "npm run build:worker && wrangler deploy",
     "prepublishOnly": "node -e \"const fs=require('fs');if(!fs.existsSync('content'))fs.mkdirSync('content');fs.cpSync('amcharts5-skill/amcharts5-skill/SKILL.md','content/SKILL.md');for(const f of fs.readdirSync('amcharts5-skill/amcharts5-skill/references').filter(x=>x.endsWith('.md')))fs.cpSync('amcharts5-skill/amcharts5-skill/references/'+f,'content/'+f)\"",
@@ -67,6 +69,7 @@
     "@amcharts/amcharts5": "5.25.2",
     "agents": "^0.28.1",
     "jsdom": "^29.0.0",
+    "playwright": "^1.66.0",
     "turndown": "^7.2.2",
     "typescript": "5.9.3",
     "wrangler": "^4.151.1"

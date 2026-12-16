@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'; img-src data: blob: https://cdn.amcharts.com; media-src 'none'">
+<title>amCharts chart</title>
+<style>
+  :root { color-scheme: light; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --bg: transparent; --button: #f6f8fa; }
+  html.dark { color-scheme: dark; --fg: #e6edf3; --muted: #8d96a0; --line: #30363d; --button: #21262d; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { padding: 8px 4px 12px; }
+  h1 { font-size: 15px; font-weight: 600; margin: 0 4px 6px; }
+  #chart { width: 100%; height: 420px; }
+  #status { margin: 8px 4px; color: var(--muted); }
+  #status.error { color: #cf222e; }
+  #status ul { margin: 4px 0 0 18px; padding: 0; }
+  /* One quiet line under the chart: a note on the left, the controls on the right */
+  #bar { display: flex; gap: 4px 16px; align-items: center; justify-content: flex-end; margin: 4px 4px 0; flex-wrap: wrap; font-size: 12px; }
+  #bar button { font: inherit; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  #bar button:hover, #bar button:focus-visible { color: var(--fg); }
+  #note { color: var(--muted); margin-right: auto; }
+  #tables { margin: 6px 4px 0; }
+  .caption { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .tablewrap { overflow-x: auto; max-height: 320px; overflow-y: auto; margin-top: 4px; }
+  table { border-collapse: collapse; font-size: 12px; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 3px 8px; text-align: left; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th { position: sticky; top: 0; background: var(--button); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1 id="title" hidden></h1>
+  <div id="chart" hidden></div>
+  <div id="status">Drawing the chart…</div>
+  <div id="bar" hidden>
+    <span id="note"></span>
+    <button id="values" type="button" aria-expanded="false" aria-controls="tables" hidden>Show values</button>
+    <button id="open" type="button" hidden>Open in Chart Maker</button>
+  </div>
+  <div id="tables" hidden></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  // --- The MCP Apps bridge: JSON-RPC over postMessage with the app ---
+  var nextId = 1;
+  var pending = {};
+  var input = null;      // the tool's arguments: { config, title }
+  var result = null;     // the tool's result: its _meta has the files to load
+  var host = {};         // the app's context: theme, sizes
+  var drawn = false;
+  var bridge = "mcp";     // "openai": only ChatGPT's older window.openai
+  // The page's own elements, taken before a config's HTML can add others with
+  // the same ids
+  var ui = {};
+  ["wrap", "title", "chart", "status", "bar", "note", "values", "open", "tables"].forEach(function (id) { ui[id] = document.getElementById(id); });
+
+  function post(message) { window.parent.postMessage(message, "*"); }
+  function request(method, params, timeout) {
+    var id = nextId++;
+    post({ jsonrpc: "2.0", id: id, method: method, params: params });
+    return new Promise(function (resolve, reject) {
+      pending[id] = { resolve: resolve, reject: reject };
+      if (timeout) setTimeout(function () { if (pending[id]) { delete pending[id]; reject(new Error(method + " timed out")); } }, timeout);
+    });
+  }
+  function notify(method, params) { post({ jsonrpc: "2.0", method: method, params: params || {} }); }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) return;
+    var m = event.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id != null && pending[m.id] && !m.method) {
+      var p = pending[m.id]; delete pending[m.id];
+      if (m.error) p.reject(new Error(m.error.message || "error")); else p.resolve(m.result);
+      return;
+    }
+    switch (m.method) {
+      case "ui/notifications/tool-input": input = (m.params && m.params.arguments) || {}; maybeDraw(); break;
+      case "ui/notifications/tool-result": result = m.params || {}; maybeDraw(); break;
+      case "ui/notifications/host-context-changed": applyHost(m.params || {}); break;
+      case "ui/notifications/tool-cancelled": setStatus("The chart was cancelled.", true); break;
+      case "ui/resource-teardown": post({ jsonrpc: "2.0", id: m.id, result: {} }); break;
+      case "ping": if (m.id != null) post({ jsonrpc: "2.0", id: m.id, result: {} }); break;
+    }
+  });
+
+  function applyHost(ctx) {
+    for (var k in ctx) host[k] = ctx[k];
+    document.documentElement.classList.toggle("dark", host.theme === "dark");
+    if (rendered) redraw();
+    var dims = host.containerDimensions || {};
+    var chart = ui.chart;
+    if (host.displayMode === "fullscreen" && dims.height) chart.style.height = Math.max(300, dims.height - 140) + "px";
+  }
+
+  // --- Sizing: tell the app how tall the page is ---
+  var lastHeight = 0;
+  function reportSize() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (h !== lastHeight) { lastHeight = h; notify("ui/notifications/size-changed", { width: Math.ceil(document.documentElement.getBoundingClientRect().width), height: h }); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(reportSize).observe(document.documentElement);
+
+  function setStatus(text, isError, list) {
+    var el = ui.status;
+    el.hidden = !text;
+    el.className = isError ? "error" : "";
+    el.textContent = text || "";
+    if (list && list.length) {
+      var ul = document.createElement("ul");
+      list.slice(0, 12).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      el.appendChild(ul);
+    }
+    reportSize();
+  }
+
+  // --- Loading the library from cdn.amcharts.com ---
+  // A file that doesn't arrive in 20 seconds counts as failed, so the person
+  // and the assistant hear about it instead of waiting
+  function load(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src; s.async = false;
+      var timer = setTimeout(function () { var e = new Error(src + " didn't load in 20 seconds"); e.loadFailed = true; reject(e); }, 20000);
+      s.onload = function () { clearTimeout(timer); resolve(); };
+      s.onerror = function () { clearTimeout(timer); var e = new Error("Could not load " + src); e.loadFailed = true; reject(e); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // --- The values table: the rows the config's series draw ---
+  // Columns that hold dates: the fields a series reads on a date axis, and a
+  // Gantt's start and end
+  function dateFieldsOf(v, refs, config) {
+    var out = {};
+    if (!v || !v.settings) return out;
+    function axisType(a) {
+      if (typeof a === "string" && a.charAt(0) === "#") a = refs[a.slice(1).split(".")[0]];
+      return a && typeof a === "object" ? a.type : "";
+    }
+    var dateAxis = /^(DateAxis|GaplessDateAxis)$/;
+    if (dateAxis.test(axisType(v.settings.xAxis))) ["valueXField", "openValueXField", "lowValueXField", "highValueXField"].forEach(function (k) { if (v.settings[k]) out[v.settings[k]] = true; });
+    if (dateAxis.test(axisType(v.settings.yAxis))) ["valueYField", "openValueYField", "lowValueYField", "highValueYField"].forEach(function (k) { if (v.settings[k]) out[v.settings[k]] = true; });
+    return out;
+  }
+  function tablesOf(config) {
+    var refs = {};
+    (function collect(v) {
+      if (Array.isArray(v)) return v.forEach(collect);
+      if (!v || typeof v !== "object" || v.__parse === false) return;
+      if (v.refs) (Array.isArray(v.refs) ? v.refs : [v.refs]).forEach(function (g) { if (g && typeof g === "object") for (var k in g) refs[k] = g[k]; });
+      for (var k in v) if (k !== "refs") collect(v[k]);
+    })(config);
+    var seen = [];
+    var dates = [];       // per table: its date columns
+    // Data that a series or an axis draws: by the object's type, or for an
+    // object without one (a Gantt's "series" and "yAxis") by its key
+    (function find(v, owner, key) {
+      if (Array.isArray(v)) return v.forEach(function (x) { find(x, owner, key); });
+      if (!v || typeof v !== "object" || v.__parse === true || v.__parse === false) return;
+      if (v.properties && v.properties.data !== undefined) {
+        var d = v.properties.data;
+        if (typeof d === "string" && d.charAt(0) === "#") d = refs[d.slice(1).split(".")[0]];
+        if (Array.isArray(d) && d.length && typeof d[0] === "object" && (v.type ? /Series|Axis|Sankey|Chord|Arc|Treemap|Sunburst|Pack|Partition|Tree|Force|Venn|WordCloud/.test(v.type) : /series|axis/i.test(key))) {
+          var at = seen.indexOf(d);
+          if (at === -1) { seen.push(d); dates.push({}); at = seen.length - 1; }
+          var f = config.type === "Gantt" && key === "series" ? { start: true, end: true } : dateFieldsOf(v, refs, config);
+          for (var c in f) dates[at][c] = true;
+        }
+      }
+      for (var k in v) if (k !== "data") find(v[k], v.type || owner, v.type ? "" : k);
+    })(config, null, "");
+    // A hierarchy's nested children become rows with their path
+    return seen.map(function (rows, n) {
+      var flat = [];
+      (function walk(list, path) {
+        list.forEach(function (row) {
+          if (!row || typeof row !== "object") return;
+          var copy = {};
+          for (var k in row) if (k !== "children" && k !== "__parse") copy[k] = row[k];
+          if (path) copy["(in)"] = path;
+          flat.push(copy);
+          if (Array.isArray(row.children)) walk(row.children, (path ? path + " › " : "") + (row.name || row.category || row.id || ""));
+        });
+      })(rows, "");
+      flat.dates = dates[n];
+      return flat;
+    });
+  }
+  function cell(key, value, isDate) {
+    var td = document.createElement("td");
+    if (typeof value === "number") {
+      td.className = isDate ? "date" : "num";
+      // A date column holds timestamps in milliseconds. The table shows them as
+      // the chart does: in UTC when the chart is, otherwise in the person's time zone.
+      var d = new Date(value);
+      if (isDate && !isNaN(d.getTime())) {
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var u = chartUtc;
+        var day = (u ? d.getUTCFullYear() : d.getFullYear()) + "-" + pad((u ? d.getUTCMonth() : d.getMonth()) + 1) + "-" + pad(u ? d.getUTCDate() : d.getDate());
+        var h = u ? d.getUTCHours() : d.getHours(), m = u ? d.getUTCMinutes() : d.getMinutes();
+        td.textContent = h || m ? day + " " + pad(h) + ":" + pad(m) : day;
+      } else td.textContent = value.toLocaleString(undefined, { maximumFractionDigits: 20 });
+    } else if (value && typeof value === "object") {
+      td.textContent = value.type === "Color" ? String(value.value) : JSON.stringify(value).slice(0, 60);
+    } else td.textContent = value == null ? "" : String(value);
+    return td;
+  }
+  // The values, folded away under the chart: "Show values" opens them
+  function showTables(config) {
+    var box = ui.tables;
+    box.textContent = "";
+    var tables = tablesOf(config);
+    tables.forEach(function (rows, i, all) {
+      var cols = [];
+      rows.forEach(function (r) { for (var k in r) if (cols.indexOf(k) === -1) cols.push(k); });
+      var caption = document.createElement("div"); caption.className = "caption";
+      caption.textContent = "Values" + (all.length > 1 ? " " + (i + 1) : "") + " (" + rows.length + " row" + (rows.length === 1 ? "" : "s") + ")";
+      box.appendChild(caption);
+      var wrap = document.createElement("div"); wrap.className = "tablewrap";
+      var table = document.createElement("table");
+      var tr = document.createElement("tr");
+      cols.forEach(function (c) {
+        var th = document.createElement("th"); th.textContent = c;
+        // A column of numbers is right-aligned, so its header goes right too; dates stay left
+        var filled = rows.filter(function (r) { return r[c] != null && r[c] !== ""; });
+        if (!(rows.dates && rows.dates[c]) && filled.length && filled.every(function (r) { return typeof r[c] === "number"; })) th.className = "num";
+        tr.appendChild(th);
+      });
+      table.appendChild(tr);
+      rows.slice(0, 500).forEach(function (r) {
+        var row = document.createElement("tr");
+        cols.forEach(function (c) { row.appendChild(cell(c, r[c], !!(rows.dates && rows.dates[c]))); });
+        table.appendChild(row);
+      });
+      wrap.appendChild(table); box.appendChild(wrap);
+    });
+    var toggle = ui.values;
+    toggle.hidden = !tables.length;
+    toggle.onclick = function () {
+      box.hidden = !box.hidden;
+      toggle.textContent = box.hidden ? "Show values" : "Hide values";
+      toggle.setAttribute("aria-expanded", String(!box.hidden));
+      reportSize();
+    };
+  }
+
+  // Whether the chart shows dates in UTC. A config may say so itself
+  // ("root": {"properties": {"utc": true}}). When it doesn't, and every date in
+  // it is a whole day in UTC, as an assistant writes dates when it works out
+  // the timestamps itself, the chart is set to UTC: otherwise each day would
+  // show as the day before for anyone west of UTC.
+  var chartUtc = false;
+  function setUtc(config) {
+    var root = config.root, props = root && root.properties;
+    if (props && typeof props === "object" && !Array.isArray(props) && Object.prototype.hasOwnProperty.call(props, "utc")) return !!props.utc;
+    if ((root != null && typeof root !== "object") || (props != null && typeof props !== "object") || Array.isArray(root) || Array.isArray(props)) return false;
+    var any = false, all = true;
+    tablesOf(config).forEach(function (rows) {
+      if (!rows.dates) return;
+      rows.forEach(function (r) {
+        for (var k in rows.dates) {
+          var v = r && r[k];
+          if (typeof v === "number" && isFinite(v)) { any = true; if (v % 86400000 !== 0) all = false; }
+        }
+      });
+    });
+    if (!any || !all) return false;
+    config.root = root || {};
+    config.root.properties = props || {};
+    config.root.properties.utc = true;
+    return true;
+  }
+
+  // --- The Chart Maker link: the config, gzipped, in the hash ---
+  function base64url(bytes) {
+    var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function chartMakerLink(config, title) {
+    var json = JSON.stringify(config);
+    var tail = (title ? "&title=" + encodeURIComponent(title) : "") + (host.theme === "dark" ? "&dark=1" : "") + "&responsive=1";
+    if (!window.CompressionStream) return Promise.resolve("https://live.amcharts.com/open#config=" + encodeURIComponent(json) + tail);
+    var stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+    return new Response(stream).arrayBuffer().then(function (buf) {
+      return "https://live.amcharts.com/open#config=gz." + base64url(new Uint8Array(buf)) + tail;
+    });
+  }
+  // Only the Chart Maker button opens a link, through the app. A link from the
+  // config (in its HTML, or a series' url) opens nothing: it would otherwise
+  // load another site in this frame, or carry the person's data out.
+  function linkNote(text) { ui.note.textContent = text; ui.bar.hidden = false; reportSize(); }
+  function openChartMaker(url) {
+    if (bridge === "openai") {
+      if (window.openai.openExternal) window.openai.openExternal({ href: url, redirectUrl: false });
+      else linkNote("The app didn't open the link.");
+      return;
+    }
+    request("ui/open-link", { url: url }).then(function (res) {
+      if (res && res.isError) linkNote("The app didn't open the link.");
+    }).catch(function () {
+      if (window.openai && window.openai.openExternal) window.openai.openExternal({ href: url, redirectUrl: false });
+      else linkNote("The app didn't open the link.");
+    });
+  }
+  function configLink() { linkNote("Links in the chart don't open in the chat."); }
+  function linkOf(target) {
+    for (var el = target; el && el !== document; el = el.parentNode) {
+      var tag = (el.localName || "").toLowerCase();
+      if (tag === "a" || tag === "area") {
+        var href = el.getAttribute("href") || el.getAttribute("xlink:href") || "";
+        return { href: href };
+      }
+    }
+    return null;
+  }
+  ["click", "auxclick"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (!linkOf(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+      configLink();
+    }, true);
+  });
+  document.addEventListener("submit", function (e) { e.preventDefault(); e.stopPropagation(); }, true);
+  window.open = function () { configLink(); return null; };
+
+  // --- Telling the assistant: the app adds it to the next turn ---
+  function tellModel(text) {
+    if (bridge === "openai") {
+      if (window.openai.setWidgetState) window.openai.setWidgetState({ chartProblem: text });
+      return;
+    }
+    request("ui/update-model-context", { content: [{ type: "text", text: text }] }).catch(function () {});
+  }
+
+  // Errors the library throws while it draws or animates, after the parse
+  var reportedError = false;
+  function runtimeError(message) {
+    if (!drawn || reportedError || !message || /ResizeObserver loop/.test(message)) return;
+    reportedError = true;
+    setStatus("The chart hit an error: " + message, true, refused);
+    tellModel("The show_chart chart" + (input && input.title ? " \"" + input.title + "\"" : "") + " hit an error in the chat and may show wrong or nothing: " + message + ". Fix the config and call show_chart again.");
+  }
+  // The CDN sends no CORS headers, so the browser hides the text of an error
+  // thrown in the library ("Script error."). The library draws in animation
+  // frames: catching there keeps the text.
+  var frame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (callback) {
+    return frame(function (time) {
+      try { callback(time); } catch (e) { runtimeError(e && e.message ? e.message : String(e)); throw e; }
+    });
+  };
+  window.addEventListener("error", function (e) {
+    var m = e.error && e.error.message ? e.error.message : e.message;
+    runtimeError(/^Script error\.?$/.test(m || "") ? "an error inside the amCharts library (the browser hides its text)" : m);
+  });
+  window.addEventListener("unhandledrejection", function (e) { runtimeError(e.reason && e.reason.message ? e.reason.message : String(e.reason)); });
+
+  // --- Drawing ---
+  var refused = [];
+  var warn = console.warn;
+  console.warn = function () {
+    var text = Array.prototype.join.call(arguments, " ");
+    if (/^JsonParser:/.test(text)) refused.push(text.replace(/^JsonParser:\s*/, ""));
+    return warn.apply(console, arguments);
+  };
+
+  // Draws the config in a new root, in the app's theme. The parser changes the
+  // object it reads, so each drawing parses a fresh copy.
+  var root = null, rendered = false, renderedDark = false, configText = "";
+  // After a theme change, the chart is drawn again in it, one drawing at a time
+  var redrawing = Promise.resolve();
+  function redraw() {
+    redrawing = redrawing.then(function () {
+      if ((host.theme === "dark") === renderedDark) return;
+      return render().then(function () { reportSize(); linkForTheme(); });
+    }).catch(function (e) { setStatus("The chart couldn't be drawn again: " + (e && e.message ? e.message : e), true); });
+  }
+  // The Chart Maker link opens the chart in the app's current theme
+  var linkConfig = null;
+  function linkForTheme() {
+    if (!linkConfig) return;
+    var dark = host.theme === "dark";
+    chartMakerLink(linkConfig, input.title).then(function (url) {
+      if ((host.theme === "dark") !== dark) return;
+      ui.open.title = "Edit, save or publish this chart on live.amcharts.com";
+      ui.open.onclick = function () { openChartMaker(url); };
+    });
+  }
+  function render() {
+    if (root) root.dispose();
+    root = am5.Root.new(ui.chart);
+    renderedDark = host.theme === "dark";
+    var themes = [am5themes_Animated.new(root), am5themes_ResponsiveMax.new(root)];
+    if (renderedDark) themes.push(am5themes_Dark.new(root));
+    root.setThemes(themes);
+    // Never trusted: a config from the assistant is data
+    return am5plugins_json.JsonParser.new(root).parse(JSON.parse(configText), { parent: root.container });
+  }
+
+  function maybeDraw() {
+    if (drawn || !input || !result) return;
+    drawn = true;
+    var meta = result._meta || {};
+    var am = meta["amcharts/chart"] || {};
+    var config = input.config;
+    if (typeof config === "string") { try { config = JSON.parse(config); } catch (e) { config = null; } }
+    // The chart alone, without the values and the Chart Maker button, when the person asks
+    var chartOnly = input.chartOnly === true;
+    if (input.title) { var h = ui.title; h.textContent = input.title; h.hidden = false; }
+    if (result.isError || !am.drawable || !config || typeof config !== "object") {
+      setStatus("The chart wasn't drawn: the config has errors. The assistant has the list and can fix them.", true, am.errors || []);
+      return;
+    }
+    // Work on a copy: the app's own object may not be changed
+    try {
+      config = JSON.parse(JSON.stringify(config));
+      chartUtc = setUtc(config);
+    } catch (e) {
+      setStatus("The chart couldn't be drawn: " + e.message, true);
+      tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " failed to draw in the chat: " + e.message + ". Fix the config and call show_chart again.");
+      return;
+    }
+    // A Gantt chart scrolls its tasks: give it room for them (about 58 px each)
+    if (config.type === "Gantt" && host.displayMode !== "fullscreen") {
+      var tasks = Math.max.apply(null, [0].concat(tablesOf(config).map(function (t) { return t.length; })));
+      ui.chart.style.height = Math.min(900, Math.max(420, 170 + tasks * 58)) + "px";
+    }
+    var base = am.cdnBase;
+    var files = ["index.js", "plugins/json.js"].concat(am.files || []).map(function (f) { return base + f; })
+      .concat((am.geodata || []).map(function (f) { return am.geodataBase + f.replace(/^geodata\//, ""); }))
+      .concat(["themes/Animated.js", "themes/ResponsiveMax.js", "themes/Dark.js"].map(function (f) { return base + f; }));
+    configText = JSON.stringify(config);
+    files.reduce(function (p, src) { return p.then(function () { return load(src); }); }, Promise.resolve())
+      .then(function () {
+        ui.chart.hidden = false;
+        return render();
+      })
+      .then(function () {
+        rendered = true;
+        // The app's theme may have changed while the chart was drawing
+        redraw();
+        setStatus(refused.length ? "Drawn. Left out of the config:" : "", false, refused);
+        if (refused.length) tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " drew, but the JSON parser left these out of its config: " + refused.join(" | "));
+        ui.wrap.setAttribute("data-state", "drawn");
+        if (!chartOnly) {
+          showTables(config);
+          ui.bar.hidden = false;
+          ui.open.hidden = false;
+          linkConfig = config;
+          linkForTheme();
+        }
+        reportSize();
+      })
+      .catch(function (e) {
+        var why = e && e.message ? e.message : String(e);
+        reportedError = true;
+        if (e && e.loadFailed) {
+          setStatus("The chart library didn't load from cdn.amcharts.com: " + why, true);
+          tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " didn't draw: the amCharts library didn't load in the chat (" + why + "). The config is fine; call show_chart again with the same config.");
+          return;
+        }
+        setStatus("The chart couldn't be drawn: " + why, true, refused);
+        tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " failed to draw in the chat: " + why + (refused.length ? ". The parser also left out: " + refused.join(" | ") : "") + ". Fix the config and call show_chart again.");
+      });
+  }
+
+  // --- Start: the handshake ---
+  // ChatGPT's older bridge: the tool's _meta is in toolResponseMetadata,
+  // either as it is or inside the MCP result it keeps there
+  function fromOpenai() {
+    var o = window.openai;
+    if (!o) return;
+    if (drawn) { applyHost({ theme: o.theme }); return; }
+    var m = o.toolResponseMetadata || {};
+    var envelope = m.mcp_tool_result || m.call_tool_result || null;
+    var meta = m["amcharts/chart"] ? m : (envelope && envelope._meta) || m;
+    if (o.toolInput) input = o.toolInput;
+    if (meta["amcharts/chart"]) result = { structuredContent: o.toolOutput, _meta: meta, isError: !!(envelope && envelope.isError) };
+    applyHost({ theme: o.theme });
+    maybeDraw();
+  }
+  function useOpenai() {
+    if (bridge === "openai" || !window.openai) return;
+    bridge = "openai";
+    window.addEventListener("openai:set_globals", fromOpenai, { passive: true });
+    fromOpenai();
+    setTimeout(function () { if (!drawn) setStatus("The chart's data didn't arrive from the app.", true); }, 10000);
+  }
+  var initialized = false;
+  request("ui/initialize", {
+    appInfo: { name: "amCharts chart", version: "0.1.0" },
+    appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    protocolVersion: "2026-01-26",
+  }, 15000).then(function (res) {
+    if (bridge === "openai") return;
+    initialized = true;
+    applyHost((res && res.hostContext) || {});
+    notify("ui/notifications/initialized", {});
+  }).catch(function () {
+    if (window.openai) useOpenai();
+    else setStatus("This page shows a chart inside an AI app.", true);
+  });
+  // Don't keep a ChatGPT person waiting for an answer that may never come
+  setTimeout(function () { if (!initialized && window.openai) useOpenai(); }, 3000);
+})();
+</script>
+</body>
+</html>

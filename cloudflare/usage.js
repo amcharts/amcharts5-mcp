@@ -5,7 +5,7 @@
 export const TOOL_NAMES = new Set([
   "list_chart_types", "get_chart_reference", "get_core_reference", "search_docs",
   "get_section", "get_quick_start", "search_all", "get_doc", "get_api_reference",
-  "list_examples", "get_example", "list_geodata",
+  "list_examples", "get_example", "list_geodata", "show_chart",
 ]);
 
 export function appOf(...names) {

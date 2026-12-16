@@ -6,7 +6,8 @@
   "compatibility_flags": ["nodejs_compat"],
   // PNG imports are bundled as bytes (the icon at /icon.png)
   "rules": [
-    { "type": "Data", "globs": ["**/*.png"], "fallthrough": true }
+    { "type": "Data", "globs": ["**/*.png"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
   ],
   // Serve on the custom domain. Requires amcharts.com to be a zone in this
   // Cloudflare account; on deploy, Cloudflare creates the DNS record + TLS
@@ -49,9 +50,11 @@
       }
     ]
   },
-  // Anonymous usage counts (cloudflare/usage.js) are off. To turn them on, add
-  // "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "amcharts5_mcp_usage" }]
-  // and README's "Privacy" section must say so. See cloudflare/DEPLOYMENT.md.
+  // Anonymous usage counts (cloudflare/usage.js): labels from fixed lists only.
+  // README's "Privacy" section describes them. See cloudflare/DEPLOYMENT.md.
+  "analytics_engine_datasets": [
+    { "binding": "USAGE", "dataset": "amcharts5_mcp_usage" }
+  ],
   // Error and warning messages are kept; per-request invocation logs and traces
   // are off. See "Privacy" in README.md.
   "observability": {

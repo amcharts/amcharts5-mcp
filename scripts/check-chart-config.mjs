@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+// show_chart's check of a config (src/chart-check.js), against the JSON configs
+// we ship (none may fail) and against broken configs (each must fail for its
+// reason). Part of npm test.
+import { readFileSync, readdirSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+import { checkConfig } from "../src/chart-check.js";
+
+const MCP = join(dirname(fileURLToPath(import.meta.url)), "..");
+const index = JSON.parse(readFileSync(join(MCP, "src", "chart-index.json"), "utf8"));
+let failed = 0;
+const fail = (msg) => { failed++; console.log(`✗ ${msg}`); };
+
+// 0. The index is built from the pinned library
+const pinned = JSON.parse(readFileSync(join(MCP, "package.json"), "utf8")).devDependencies["@amcharts/amcharts5"];
+if (index.generatedFrom !== `@amcharts/amcharts5@${pinned}`) fail(`src/chart-index.json is from ${index.generatedFrom}, the pin is ${pinned}: run npm run build:chart-index`);
+
+// 1. The configs we ship
+const dir = join(MCP, "extended/examples/json-configs");
+let warned = 0;
+for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+  const md = readFileSync(join(dir, file), "utf8");
+  const m = /```json\n([\s\S]*?)\n```/.exec(md);
+  if (!m) { fail(`${file}: no JSON block`); continue; }
+  const r = checkConfig(JSON.parse(m[1]), index);
+  if (r.errors.length) fail(`${file}: ${r.errors.join(" | ")}`);
+  if (r.warnings.length) { warned++; console.log(`  ${file} warnings: ${r.warnings.join(" | ")}`); }
+}
+console.log(`Chart check: the shipped JSON configs pass; ${warned} with warnings.`);
+
+// 2. Broken configs: each must give an error that contains the text
+const column = () => ({
+  type: "XYChart",
+  properties: { xAxes: ["#axis-0"], yAxes: ["#axis-1"], series: ["#series-0"] },
+  refs: [
+    { "data-0": [{ month: "Jan", sales: 120 }] },
+    { "axis-0": { type: "CategoryAxis", settings: { categoryField: "month", renderer: { type: "AxisRendererX" } }, properties: { data: "#data-0" } } },
+    { "axis-1": { type: "ValueAxis", settings: { renderer: { type: "AxisRendererY" } } } },
+    { "series-0": { type: "ColumnSeries", settings: { xAxis: "#axis-0", yAxis: "#axis-1", categoryXField: "month", valueYField: "sales" }, properties: { data: "#data-0" } } },
+  ],
+});
+// A small Gantt: rows in refs, tasks inline, as an assistant writes it
+const gantt = (taskId = "b") => ({
+  type: "Gantt", settings: { durationUnit: "day" },
+  properties: {
+    series: { properties: { data: [{ id: "a", start: 1799107200000, duration: 10 }, { id: taskId, start: 1800316800000, duration: 20 }] } },
+    yAxis: { properties: { data: "#rows" } },
+  },
+  refs: [{ rows: [{ id: "a", name: "Design" }, { id: "b", name: "Build" }] }],
+});
+// A pie whose background has a gradient with these stops
+const gradient = (stops) => ({ type: "PieChart", settings: { background: { type: "Rectangle", settings: { fillGradient: { type: "LinearGradient", settings: { stops } } } } }, properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } }] } });
+const broken = [
+  ["no top-level type", { chart: { type: "PieChart" } }, "top-level \"type\""],
+  ["series in children", { type: "PieChart", children: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" } }] }, "put it in \"properties\": {\"series\""],
+  ["axis in children", { type: "XYChart", children: [{ type: "ValueAxis", settings: { renderer: { type: "AxisRendererY" } } }] }, "{\"yAxes\""],
+  ["namespaced type", { type: "am5xy.XYChart" }, "without its namespace"],
+  ["unknown type", { type: "PieChrt" }, "Did you mean \"PieChart\""],
+  ["setting beside type", { type: "PieChart", properties: { series: [{ type: "PieSeries", valueField: "value" }] } }, "\"valueField\" beside \"type\""],
+  ["data beside type", { type: "PieChart", properties: { series: [{ type: "PieSeries", data: [] }] } }, "\"data\" beside \"type\""],
+  ["data in settings", { type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { data: [] } }] } }, "\"data\" in \"settings\""],
+  ["bare hex color", { type: "PieChart", settings: { fill: "#ff0000" } }, "{\"type\": \"Color\""],
+  ["missing ref", { type: "PieChart", properties: { series: ["#series-9"] } }, "isn't defined"],
+  ["themes in config", { type: "PieChart", themes: [] }, "no \"themes\""],
+  ["unknown map", { type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_lithuaniaLow" } }] } }, "isn't a map show_chart can load"],
+  ["stock package", { type: "StockChart" }, "doesn't draw"],
+  // A column chart with one part changed
+  ...[
+    ["type column in rows", (c) => { c.refs[0]["data-0"][0].type = "fruit"; }, "column named \"type\""],
+    ["type column deep in rows", (c) => { c.refs[0]["data-0"][0].children = [{ name: "x", type: "fruit" }]; }, "column named \"type\""],
+    ["no renderer", (c) => { delete c.refs[1]["axis-0"].settings.renderer; }, "needs \"renderer\""],
+    ["renderer without type", (c) => { c.refs[1]["axis-0"].settings.renderer = { settings: {} }; }, "needs a \"type\""],
+    ["words in a number column", (c) => { c.refs[0]["data-0"][0].sales = "a lot"; }, "holds numbers"],
+    ["date text in a number column", (c) => { c.refs[3]["series-0"].settings.valueYField = "month"; }, "holds numbers"],
+    ["missing column", (c) => { c.refs[3]["series-0"].settings.valueYField = "revenue"; }, "no row has a \"revenue\" column"],
+    ["missing category column", (c) => { c.refs[1]["axis-0"].settings.categoryField = "category"; }, "no row has a \"category\" column"],
+    ["urlField", (c) => { c.refs[3]["series-0"].settings.urlField = "link"; c.refs[0]["data-0"][0].link = "https://example.com"; }, "doesn't follow links"],
+  ].map(([label, change, want]) => { const c = column(); change(c); return [label, c, want]; }),
+  ["type column inline", { type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1, type: "fruit" }] } }] } }, "column named \"type\""],
+  ["prototype name as type", { type: "constructor", properties: { x: 1 } }, "unknown type"],
+  ["toString as type", { type: "toString" }, "unknown type"],
+  ["prototype name as map", { type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "constructor" } }] } }, "isn't a map show_chart can load"],
+  ["child ref undefined", { type: "PieChart", children: [{ ref: "#lbl" }] }, "isn't defined"],
+  ["series in refs but not on the chart", (() => { const c = column(); c.properties = {}; return c; })(), "nothing uses"],
+  ["a Gantt task with no row", gantt("bild"), 'the task "bild" has an "id" that no row'],
+  ["a Gantt task without an id", (() => { const c = gantt(); delete c.properties.series.properties.data[1].id; return c; })(), 'a task has no "id"'],
+  ["a Gantt task id of another type", gantt(1), 'the task 1 has an "id" that no row'],
+  ["series in the axes' group", (() => { const c = column(); c.refs = [c.refs[0], { ...c.refs[1], ...c.refs[2], ...c.refs[3] }]; return c; })(), "earlier groups"],
+  ["text starting with @", { type: "PieChart", children: [{ type: "Label", settings: { text: "@acme on social" } }] }, "isn't a built-in ref"],
+  ["an unknown type deep in a plain object", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { a: { type: "Nope" } }; return c; })(), "is read as a class name"],
+  ["an undefined ref in an axis range", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "axisRange", axis: "#axis-1", settings: { value: 100, endValue: "#nope" } } }); return c; })(), "isn't defined"],
+  ["a ref in root", { type: "PieChart", root: { settings: { tooltipContainerBounds: "#bounds" } }, refs: [{ bounds: { top: 0 } }] }, "before any refs are built"],
+  ["a picture from elsewhere", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://evil.example/x.png" } }] }, "pictures only from cdn.amcharts.com"],
+  ["an image in HTML from elsewhere", { type: "PieChart", children: [{ type: "Label", settings: { html: '<b>Hi</b><img src="https://evil.example/x.png?d=1">' } }] }, "pictures only from cdn.amcharts.com"],
+  ["a background picture in HTML from elsewhere", { type: "PieChart", children: [{ type: "Label", settings: { html: '<div style="background:url(//evil.example/bg.png)">x</div>' } }] }, "pictures only from cdn.amcharts.com"],
+  ["plugins not an array", { type: "PieChart", plugins: { type: "SliceGrouper" } }, "\"plugins\" is an array"],
+  ["a bare hex color in gradient stops", gradient([{ color: "#ff0000" }, { color: "#0000ff" }]), "is read as a ref"],
+];
+for (const [label, config, want] of broken) {
+  const r = checkConfig(config, index);
+  if (!r.errors.some((e) => e.includes(want))) fail(`${label}: no error with "${want}" (errors: ${r.errors.join(" | ") || "none"})`);
+}
+
+// 3. Warnings and files
+const numText = (() => { const c = column(); c.refs[0]["data-0"][0].sales = "120"; return checkConfig(c, index); })();
+if (numText.errors.length || !numText.warnings.some((x) => x.includes("as text"))) fail(`a number as text: ${[...numText.errors, ...numText.warnings].join(" | ") || "nothing said"}`);
+const w = checkConfig({ type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { valueFeild: "v", categoryField: "c" } }] } }, index);
+if (!w.warnings.some((x) => x.includes("Did you mean \"valueField\""))) fail(`misspelt setting: no warning (${w.warnings.join(" | ")})`);
+const g = checkConfig({ type: "Gantt", settings: {} }, index);
+if (g.files.join(",") !== "xy.js,plugins/colorPicker.js,gantt.js") fail(`Gantt files: ${g.files.join(",")}`);
+// Correct configs: no errors and no warnings
+const valid = [
+  ["a column chart", column()],
+  ["a Gantt whose tasks all have rows", gantt()],
+  ["text with # in a plain object (not read)", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { note: "#1 seller" }; return c; })()],
+  ["a renderer changed in place in a part that exists (as Chart Maker writes it)", { type: "Gantt", properties: { xAxis: { settings: { renderer: { settings: { minGridDistance: 90 } } } } } }],
+  ["a Legend whose data is the series", { type: "PieChart", properties: { series: ["#s"] }, refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], children: [{ type: "Legend", settings: { nameField: "name" }, properties: { data: ["#s"] } }] }],
+  ["a child given as a ref", { type: "PieChart", refs: [{ lbl: { type: "Label", settings: { text: "Hi" } } }], children: [{ ref: "#lbl", index: 0 }] }],
+  ["a type column with __parse false", (() => { const c = column(); c.refs[0]["data-0"] = [{ month: "Jan", sales: 120, type: "fruit", __parse: false }]; return c; })()],
+  ["map points with GeoJSON geometry in their rows", { type: "MapChart", properties: { series: [{ type: "MapPointSeries", properties: { data: [{ title: "Paris", geometry: { type: "Point", coordinates: [2.35, 48.85] } }] } }] } }],
+  ["a plain object marked __parse false, with a type in it", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { __parse: false, a: { type: "fruit" } }; return c; })()],
+  ["a plugin, with a ref to the chart's series", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], properties: { series: ["#s"] }, plugins: [{ type: "SliceGrouper", settings: { series: "#s", threshold: 5 } }] }],
+  ["gradient stops with Color objects", gradient([{ color: { type: "Color", value: "#ff0000" } }, { color: { type: "Color", value: "#0000ff" }, opacity: 0.5 }])],
+  ["HTML text that begins with an address", { type: "PieChart", children: [{ type: "Label", settings: { html: "https://example.com is where the data comes from" } }] }],
+  ["a picture from cdn.amcharts.com, and a link in HTML", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://cdn.amcharts.com/images/logo.png" } }, { type: "Label", settings: { html: '<a href="https://example.com/">source</a>' } }] }],
+];
+for (const [label, config] of valid) {
+  const r = checkConfig(config, index);
+  if (r.errors.length || r.warnings.length) fail(`${label}: ${[...r.errors, ...r.warnings].join(" | ")}`);
+}
+
+console.log(failed ? `Chart check: ${failed} FAILED` : "Chart check: all broken configs fail for their reason, the valid ones pass.");
+process.exit(failed ? 1 : 0);

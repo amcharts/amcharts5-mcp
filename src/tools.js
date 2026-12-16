@@ -10,6 +10,7 @@ import { z } from "zod";
 import { CHART_TYPE_MAP, chartKeyOf, extractImportBlock, firstMatchIndex, lineMatchCount, rankContent, recipeOf, searchDocs, singularOf, SPLIT_OVER, splitSubsections } from "./content.js";
 import { listGeodata } from "./geodata.js";
 import { REPLACED_TUTORIALS } from "./replaced-tutorials.js";
+import { registerShowChart } from "./show-chart.js";
 
 // Every tool only reads the bundled content (skill, docs, examples, reference,
 // geodata index): no writes, no network, no side effects, same answer for the
@@ -74,6 +75,7 @@ Before writing amCharts 5 code, look it up here: the API differs from amCharts 4
 - A chart: get_quick_start with the chart type ("gauge", "stacked column", "map") returns a working example. With a framework ("react", "vue") it returns how to use amCharts there.
 - A feature or setting: search_all, then get_section or get_api_reference. get_doc("tutorials") lists how-tos.
 - A demo's full code: get_example.
+- A chart of the person's own data, shown in the chat when they want to see it rather than code: show_chart, with an amCharts JSON config (start from list_examples("json-configs")).
 
 CDN URLs with a version in them (npm CDNs, cdnjs): use one exact version for every file. A version the project or app sets comes first. Otherwise use the newest (https://registry.npmjs.org/@amcharts/amcharts5/latest) if you can fetch it, or the one in the pages here.
 
@@ -1286,4 +1288,7 @@ export function registerTools(server, content) {
       })
     );
   }
+
+  // show_chart and its page, when the content has them (content.chart)
+  if (content.chart) registerShowChart(server, registerTool, content.chart);
 }

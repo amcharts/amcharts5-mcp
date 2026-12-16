@@ -16,9 +16,10 @@ The amCharts 5 MCP server (npm `@amcharts/amcharts5-mcp`, hosted at https://mcp.
 | API reference | `extended/reference/` (generated: `npm run build:reference`) |
 | Examples | `extended/examples/<category>/` (amcharts.com demos), `json-configs/` (generated: `npm run build:json-configs`), `docs-demos/` (the docs pages' demos, written by the docs importer) |
 | Geodata index | `extended/geodata/index.json` (generated: `npm run build:geodata`) |
+| Charts in the chat (`show_chart`) | `src/show-chart.js` (the tool and its page resource), `src/chart-check.js` (the config check), `src/chart-page.html` (the page), `src/chart-index.json` (generated: `npm run build:chart-index`). See docs/architecture.md, "Charts in the chat" |
 | Claude plugin | `plugin/`: a short hand-written skill (`plugin/skills/amcharts5/SKILL.md`) that has the assistant look things up on the server, and a hand-written `plugin/README.md`; `npm run build:plugin` writes the other files. See "The Claude plugin" |
 | ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip` with the Claude plugin's short skill; its listing is `scripts/openai-listing.json`, its README and icon are `scripts/openai-README.md` and `scripts/openai-icon.png`. See "The ChatGPT plugin" |
-| Tests | `npm test`: example and docs-link checks, the two plugins' checks, then `test.js` (tool calls against the server) |
+| Tests | `npm test`: example, docs-link and chart-config checks, the two plugins' checks, then `test.js` (tool calls against the server). `npm run check:chart-page` draws `show_chart`'s charts in Chromium; `npm run check:storage` checks the Worker's storage |
 
 Don't edit generated files by hand; change the generator or its input and rebuild.
 
@@ -88,6 +89,7 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 - Work on a release branch (`release-<version>`). A push to `main` deploys the hosted server, so pushing to `main`, here or in the skill repo, and publishing are for the maintainers.
 - **Skill edits.** Commit them in the submodule, then commit the new submodule pointer here.
 - **Tests.** `npm test` must pass, and a fix to tool behaviour or search ranking gets a test.
+- **Charts in the chat.** After a new library pin, run `npm run build:chart-index`. Before each release, and when `show_chart`, its page or its check changes, run `npm run check:chart-page`: it must pass.
 - **Review.** Have every change reviewed before release by someone, or an independent agent, other than its author. Give the reviewer the sources of truth: the typings, the library source at the release tag, a browser.
 - **Versions.** Suggest the next version when a change is worth one, without waiting to be asked: a patch for fixes and content updates, a minor when the server or skill gains something new (a tool, a tool argument, server instructions, a new kind of answer), a major for a change that breaks existing clients.
 - **Commits.** No AI attribution trailers. Stage only the files your change is about, not `git add -A`: local working files and notes don't belong in a commit.

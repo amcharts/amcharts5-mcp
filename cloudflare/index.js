@@ -24,9 +24,13 @@ import { serveStatelessMcp } from "./stateless-mcp.js";
 import { usageOf, writeUsage } from "./usage.js";
 // The server's icon (serverInfo, server.json), 256×256; a Data module (wrangler.jsonc rules)
 import ICON from "./icon.png";
+// show_chart's page (a Text module) and the class index its check uses
+import CHART_PAGE from "../src/chart-page.html";
+import CHART_INDEX from "../src/chart-index.json";
 
 // Parse once per isolate (module scope), not per request.
 const content = buildContent({ skillFiles, extendedFiles, geodata });
+content.chart = { page: CHART_PAGE, index: CHART_INDEX };
 
 function createServer() {
   const server = new McpServer(serverInfo(version), { instructions: SERVER_INSTRUCTIONS });

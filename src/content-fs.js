@@ -24,6 +24,8 @@ const REFERENCES_DIR = existsSync(join(SKILL_DIR, "references"))
   ? join(SKILL_DIR, "references")
   : SKILL_DIR;
 const EXTENDED_DIR = join(ROOT, "extended");
+// show_chart's page and class index ship in src/
+const SRC_DIR = __dirname;
 // Geodata map list (scripts/generate-geodata-index.cjs), served by list_geodata.
 const GEODATA_INDEX = join(EXTENDED_DIR, "geodata", "index.json");
 
@@ -74,5 +76,11 @@ function walkExtended(dir, prefix, out) {
 
 /** Read from disk and build the in-memory content structures. */
 export function loadContentFromDisk() {
-  return buildContent(readRawFiles());
+  const content = buildContent(readRawFiles());
+  // show_chart's page and the class index its check uses (npm run build:chart-index)
+  content.chart = {
+    page: readFileSync(join(SRC_DIR, "chart-page.html"), "utf-8"),
+    index: JSON.parse(readFileSync(join(SRC_DIR, "chart-index.json"), "utf-8")),
+  };
+  return content;
 }

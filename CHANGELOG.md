@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.13.0] - Unreleased
+
+Charts in the chat.
+
+### Added
+- **`show_chart`: a chart of the person's data, drawn in the chat.** In apps that show tool pages (MCP Apps), such as Claude and ChatGPT, the assistant passes an amCharts JSON config and the chart appears in the conversation.
+  - The config is checked first: its types, settings, refs and data columns. One with errors is refused with what to fix.
+  - Under the chart are a folded table of its values and an "Open in Chart Maker" link, which opens it on live.amcharts.com to edit, save or publish. `chartOnly` leaves both out.
+  - The page loads amCharts at the pinned version, and its maps, from cdn.amcharts.com. It reads the config as data, never as code, and shows pictures only from cdn.amcharts.com. The check refuses a config that sets a picture from elsewhere.
+- **Server instructions** name `show_chart` for a chart the person wants to see rather than code.
+- **Checks:** `npm run check:chart-page` runs the Worker locally and draws `show_chart`'s charts in Chromium. `npm test` checks every shipped JSON config against `show_chart`'s check. `npm run build:chart-index` builds the chart index from the pinned packages.
+
+### Changed
+- **Usage counts are on** on the hosted server: connections and tool calls, by endpoint, tool, result and kind of app. Nothing an app sends is counted. README's "Privacy" section describes them and the charts.
+
+### Removed
+- **The tutorial "Auto-wrapping category axis labels"** and its demo, which docs.amcharts.com removed. `get_doc` and the searches answer its address with `autoLabelBehavior: "wrap"` and the long-labels tutorial's section.
+
 ## [1.12.0] - 2026-12-15
 
 What builders asked for and tripped over in November and December. Each item was checked in Chromium on amCharts 5.25.2.

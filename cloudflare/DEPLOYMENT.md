@@ -129,10 +129,10 @@ login or account needed to test.
   migrations in its first deploy.
 - **CPU:** each `/mcp` request builds its own server, about 10 ms of CPU. That can exceed
   the free plan's limit, so use Workers Paid.
-- **Usage counts** are off. To turn them on, add a `USAGE` binding to `wrangler.jsonc`:
-  `"analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "amcharts5_mcp_usage" }]`.
-  The Worker then writes anonymous counts of connections and tool calls to Workers
-  Analytics Engine (`cloudflare/usage.js`: fixed labels only). To read them, set
+- **Usage counts:** `wrangler.jsonc` binds `USAGE` to the Analytics Engine dataset
+  `amcharts5_mcp_usage`, so the Worker writes anonymous counts of connections and tool
+  calls (`cloudflare/usage.js`: fixed labels only). To run without them, remove the
+  `analytics_engine_datasets` block. To read them, set
   `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (permission: Account Analytics
   Read) and run `npm run usage`.
 - **Authless:** the server exposes no OAuth — anyone with the URL can use it, which is

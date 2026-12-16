@@ -100,7 +100,8 @@ const stalePins = servedTexts.flatMap(({ file, text }) => [
   ...(/SKILL\.md$|cursorrules$/.test(file) ? text.matchAll(/(?:Latest release covered here: \*\*|New in )(\d+\.\d+\.\d+)/g) : []),
 ].filter(m => m[1] !== libraryVersion).map(m => `${file}: ${m[1]}`));
 const geodataPins = new Set(servedTexts.flatMap(({ text }) => [...text.matchAll(/@amcharts\/amcharts5-geodata@(\d+\.\d+\.\d+)/g)].map(m => m[1])));
-const toolsSource = readFileSync(`${ROOT}/src/tools.js`, "utf8");
+// The tools are registered in tools.js, show_chart in show-chart.js
+const toolsSource = readFileSync(`${ROOT}/src/tools.js`, "utf8") + readFileSync(`${ROOT}/src/show-chart.js`, "utf8");
 
 // The hosted server's usage counts: fixed labels only
 const usageRows = [];
@@ -133,7 +134,7 @@ const tests = [
       const s = r.result?.serverInfo || {};
       const told = r.result?.instructions || "";
       return s.name === "amcharts5" && s.title === "amCharts 5" && s.websiteUrl && s.description && s.icons?.[0]?.src === "https://mcp.amcharts.com/icon.png"
-        && told.includes("get_quick_start") && told.includes("don't apply to other chart libraries") && told.length < 1200
+        && told.includes("get_quick_start") && told.includes("show_chart") && told.includes("don't apply to other chart libraries") && told.length < 1500
         ? "PASS" : `FAIL (${JSON.stringify(s)}; instructions: ${told.length} chars)`;
     },
     label: "Initialize server (name, title, description, website, icon, short instructions)",
@@ -145,9 +146,9 @@ const tests = [
       const tools = r.result?.tools || [];
       // Directories read the display name from `title` or `annotations.title`
       const titled = tools.filter((t) => t.title && t.annotations?.title === t.title && t.annotations.readOnlyHint === true);
-      return tools.length === 12 && titled.length === 12 ? `PASS (12 tools, all titled)` : `FAIL (${tools.length} tools, ${titled.length} titled)`;
+      return tools.length === 13 && titled.length === 13 ? `PASS (13 tools, all titled)` : `FAIL (${tools.length} tools, ${titled.length} titled)`;
     },
-    label: "List tools (expect 12, each with title and annotations.title)",
+    label: "List tools (expect 13, each with title and annotations.title)",
   },
   // Step 2: list_chart_types
   {
@@ -1744,6 +1745,69 @@ const tests = [
     check: (r) => { const text = r.result?.content?.[0]?.text || ""; return ok(text) ? "PASS" : `FAIL (${text.split("\n").slice(0, 3).join(" | ").slice(0, 200)})`; },
     label: `get_quick_start('${chartType}', ${format}) — ${what}`,
   })),
+  // show_chart: the tool points at its page, a config is checked before the page draws it
+  {
+    send: { jsonrpc: "2.0", id: 260, method: "tools/list", params: {} },
+    check: (r) => {
+      const t = r.result?.tools?.find((x) => x.name === "show_chart");
+      if (!t) return "FAIL (no show_chart)";
+      const meta = t._meta || {};
+      return meta.ui?.resourceUri === "ui://amcharts/chart-v1.html" && meta["openai/outputTemplate"] === "ui://amcharts/chart-v1.html" && t.annotations?.readOnlyHint === true && t.description.includes("In a code editor or a terminal nobody sees it")
+        ? "PASS" : `FAIL (${JSON.stringify(meta).slice(0, 200)})`;
+    },
+    label: "show_chart — names its page for both apps, read-only, says where nobody sees the chart",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 261, method: "tools/call", params: { name: "show_chart", arguments: { title: "Sales", config: { type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }, { c: "B", v: 2 }] } }] } } } } },
+    check: (r) => {
+      const res = r.result || {};
+      const text = res.content?.[0]?.text || "";
+      const chart = res._meta?.["amcharts/chart"] || {};
+      const version = JSON.parse(readFileSync(`${ROOT}/package.json`, "utf8")).devDependencies["@amcharts/amcharts5"];
+      return !res.isError && chart.drawable === true && chart.cdnBase === `https://cdn.amcharts.com/lib/version/${version}/` && chart.files.join(",") === "percent.js"
+        && res.structuredContent?.chartType === "PieChart" && text.includes('PieChart, "Sales"') && text.includes("a table of its values")
+        ? "PASS" : `FAIL (${text.slice(0, 200)} | ${JSON.stringify(chart).slice(0, 200)})`;
+    },
+    label: "show_chart(pie) — passes the check, loads amCharts at the pinned version, mentions the values table",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 262, method: "tools/call", params: { name: "show_chart", arguments: { chartOnly: true, config: { type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_worldLow" } }] } } } } },
+    check: (r) => {
+      const res = r.result || {};
+      const text = res.content?.[0]?.text || "";
+      const chart = res._meta?.["amcharts/chart"] || {};
+      return !res.isError && chart.geodata?.join(",") === "geodata/worldLow.js" && chart.files.includes("map.js") && text.includes("MapChart (worldLow)") && text.includes("without the values table")
+        ? "PASS" : `FAIL (${text.slice(0, 200)} | ${JSON.stringify(chart).slice(0, 200)})`;
+    },
+    label: "show_chart(world map, chartOnly) — loads the map file, says the table is left out",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 263, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "PieChart", children: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" } }] } } } },
+    check: (r) => {
+      const res = r.result || {};
+      const text = res.content?.[0]?.text || "";
+      return res.isError === true && res._meta?.["amcharts/chart"]?.drawable === false && text.startsWith("The chart wasn't drawn.") && text.includes('put it in "properties": {"series"') && text.includes('get_chart_reference("json")')
+        ? "PASS" : `FAIL (${text.slice(0, 200)})`;
+    },
+    label: "show_chart(series in children) — an error that says what to fix, and the page doesn't draw",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 264, method: "tools/call", params: { name: "show_chart", arguments: { config: "a pie chart" } } },
+    check: (r) => (r.result?.isError === true || r.error) ? "PASS" : `FAIL (${JSON.stringify(r).slice(0, 200)})`,
+    label: "show_chart(config as text) — refused",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 265, method: "resources/read", params: { uri: "ui://amcharts/chart-v1.html" } },
+    check: (r) => {
+      const c = r.result?.contents?.[0] || {};
+      const meta = c._meta || {};
+      return c.mimeType === "text/html;profile=mcp-app" && /^<!DOCTYPE html>/i.test(c.text || "") && c.text.includes("Open in Chart Maker")
+        && meta.ui?.csp?.resourceDomains?.join(",") === "https://cdn.amcharts.com" && meta.ui.csp.connectDomains?.length === 0
+        && meta["openai/widgetCSP"]?.resource_domains?.join(",") === "https://cdn.amcharts.com" && meta["openai/widgetCSP"].redirect_domains?.join(",") === "https://live.amcharts.com"
+        ? "PASS" : `FAIL (${c.mimeType} | ${JSON.stringify(meta).slice(0, 200)})`;
+    },
+    label: "the chart page — an MCP Apps page that may load only amCharts' CDN and connects nowhere",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every
