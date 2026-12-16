@@ -1,7 +1,7 @@
 ---
 title: "amCharts + AI"
 source: "https://docs.amcharts.com/v5/ai/"
-scraped: "2026-12-15"
+scraped: "2026-12-16"
 ---
 
 > AI models know amCharts 5 well - but how you use them makes a big difference. This guide covers the key scenarios and how to get the most out of each one.
@@ -35,7 +35,7 @@ The sections below cover how to get the best results depending on your setup.
 
 ## The amCharts 5 plugin for Claude
 
-In Claude, one plugin adds our hosted MCP server and a short amCharts 5 skill that uses it. No sign-in is needed.
+In Claude, one plugin adds our hosted MCP server and a short amCharts 5 skill that uses it. No sign-in is needed. On claude.ai and in the Desktop app, Claude can then draw [charts of your data in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat).
 
 | Where                                | How                                                                                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -48,9 +48,20 @@ For the MCP server only, without the skill, add the [amCharts 5 connector](https
 
 ## The amCharts 5 plugin for ChatGPT
 
-In ChatGPT, the [amCharts 5 plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ada25db53b4819184e6dc760cb5daf5) adds our hosted MCP server and a short amCharts 5 skill that uses it. Open it and install it.
+In ChatGPT, the [amCharts 5 plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ada25db53b4819184e6dc760cb5daf5) adds our hosted MCP server and a short amCharts 5 skill that uses it. Open it and install it. ChatGPT can then draw [charts of your data in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat).
 
 To add only the MCP server yourself (also on the Free plan), open [Plugins](https://chatgpt.com/plugins) > **+** > **Add custom MCP server**, set the URL to `https://mcp.amcharts.com/mcp` and Authentication to **No authentication**, click **Create as a plugin**, then type **@amCharts** in a chat. See the [MCP server guide](https://docs.amcharts.com/v5/ai/mcp/).
+
+## Charts in the chat
+
+With our MCP server connected, Claude (claude.ai and the Desktop app) and ChatGPT draw your data as a chart right in the conversation. The amCharts 5 plugin for [Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) or [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt) connects it. Ask to see the chart:
+
+```sh title="Prompt"
+Using amCharts 5, show this budget as a Sankey diagram here in the chat:
+Budget to Salaries 50, Budget to Rent 20, Budget to Marketing 30.
+```
+
+Under the chart are a table of its values and an **Open in Chart Maker** button, to edit, save or publish it on live.amcharts.com. It works best for charts that are hard to draw otherwise, such as Sankey diagrams, Gantt charts, treemaps and maps. See "[MCP server: Charts in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat)".
 
 ## Docs that come with the library
 
@@ -84,8 +95,8 @@ This happens automatically in most cases - you don't need to do anything special
 
 **Even better:** give the chat direct, on-demand access to the full amCharts documentation, examples, and API reference:
 
-* **Claude** (claude.ai and the Desktop app): install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude). It adds our hosted MCP server and a short skill that uses it, so Claude applies the amCharts rules in every chat.
-* **ChatGPT**: install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt). It adds our hosted MCP server and a short skill that uses it. The MCP server can also be [added on its own](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt), on the Free plan too.
+* **Claude** (claude.ai and the Desktop app): install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude). It adds our hosted MCP server and a short skill that uses it, so Claude applies the amCharts rules in every chat. It can also [draw charts of your data in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat).
+* **ChatGPT**: install the [amCharts 5 plugin](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt). It adds our hosted MCP server and a short skill that uses it. It can also [draw charts of your data in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat). The MCP server can also be [added on its own](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt), on the Free plan too.
 
 Without the plugin, you can add the pieces to Claude separately: the MCP server from the [Connectors Directory](https://claude.ai/directory/amcharts), and the skill by downloading the [amCharts 5 Skill](https://github.com/amcharts/amcharts5-skill) repo as a ZIP and uploading it under **Settings > Skills > Upload skill**.
 
@@ -115,9 +126,9 @@ cursor with tooltips, a scrollbar, and a legend. Use dummy data. Vanilla
 JavaScript, not TypeScript.
 ```
 
-### Charts shown inside the chat
+### Charts in artifacts and previews
 
-Claude artifacts and similar in-chat previews run the chart in a sandbox that only loads scripts from a few public CDNs. `cdn.amcharts.com` is not one of them, so the chart stays blank, or the AI switches to another library.
+Claude artifacts and similar in-chat previews run the chart in a sandbox that only loads scripts from a few public CDNs. `cdn.amcharts.com` is not one of them, so the chart stays blank, or the AI switches to another library. To see your data as a chart without code, use [Charts in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat) instead.
 
 amCharts 5 is available on [cdnjs](https://cdnjs.com/libraries/amcharts5), which these sandboxes allow. Add this to your prompt:
 
@@ -177,7 +188,7 @@ This leads to:
 /plugin install amcharts-5@anthropic-plugin-directory
 ```
 
-The [**amCharts 5 MCP Server**](https://docs.amcharts.com/v5/ai/mcp/) is the easiest and most comprehensive way to give your AI assistant access to amCharts documentation. It provides **2,000+ documents** on demand: 160+ documentation pages, 690+ code examples, and 1,300+ API reference pages. The AI queries only what it needs - no manual copying, no context waste.
+The [**amCharts 5 MCP Server**](https://docs.amcharts.com/v5/ai/mcp/) is the easiest and most comprehensive way to give your AI assistant access to amCharts documentation. It provides **2,500+ documents** on demand: 340+ documentation pages, 890+ code examples, and 1,400+ API reference pages. The AI queries only what it needs - no manual copying, no context waste.
 
 Works with Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI, Cline, Zed, and any other MCP client - and browser chat: claude.ai (from the Connectors Directory) and ChatGPT (as a plugin). The hosted server needs no install; clients that only speak stdio can bridge to it with `npx mcp-remote https://mcp.amcharts.com/mcp`.
 
@@ -306,7 +317,7 @@ This guarantees the AI has the right information, regardless of its training dat
 |                      | Skill                                                   | MCP server                                                                                                                             |
 | -------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **How it works**     | Loads reference docs into context upfront               | AI queries only what it needs on demand                                                                                                |
-| **Content**          | Curated skill reference                                 | 2,000+ docs, examples, and API reference pages                                                                                         |
+| **Content**          | Curated skill reference                                 | 2,500+ docs, examples, and API reference pages                                                                                         |
 | **Context usage**    | Higher - a whole reference file loaded at once          | Lower - only relevant sections fetched                                                                                                 |
 | **Setup**            | Copy files into project, or upload to claude.ai         | Add the hosted URL - or one install command to run it locally                                                                          |
 | **Works with**       | Any AI tool (Claude, ChatGPT, Cursor, Copilot, etc.)    | MCP-compatible tools (see [MCP setup guide](https://docs.amcharts.com/v5/ai/mcp/))                                                                              |
@@ -438,8 +449,8 @@ Not all AI models produce equally good chart code. Based on our testing, here ar
 
 ## Summary
 
-1. **Browser-based chat** gives the best results out of the box - web search is built in and handles most cases automatically. In Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) makes it even better. For charts shown inside the chat, [load amCharts from cdnjs](https://docs.amcharts.com/v5/ai/#charts-shown-inside-the-chat).
-2. **Code editors and CLI agents** need a little setup but can match browser-quality results. The [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/) is the fastest path - add the hosted URL (or one install command) and the AI gets 2,000+ documentation pages, code examples, and API references.
+1. **Browser-based chat** gives the best results out of the box - web search is built in and handles most cases automatically. In Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) makes it even better. To see your data as a chart, Claude and ChatGPT can [draw it in the chat](https://docs.amcharts.com/v5/ai/#charts-in-the-chat); for chart code in an artifact, [load amCharts from cdnjs](https://docs.amcharts.com/v5/ai/#charts-in-artifacts-and-previews).
+2. **Code editors and CLI agents** need a little setup but can match browser-quality results. The [**MCP server**](https://docs.amcharts.com/v5/ai/mcp/) is the fastest path - add the hosted URL (or one install command) and the AI gets 2,500+ documentation pages, code examples, and API references.
 3. **The single biggest improvement** in any scenario is making sure the AI has access to the [amCharts 5 documentation](https://docs.amcharts.com/v5/), whether through MCP, web search, doc indexing, the skill, the [bundled docs](https://docs.amcharts.com/v5/ai/#docs-that-come-with-the-library), or pasting docs into the prompt.
 4. **Always specify amCharts 5** in your prompts to avoid confusion with older versions. An `AGENTS.md` with our rules file does this for every prompt.
 5. **For MCP-compatible tools** (Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI), add the [MCP server](https://docs.amcharts.com/v5/ai/mcp/) - it's the most comprehensive and context-efficient option available.

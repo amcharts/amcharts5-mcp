@@ -107,6 +107,11 @@ const numText = (() => { const c = column(); c.refs[0]["data-0"][0].sales = "120
 if (numText.errors.length || !numText.warnings.some((x) => x.includes("as text"))) fail(`a number as text: ${[...numText.errors, ...numText.warnings].join(" | ") || "nothing said"}`);
 const w = checkConfig({ type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { valueFeild: "v", categoryField: "c" } }] } }, index);
 if (!w.warnings.some((x) => x.includes("Did you mean \"valueField\""))) fail(`misspelt setting: no warning (${w.warnings.join(" | ")})`);
+// A setting in "properties" that isn't a block for the object it holds: the parser makes it a plain property
+const hs = checkConfig({ type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_worldLow", valueField: "value" }, properties: { heatRules: [{ dataField: "value", key: "fill", min: { type: "Color", value: "#ffffff" }, max: { type: "Color", value: "#000000" } }] } }] } }, index);
+if (hs.errors.length || !hs.warnings.some((x) => x.includes("\"heatRules\" is a setting of MapPolygonSeries: put it in \"settings\""))) fail(`a setting in properties: ${[...hs.errors, ...hs.warnings].join(" | ") || "nothing said"}`);
+const eu = checkConfig({ type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_region_world_europeLow" } }] } }, index);
+if (eu.geodata.join(",") !== "geodata/region/world/europeLow.js") fail(`a world region's map file: ${eu.geodata.join(",")}`);
 const g = checkConfig({ type: "Gantt", settings: {} }, index);
 if (g.files.join(",") !== "xy.js,plugins/colorPicker.js,gantt.js") fail(`Gantt files: ${g.files.join(",")}`);
 // Correct configs: no errors and no warnings
@@ -115,6 +120,8 @@ const valid = [
   ["a Gantt whose tasks all have rows", gantt()],
   ["text with # in a plain object (not read)", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { note: "#1 seller" }; return c; })()],
   ["a renderer changed in place in a part that exists (as Chart Maker writes it)", { type: "Gantt", properties: { xAxis: { settings: { renderer: { settings: { minGridDistance: 90 } } } } } }],
+  ["a renderer changed in place from properties", { type: "Gantt", properties: { xAxis: { properties: { renderer: { settings: { minGridDistance: 90 } } } } } }],
+  ["a map of a world region", { type: "MapChart", properties: { series: [{ type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_region_world_europeLow" } }] } }],
   ["a Legend whose data is the series", { type: "PieChart", properties: { series: ["#s"] }, refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], children: [{ type: "Legend", settings: { nameField: "name" }, properties: { data: ["#s"] } }] }],
   ["a child given as a ref", { type: "PieChart", refs: [{ lbl: { type: "Label", settings: { text: "Hi" } } }], children: [{ ref: "#lbl", index: 0 }] }],
   ["a type column with __parse false", (() => { const c = column(); c.refs[0]["data-0"] = [{ month: "Jan", sales: 120, type: "fruit", __parse: false }]; return c; })()],

@@ -365,6 +365,12 @@ export function checkConfig(config, index) {
         const hint = closest(key, Object.keys(cls.properties));
         say(warnings, path, `"${key}" isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
+      // A setting named here works only as a block that configures the object
+      // the setting already holds (an axis's renderer); the parser makes any
+      // other value (heatRules, a number, a new object) a plain property
+      else if (cls && !part && !(isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
+        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". In "properties" the parser leaves it out.`);
+      }
       if (key === "data") {
         if (typeof v === "string") checkString(v, at, usable);
         else if (!Array.isArray(v)) say(errors, at, `"data" is an array of rows or a "#ref" to one.`);

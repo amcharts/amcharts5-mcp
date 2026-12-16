@@ -1,10 +1,12 @@
 ---
 title: "amCharts MCP Server"
 source: "https://docs.amcharts.com/v5/ai/mcp/"
-scraped: "2026-12-15"
+scraped: "2026-12-16"
 ---
 
-The amCharts 5 MCP Server gives your AI assistant on-demand access to 2,000+ documents: documentation pages, working code examples, and API references. It queries only what it needs, keeping your context lean and your code accurate.
+> The amCharts 5 MCP Server gives your AI assistant on-demand access to 2,500+ documents: documentation pages, working code examples, and API references. It queries only what it needs, keeping your context lean and your code accurate.
+
+The amCharts 5 MCP Server gives your AI assistant on-demand access to 2,500+ documents: documentation pages, working code examples, and API references. It queries only what it needs, keeping your context lean and your code accurate. In Claude and ChatGPT, it can also [draw charts of your data in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat).
 
 ## What is MCP?
 
@@ -16,7 +18,7 @@ In Claude and ChatGPT, the quickest way is the **amCharts 5 plugin**, which also
 
 ### Claude: the amCharts 5 plugin
 
-The plugin adds this MCP server (hosted, no sign-in) and a short amCharts 5 skill that uses it:
+The plugin adds this MCP server (hosted, no sign-in) and a short amCharts 5 skill that uses it. On claude.ai and in the Desktop app, Claude can then draw [charts in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat). To install it:
 
 * **claude.ai and the Claude Desktop app** - open the [amCharts 5 plugin](https://claude.ai/customize/plugins/id/88417dfb-479c-409d-8571-796c3a299aac%40anthropic-plugin-directory) and install it. Then check that the server is connected: open the plugin from [your plugins](https://claude.ai/customize/plugins/yours) and look under **Connectors**. If amCharts 5 isn't shown as **Connected**, connect it there (no account needed). On Team and Enterprise plans, an Owner adds it for the organization first.
 * **Claude Code** - in a session:
@@ -35,7 +37,7 @@ To add only the server, without the skill, use the Claude Code command or the Co
 
 ### ChatGPT: the amCharts 5 plugin
 
-The [amCharts 5 plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ada25db53b4819184e6dc760cb5daf5) adds this MCP server (hosted) and a short amCharts 5 skill that uses it. Open it and install it.
+The [amCharts 5 plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ada25db53b4819184e6dc760cb5daf5) adds this MCP server (hosted) and a short amCharts 5 skill that uses it. Open it and install it. ChatGPT can then draw [charts in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat).
 
 To add only the server, without the skill, see ChatGPT under [Hosted server](https://docs.amcharts.com/v5/ai/mcp/#hosted-server-no-install).
 
@@ -257,33 +259,68 @@ If the reply comes from a tool call rather than memory, you're set. Restart the 
 
 ## Available tools
 
-Once installed, the AI gets access to 12 tools for querying amCharts documentation:
+Once installed, the AI gets access to 13 tools: 12 that look up amCharts documentation, and `show_chart`, which draws a chart in the chat:
 
-| Tool                  | What it does                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_core_reference`  | Core amCharts 5 docs - setup, themes, colors, events, common pitfalls                                                                 |
-| `get_chart_reference` | Full reference for a chart type (e.g. "pie", "sankey", "treemap", "ui-elements")                                                      |
-| `list_chart_types`    | List all available chart types and their keywords                                                                                     |
-| `search_docs`         | Search the curated skill reference by keyword (or everything, with `scope: "all"`)                                                    |
-| `search_all`          | Search across **everything** - docs, examples, and API reference                                                                      |
-| `get_doc`             | Get a full documentation page (e.g. "charts/xy-chart/axes", "getting-started/integrations/react")                                     |
-| `get_section`         | Get a specific section from a reference file by heading                                                                               |
-| `get_quick_start`     | Get a minimal working template for any chart type, as a full HTML page or ES module code                                              |
-| `get_api_reference`   | Per-class API reference with full settings table and default values (e.g. "XYCursor", "Tooltip")                                      |
-| `list_examples`       | Browse all examples, optionally filtered by category                                                                                  |
-| `get_example`         | Get the full code for a specific example                                                                                              |
-| `list_geodata`        | Find map files - world, continents, countries, regions, US congressional districts - with each file's address, global name and import |
+| Tool                  | What it does                                                                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_core_reference`  | Core amCharts 5 docs - setup, themes, colors, events, common pitfalls                                                                                                                  |
+| `get_chart_reference` | Full reference for a chart type (e.g. "pie", "sankey", "treemap", "ui-elements")                                                                                                       |
+| `list_chart_types`    | List all available chart types and their keywords                                                                                                                                      |
+| `search_docs`         | Search the curated skill reference by keyword (or everything, with `scope: "all"`)                                                                                                     |
+| `search_all`          | Search across **everything** - docs, examples, and API reference                                                                                                                       |
+| `get_doc`             | Get a full documentation page (e.g. "charts/xy-chart/axes", "getting-started/integrations/react")                                                                                      |
+| `get_section`         | Get a specific section from a reference file by heading                                                                                                                                |
+| `get_quick_start`     | Get a minimal working template for any chart type, as a full HTML page or ES module code                                                                                               |
+| `get_api_reference`   | Per-class API reference with full settings table and default values (e.g. "XYCursor", "Tooltip")                                                                                       |
+| `list_examples`       | Browse all examples, optionally filtered by category                                                                                                                                   |
+| `get_example`         | Get the full code for a specific example                                                                                                                                               |
+| `list_geodata`        | Find map files - world, continents, countries, regions, US congressional districts - with each file's address, global name and import                                                  |
+| `show_chart`          | Draw a chart of your data in the chat from an amCharts JSON config, in apps that show tool pages, such as Claude and ChatGPT. See [Charts in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat) |
 
 You don't need to call these tools yourself. The AI decides which tools to use based on your request and fetches the relevant information automatically. If it doesn't, just tell it: "check the amcharts5 MCP server first".
 
+## Charts in the chat
+
+Ask to see your data as a chart, and the AI draws it with `show_chart`, right in the conversation:
+
+```sh title="Prompt"
+Using amCharts 5, show this budget as a Sankey diagram here in the chat:
+Budget to Salaries 50, Budget to Rent 20, Budget to Marketing 30.
+```
+
+```sh title="Prompt"
+Using amCharts 5, show this project plan as a Gantt chart here in the chat:
+Design 2027-01-04 to 2027-01-15, Build 2027-01-11 to 2027-02-12,
+Test 2027-02-08 to 2027-02-26.
+```
+
+* **Where:** apps that show tool pages (MCP Apps), such as Claude (claude.ai and the Desktop app) and ChatGPT. In code editors and terminals nothing is drawn: the AI writes code there, as usual.
+* **Checked first:** the AI passes the chart as an amCharts JSON config. The server checks its types, settings, references and data columns, and tells the AI what to fix.
+* **Under the chart:** a folded table of its values, and an **Open in Chart Maker** button that opens the chart on [live.amcharts.com](https://live.amcharts.com/) to edit, save or publish. Ask for the chart alone to leave both out.
+* **Theme:** the chart follows the chat's light or dark theme.
+* **Best for** charts that are hard to draw otherwise: Sankey diagrams, Gantt charts, treemaps, sunbursts, candlesticks, gauges, timelines and maps. Maps: the world, the continents, world regions such as Europe or Asia, and the USA only.
+
+What the chart sends: see [Privacy](https://docs.amcharts.com/v5/ai/mcp/#privacy).
+
 ## What's inside
 
-* **160+ documentation pages** - getting started, chart guides, concepts (themes, events, adapters, data, animations, accessibility), and framework integration guides (React, Angular, Vue, Next.js, Svelte, and more)
-* **690+ code examples** - working demos: column/bar, line/area, pie/donut, maps, hierarchy, flow, radar/polar, stock, gauges, Gantt, timeline, and more
-* **1,300+ API reference pages** - every class and interface in the library with its settings, defaults, properties, methods, events, and inheritance chain
+* **340+ documentation pages** - getting started, chart guides, concepts (themes, events, adapters, data, animations, accessibility), framework integration guides (React, Angular, Vue, Next.js, Svelte, and more), and 170+ tutorials
+* **890+ code examples** - working demos (column/bar, line/area, pie/donut, maps, hierarchy, flow, radar/polar, stock, gauges, Gantt, timeline, and more), complete JSON configs, and the demos from the documentation pages
+* **1,400+ API reference pages** - every class, interface and function in the library with its settings, defaults, properties, methods, events, and inheritance chain
+* **670+ map files** - every map in `@amcharts/amcharts5-geodata`, found with `list_geodata`
 * **Curated skill reference** - quick-start templates and chart-specific guides from the [amCharts 5 AI Skill](https://github.com/amcharts/amcharts5-skill)
 
 The hosted server is updated with every amCharts release. For the local install, `npx -y` fetches the latest published version each time the server starts.
+
+## Privacy
+
+Neither the hosted server nor the npm package needs an account or personal data.
+
+* **Hosted server:** what your AI app sends (a search phrase, a doc path, a chart's config and data) is used only to build the answer, and is not logged or stored. The server counts connections and tool calls by endpoint, tool, result and kind of app, each from a fixed list, never anything your app sends.
+* **npm package:** runs on your computer and sends nothing to amCharts.
+* **Charts in the chat:** the chart loads amCharts from `cdn.amcharts.com`. **Open in Chart Maker** puts the chart's config and data into the link it opens; nothing is sent until you click it.
+
+Full details: [Privacy](https://github.com/amcharts/amcharts5-mcp#privacy) in the server's README.
 
 ## Links
 
