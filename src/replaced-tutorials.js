@@ -6,6 +6,7 @@ export const REPLACED_TUTORIALS = {
   "a-custom-heat-legend-using-a-gradient": 'let HeatLegend draw the stepped legend: one color per step in `colors`, and a `stepCount` above 1: get_section(file: "extended/concepts/legend/heat-legend", heading: "More than two colors").',
   "adaptive-label-colors-on-a-treemap": 'see get_doc(path: "tutorials/treemap-with-auto-colored-labels").',
   "align-legend-width-plot-area": 'see get_doc(path: "tutorials/aligning-a-legend-with-plot-container").',
+  "auto-wrapping-category-axis-labels": 'set `autoLabelBehavior: "wrap"` on the x axis renderer, which wraps labels that don\'t fit to their category\'s width: get_section(file: "extended/tutorials/handling-long-category-axis-labels", heading: "Wrapping or truncating").',
   "automatically-adjust-maximum-width-of-piechart-labels-base-on-available-space": 'set `autoLabels: true` on the series, which fits the labels: get_section(file: "extended/tutorials/handling-pie-chart-labels-that-dont-fit", heading: "Fit the labels automatically").',
   "limit-to-single-open-branch-in-forcedirectedseries": 'set `singleBranchOnly: true` on the series: get_section(file: "extended/charts/hierarchy/hierarchy-drill-down", heading: "Limiting to single branch").',
   "pdfmake-upgrade-notice-02-03": 'see get_section(file: "extended/concepts/exporting/exporting-pdf", heading: "Note about pdfmake").',
