@@ -2,7 +2,7 @@
 title: "ICubicCurve"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/icubiccurve/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A cubic Bézier curve segment.

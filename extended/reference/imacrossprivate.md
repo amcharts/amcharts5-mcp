@@ -2,7 +2,7 @@
 title: "IMACrossPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/imacrossprivate/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 ## Inheritance

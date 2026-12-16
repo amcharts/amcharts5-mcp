@@ -2,7 +2,7 @@
 title: "List"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/list/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 An ordered list of items that dispatches events as items are added, removed or moved.

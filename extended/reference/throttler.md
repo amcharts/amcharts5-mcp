@@ -2,7 +2,7 @@
 title: "Throttler"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/throttler/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 ## Import

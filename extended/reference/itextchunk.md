@@ -2,7 +2,7 @@
 title: "ITextChunk"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/itextchunk/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A piece of text, as split up by `TextFormatter`.

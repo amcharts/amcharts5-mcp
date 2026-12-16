@@ -2,7 +2,7 @@
 title: "IAnnotationPin"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iannotationpin/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 What an annotation is pinned to, so that it moves with it.

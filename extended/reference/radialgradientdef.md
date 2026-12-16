@@ -2,7 +2,7 @@
 title: "RadialGradientDef"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/radialgradientdef/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Coordinates are in the user space of the shape it fills.

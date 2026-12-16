@@ -223,9 +223,8 @@ const forged = {
   // while it draws, after the parse
   "forged-render-error": { files: "column", config: xyConfig({ properties: { plotContainer: { settings: { background: { type: "Rectangle", settings: { fill: { type: "Color", value: "#eee" }, fillOpacity: 1 } } } } } }), expect: "error", toldModel: /hit an error/ },
   "forged-runtime": { config: pieConfig({ data: [{ category: "A", value: 1, type: "fruit" }] }), expect: "error", toldModel: /failed to draw/ },
-  // A Gantt with every key sorted, as Claude's app passes it: "series" before "yAxis".
-  // This and forged-claude-gantt need the library's Gantt fix: until it's pinned they fail,
-  // and show_chart can't be released.
+  // A Gantt with every key sorted, as Claude's app passes it: "series" before "yAxis",
+  // so the tasks are set before their rows. This and forged-claude-gantt must draw.
   "forged-gantt-sorted": { files: "gantt", config: () => sortKeys(savedConfig("gantt")), expect: "drawn" },
   // Dates at midnight UTC, as an assistant writes them, seen in New York: the
   // chart is set to UTC, so chart and table both say 1 January, not 31 December

@@ -2,7 +2,7 @@
 title: "CanvasGraphics"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/canvasgraphics/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 **Deprecated:** Renamed to `SceneGraphics`.

@@ -2,7 +2,7 @@
 title: "ChordNonRibbon"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/chordnonribbon/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Chord diagram with thin lines for links instead of ribbons. All nodes get arcs of the same size, whatever the link values.

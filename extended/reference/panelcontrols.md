@@ -2,7 +2,7 @@
 title: "PanelControls"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/panelcontrols/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Buttons on a `StockChart` panel that move it up or down, expand it and close it.

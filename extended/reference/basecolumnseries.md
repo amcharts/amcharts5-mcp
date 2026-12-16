@@ -2,7 +2,7 @@
 title: "BaseColumnSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/basecolumnseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Base class for column-based series: `ColumnSeries`, `CandlestickSeries`, `OHLCSeries` and `RadarColumnSeries`.

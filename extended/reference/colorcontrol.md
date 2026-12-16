@@ -2,7 +2,7 @@
 title: "ColorControl"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/colorcontrol/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A control with a dropdown for picking a color and, with `useOpacity`, an opacity.

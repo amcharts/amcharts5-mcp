@@ -2,7 +2,7 @@
 title: "StyleControl"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/stylecontrol/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 TypeScript: not exported by name from the package.

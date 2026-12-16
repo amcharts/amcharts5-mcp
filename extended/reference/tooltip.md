@@ -2,7 +2,7 @@
 title: "Tooltip"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/tooltip/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A label in a pointed box that points at an element or a point.

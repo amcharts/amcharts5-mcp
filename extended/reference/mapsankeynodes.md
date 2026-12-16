@@ -2,7 +2,7 @@
 title: "MapSankeyNodes"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/mapsankeynodes/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 The nodes of a `MapSankeySeries`, available as its `nodes`.

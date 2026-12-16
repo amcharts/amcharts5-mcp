@@ -2,7 +2,7 @@
 title: "AnnotationTool"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/annotationtool/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 TypeScript: `am5plugins_exporting.AnnotationTool` (`import type { AnnotationTool } from "@amcharts/amcharts5/plugins/exporting"`)

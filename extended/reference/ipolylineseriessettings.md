@@ -2,7 +2,7 @@
 title: "IPolylineSeriesSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ipolylineseriessettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 ## Inheritance

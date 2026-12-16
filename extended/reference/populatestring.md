@@ -1,7 +1,7 @@
 ---
 title: "populateString"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Populates the curly-bracket placeholders with actual values from a `Sprite`.

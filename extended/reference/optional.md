@@ -2,7 +2,7 @@
 title: "Optional"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/optional/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Defines an optional value that can be of any type or `undefined`.

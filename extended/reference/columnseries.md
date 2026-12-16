@@ -2,7 +2,7 @@
 title: "ColumnSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/columnseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A series that shows values as columns or bars.

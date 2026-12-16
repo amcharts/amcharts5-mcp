@@ -2,7 +2,7 @@
 title: "Ellipse"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/ellipse/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Draws an ellipse centered on its `x` and `y`.

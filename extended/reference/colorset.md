@@ -2,7 +2,7 @@
 title: "ColorSet"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/colorset/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A list of colors that series and other elements take in turn. When the list runs out, it generates more.

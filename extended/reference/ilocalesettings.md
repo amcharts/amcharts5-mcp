@@ -2,7 +2,7 @@
 title: "ILocaleSettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ilocalesettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Defines properties that exist for the locale.

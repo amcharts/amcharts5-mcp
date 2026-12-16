@@ -2,7 +2,7 @@
 title: "SpiralChart"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/spiralchart/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A timeline that winds outward in a spiral, clockwise. It builds the X axis line itself, so the X renderer needs no `points`.

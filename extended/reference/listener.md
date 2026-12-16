@@ -2,7 +2,7 @@
 title: "Listener"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/listener/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A callback queued for a frame, called with the current time in milliseconds.

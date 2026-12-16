@@ -2,7 +2,7 @@
 title: "IResponsiveRule"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iresponsiverule/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A responsive rule: settings for matching elements that apply while the chart's size meets a condition.

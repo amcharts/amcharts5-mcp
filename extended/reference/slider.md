@@ -2,7 +2,7 @@
 title: "Slider"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/slider/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A slider with a single grip, for picking one value from `0` to `1`, which it keeps in `start`.

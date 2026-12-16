@@ -2,7 +2,7 @@
 title: "GraticuleSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/graticuleseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A grid of latitude and longitude lines (a graticule) on a `MapChart`.

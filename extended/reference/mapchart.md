@@ -2,7 +2,7 @@
 title: "MapChart"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/mapchart/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A map: geographic data drawn in a projection, which can be zoomed, panned and rotated. Its series draw polygons, lines and points.

@@ -2,7 +2,7 @@
 title: "GraphicsPaint"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/graphicspaint/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A CSS color string, or a gradient/pattern made by the renderer.

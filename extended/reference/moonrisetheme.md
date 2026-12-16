@@ -2,7 +2,7 @@
 title: "MoonriseTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/moonrisetheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 A theme. Apply it with `root.setThemes([am5themes_Moonrise.new(root)])`.

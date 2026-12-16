@@ -2,7 +2,7 @@
 title: "TemplateStates"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/templatestates/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 The states of a `Template`, by name.

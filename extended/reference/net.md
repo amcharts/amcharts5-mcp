@@ -1,7 +1,7 @@
 ---
 title: "net"
 type: "namespace"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Helpers exported as `am5.net`.

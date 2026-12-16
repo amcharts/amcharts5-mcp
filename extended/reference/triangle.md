@@ -2,7 +2,7 @@
 title: "Triangle"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/triangle/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Draws a triangle pointing up, centered on its `x` and `y`, with its `width` and `height`.

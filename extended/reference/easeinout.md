@@ -1,7 +1,7 @@
 ---
 title: "ease.inOut"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Applies an easing at both ends: it eases in for the first half and out for the second.

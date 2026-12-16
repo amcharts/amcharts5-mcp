@@ -2,7 +2,7 @@
 title: "StockChart"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/stockchart/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 The stock chart: `StockPanel` charts stacked over one date range, with indicators, drawings and series comparison.

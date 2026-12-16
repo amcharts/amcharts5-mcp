@@ -20,6 +20,10 @@ Charts in the chat.
 - **Checks:** `npm run check:chart-page` runs the Worker locally and draws `show_chart`'s charts in Chromium. `npm test` checks every shipped JSON config against `show_chart`'s check. `npm run build:chart-index` builds the chart index from the pinned packages.
 
 ### Changed
+- **amCharts 5.25.3.** The skill, the API reference, the JSON configs, `show_chart`'s page and the versioned CDN links the server gives are for amCharts 5.25.3, with react-native 5.0.10.
+  - 5.25.3 draws a Gantt chart whose tasks are set before their rows, which is how Claude's app passes a `show_chart` config.
+  - 5.25.3 only fixes bugs, so the skill's "New in 5.25.2" list stays. `npm test` lets that list name a release older than the pin; "Latest release covered here" must name the pin.
+  - The CDN links in the docs pages `getting-started` and `ai` are for 5.25.3.
 - **Usage counts are on** on the hosted server: connections and tool calls, by endpoint, tool, result and kind of app. Nothing an app sends is counted. README's "Privacy" section describes them and the charts.
 
 ### Removed

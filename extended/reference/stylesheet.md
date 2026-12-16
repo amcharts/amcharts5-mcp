@@ -2,7 +2,7 @@
 title: "StyleSheet"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/stylesheet/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Defines a class for an entire CSS style sheet.

@@ -1,7 +1,7 @@
 ---
 title: "getTagValueFromObject"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 ## Import

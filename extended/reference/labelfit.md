@@ -2,7 +2,7 @@
 title: "LabelFit"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/labelfit/"
-generatedFrom: "@amcharts/amcharts5@5.25.2"
+generatedFrom: "@amcharts/amcharts5@5.25.3"
 ---
 
 Keeps the labels its owner hid for not fitting, with the box and place they had, and tells when one would fit again.
