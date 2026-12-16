@@ -31,7 +31,7 @@ export function registerShowChart(server, registerTool, chart) {
       inputSchema: {
         config: z.record(z.string(), z.any()).describe("The amCharts 5 JSON config: an object with a top-level \"type\" (XYChart, PieChart, MapChart, Gantt, Sankey, Treemap…)."),
         title: z.string().max(200).optional().describe("A short title shown above the chart."),
-        chartOnly: z.boolean().optional().describe("true leaves out the values table and the Chart Maker button under the chart. Set it only when the person asks for the chart alone."),
+        chartOnly: z.boolean().optional().describe("true leaves out the controls under the chart: the values table, Save image and the Chart Maker button. Set it only when the person asks for the chart alone."),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       _meta: {
@@ -64,7 +64,7 @@ export function registerShowChart(server, registerTool, chart) {
       const what = `${check.chartType}${check.geodata.length ? ` (${check.geodata.map((g) => g.replace(/^geodata\//, "").replace(/\.js$/, "")).join(", ")})` : ""}`;
       const warnings = check.warnings.length ? `\n\nThe parser ignores these; fix them if they matter:\n- ${check.warnings.join("\n- ")}` : "";
       return {
-        content: [{ type: "text", text: `The config passed the check: ${what}${title ? `, "${title}"` : ""}. A chat app that shows tool pages draws it for the person${chartOnly ? ", without the values table and the Chart Maker button" : ". Under the chart, the person can open a table of its values, and a button opens the chart in Chart Maker (live.amcharts.com) to edit, save or publish it"}. If it fails to draw there, the app tells you with the person's next message.${warnings}` }],
+        content: [{ type: "text", text: `The config passed the check: ${what}${title ? `, "${title}"` : ""}. A chat app that shows tool pages draws it for the person${chartOnly ? ", without the values table, Save image and the Chart Maker button" : ". Under the chart, the person can open a table of its values, save the chart as an SVG or PNG image (in apps that save files, such as Claude), and open it in Chart Maker (live.amcharts.com) to edit, save or publish it"}. If it fails to draw there, the app tells you with the person's next message.${warnings}` }],
         structuredContent: { checked: true, chartType: check.chartType, warnings: check.warnings.length },
         _meta: meta,
       };

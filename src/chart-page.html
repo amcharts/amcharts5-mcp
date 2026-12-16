@@ -20,6 +20,8 @@
   #bar button { font: inherit; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   #bar button:hover, #bar button:focus-visible { color: var(--fg); }
   #note { color: var(--muted); margin-right: auto; }
+  #save { color: var(--muted); }
+  #save button { margin-left: 4px; }
   #tables { margin: 6px 4px 0; }
   .caption { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .tablewrap { overflow-x: auto; max-height: 320px; overflow-y: auto; margin-top: 4px; }
@@ -38,6 +40,7 @@
   <div id="bar" hidden>
     <span id="note"></span>
     <button id="values" type="button" aria-expanded="false" aria-controls="tables" hidden>Show values</button>
+    <span id="save" hidden>Save image: <button id="svg" type="button" aria-label="Save the chart as an SVG image">SVG</button> <button id="png" type="button" aria-label="Save the chart as a PNG image">PNG</button></span>
     <button id="open" type="button" hidden>Open in Chart Maker</button>
   </div>
   <div id="tables" hidden></div>
@@ -53,10 +56,13 @@
   var host = {};         // the app's context: theme, sizes
   var drawn = false;
   var bridge = "mcp";     // "openai": only ChatGPT's older window.openai
+  var canDownload = false; // the app saves files the page sends (ui/download-file)
+  var chartAlone = false;  // the person asked for the chart without the controls
+  var cdnBase = "";
   // The page's own elements, taken before a config's HTML can add others with
   // the same ids
   var ui = {};
-  ["wrap", "title", "chart", "status", "bar", "note", "values", "open", "tables"].forEach(function (id) { ui[id] = document.getElementById(id); });
+  ["wrap", "title", "chart", "status", "bar", "note", "values", "save", "svg", "png", "open", "tables"].forEach(function (id) { ui[id] = document.getElementById(id); });
 
   function post(message) { window.parent.postMessage(message, "*"); }
   function request(method, params, timeout) {
@@ -391,6 +397,55 @@
       ui.open.onclick = function () { openChartMaker(url); };
     });
   }
+  // --- Save image: the app saves the file (ui/download-file), after asking
+  // the person; the page itself can't download from its sandbox ---
+  function showSave() {
+    if (!canDownload || !rendered || chartAlone || bridge !== "mcp") return;
+    ui.save.hidden = false;
+    ui.bar.hidden = false;
+    reportSize();
+  }
+  function fileName() {
+    var t = String((input && input.title) || "").replace(/[\x00-\x1f\\\/%:"*<>|~?#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    return t || "chart";
+  }
+  var saving = false, exportingLoaded = null;
+  function saveImage(format) {
+    if (saving || !rendered || !root) return;
+    saving = true;
+    linkNote("Preparing the image…");
+    var exporting = null;
+    // The exporting plugin loads only when someone saves, so the first drawing doesn't wait for it
+    exportingLoaded = exportingLoaded || load(cdnBase + "plugins/exporting.js");
+    exportingLoaded.then(function () {
+      // A drawing in a new theme finishes first
+      return redrawing;
+    }).then(function () {
+      // The chat's background, so a dark chart isn't light text on a transparent image
+      exporting = am5plugins_exporting.Exporting.new(root, { backgroundColor: am5.color(renderedDark ? 0x262624 : 0xffffff), backgroundOpacity: 1 });
+      return format === "svg" ? exporting.getSVG() : exporting.exportImage("png");
+    }).then(function (data) {
+      var file = { uri: "file:///" + fileName() + "." + format, mimeType: format === "svg" ? "image/svg+xml" : "image/png" };
+      if (format === "svg") file.text = data;
+      else file.blob = String(data).replace(/^data:[^,]*,/, "");
+      linkNote("");
+      // The app asks the person first, with no time limit
+      return request("ui/download-file", { contents: [{ type: "resource", resource: file }] }, 600000);
+    }).then(function (res) {
+      if (res && res.isError) linkNote("The image wasn't saved.");
+    }, function (e) {
+      var why = e && e.message ? e.message : String(e);
+      if (e && e.loadFailed) exportingLoaded = null;
+      // After a timeout the app's dialog may still be open and work
+      linkNote(/timed out$/.test(why) ? "" : "The image couldn't be saved: " + why);
+    }).then(function () {
+      saving = false;
+      if (exporting) exporting.dispose();
+    });
+  }
+  ui.svg.onclick = function () { saveImage("svg"); };
+  ui.png.onclick = function () { saveImage("png"); };
+
   function render() {
     if (root) root.dispose();
     root = am5.Root.new(ui.chart);
@@ -410,7 +465,7 @@
     var config = input.config;
     if (typeof config === "string") { try { config = JSON.parse(config); } catch (e) { config = null; } }
     // The chart alone, without the values and the Chart Maker button, when the person asks
-    var chartOnly = input.chartOnly === true;
+    var chartOnly = chartAlone = input.chartOnly === true;
     if (input.title) { var h = ui.title; h.textContent = input.title; h.hidden = false; }
     if (result.isError || !am.drawable || !config || typeof config !== "object") {
       setStatus("The chart wasn't drawn: the config has errors. The assistant has the list and can fix them.", true, am.errors || []);
@@ -430,7 +485,7 @@
       var tasks = Math.max.apply(null, [0].concat(tablesOf(config).map(function (t) { return t.length; })));
       ui.chart.style.height = Math.min(900, Math.max(420, 170 + tasks * 58)) + "px";
     }
-    var base = am.cdnBase;
+    var base = cdnBase = am.cdnBase;
     var files = ["index.js", "plugins/json.js"].concat(am.files || []).map(function (f) { return base + f; })
       .concat((am.geodata || []).map(function (f) { return am.geodataBase + f.replace(/^geodata\//, ""); }))
       .concat(["themes/Animated.js", "themes/ResponsiveMax.js", "themes/Dark.js"].map(function (f) { return base + f; }));
@@ -453,6 +508,7 @@
           ui.open.hidden = false;
           linkConfig = config;
           linkForTheme();
+          showSave();
         }
         reportSize();
       })
@@ -499,6 +555,8 @@
   }, 15000).then(function (res) {
     if (bridge === "openai") return;
     initialized = true;
+    canDownload = !!(res && res.hostCapabilities && res.hostCapabilities.downloadFile);
+    showSave();
     applyHost((res && res.hostContext) || {});
     notify("ui/notifications/initialized", {});
   }).catch(function () {

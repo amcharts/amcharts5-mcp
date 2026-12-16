@@ -12,7 +12,7 @@
 // Needs Chromium for Playwright once: npx playwright install chromium
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -78,9 +78,9 @@ try {
 
   // The chart alone: the answer says the controls are left out; otherwise it names them
   const alone = await client.callTool({ name: "show_chart", arguments: { config: configOf("pie-chart"), chartOnly: true } });
-  ok(!alone.isError && /without the values table and the Chart Maker button/.test(alone.content?.[0]?.text), `chartOnly: the answer doesn't say the controls are left out: ${alone.content?.[0]?.text}`);
+  ok(!alone.isError && /without the values table, Save image and the Chart Maker button/.test(alone.content?.[0]?.text), `chartOnly: the answer doesn't say the controls are left out: ${alone.content?.[0]?.text}`);
   const withControls = calls.pie.result;
-  ok(/table of its values/.test(withControls.content?.[0]?.text) && /Chart Maker/.test(withControls.content?.[0]?.text), "the answer doesn't name the values table and Chart Maker");
+  ok(/table of its values/.test(withControls.content?.[0]?.text) && /SVG or PNG image/.test(withControls.content?.[0]?.text) && /Chart Maker/.test(withControls.content?.[0]?.text), "the answer doesn't name the values table, Save image and Chart Maker");
 
   // 4. A broken config is refused with what to fix, and gets no files to load
   const bad = await client.callTool({ name: "show_chart", arguments: { config: { type: "PieChart", properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c", valueFeld: "v" }, properties: { data: [{ c: "A", v: 1 }] } }] } } } });
@@ -162,11 +162,11 @@ window.openai.setWidgetState = function (s) { parent.postMessage("widgetState:" 
   return framed.replace("<script>", script);
 }
 
-function hostHtml(theme, width, refuseInitialize) {
+function hostHtml(theme, width, refuseInitialize, noDownloads) {
   return `<!DOCTYPE html><html><body style="margin:0;background:${theme === "dark" ? "#1e1e1e" : "#fff"}">
 <iframe id="app" sandbox="allow-scripts" style="border:0;width:${width}px;height:600px"></iframe>
 <script>
-window.log = []; window.sizes = []; window.links = []; window.pwned = []; window.context = []; window.external = [];
+window.log = []; window.sizes = []; window.links = []; window.pwned = []; window.context = []; window.external = []; window.downloads = [];
 const frame = document.getElementById("app");
 window.addEventListener("message", (e) => {
   if (e.source !== frame.contentWindow) return;
@@ -181,7 +181,7 @@ window.addEventListener("message", (e) => {
   const reply = (result) => frame.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, result }, "*");
   if (m.method === "ui/initialize") {
     if (${!!refuseInitialize}) frame.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, error: { code: -32601, message: "Method not found" } }, "*");
-    else reply({ protocolVersion: "2026-01-26", hostInfo: { name: "fake-host", version: "1" }, hostCapabilities: { openLinks: {}, updateModelContext: { text: {} } },
+    else reply({ protocolVersion: "2026-01-26", hostInfo: { name: "fake-host", version: "1" }, hostCapabilities: Object.assign({ openLinks: {}, updateModelContext: { text: {} } }, ${noDownloads ? '{}' : '{ downloadFile: {} }'}),
       hostContext: { theme: "${theme}", displayMode: "inline", containerDimensions: { width: ${width}, maxHeight: 2000 } } });
   }
   else if (m.method === "ui/notifications/initialized") {
@@ -191,6 +191,7 @@ window.addEventListener("message", (e) => {
   else if (m.method === "ui/notifications/size-changed") { window.sizes.push(m.params.height); frame.style.height = m.params.height + "px"; }
   else if (m.method === "ui/open-link") { window.links.push(m.params.url); reply({}); }
   else if (m.method === "ui/update-model-context") { window.context.push(JSON.stringify(m.params)); reply({}); }
+  else if (m.method === "ui/download-file") { window.downloads.push(m.params); reply({}); }
 });
 </script></body></html>`;
 }
@@ -251,9 +252,11 @@ const runs = cases.map((c) => ({ name: c, theme: "light", width: 720 }))
   // A library file that never arrives
   .concat([{ name: "column", theme: "light", width: 720, hang: "xy.js" }])
   .concat([
-    { name: "sankey", theme: "dark", width: 720 },
-    { name: "gantt", theme: "light", width: 380 },
-    { name: "map", theme: "dark", width: 380 },
+    { name: "sankey", theme: "dark", width: 720, save: true },
+    { name: "gantt", theme: "light", width: 380, save: true },
+    { name: "map", theme: "dark", width: 380, save: true },
+    // An app that doesn't save files: no Save image
+    { name: "pie", theme: "light", width: 720, noDownloads: true },
     { name: "inj-root", theme: "light", width: 720, control: "trusted" },
     { name: "pie", theme: "light", width: 720, osDark: true },
     { name: "pie", theme: "light", width: 720, openai: true },
@@ -279,8 +282,8 @@ for (const run of runs) {
     ? { arguments: { config: typeof run.forged.config === "function" ? run.forged.config() : run.forged.config, title: run.name }, result: resultOf(run.forged.files || "pie") }
     : structuredClone(calls[run.name]);
   if (run.chartOnly) saved.arguments = { ...saved.arguments, chartOnly: true };
-  const tag = run.switchTo ? `-to-${run.switchTo}` : run.chartOnly ? "-chartonly" : run.hang ? "-hang" : run.control ? `-${run.control}` : run.openai ? "-openai" : run.osDark ? "-osdark" : "";
-  const label = `${run.switchTo ? `turned ${run.switchTo}: ` : ""}${run.chartOnly ? "chart only: " : ""}${run.hang ? `${run.hang} hangs: ` : ""}${run.control ? `CONTROL (${run.control}) ` : ""}${run.openai ? "window.openai " : ""}${run.osDark ? "dark OS " : ""}${run.name} ${run.theme} ${run.width}px`;
+  const tag = run.switchTo ? `-to-${run.switchTo}` : run.noDownloads ? "-nodownloads" : run.chartOnly ? "-chartonly" : run.hang ? "-hang" : run.control ? `-${run.control}` : run.openai ? "-openai" : run.osDark ? "-osdark" : "";
+  const label = `${run.noDownloads ? "no downloads: " : ""}${run.switchTo ? `turned ${run.switchTo}: ` : ""}${run.chartOnly ? "chart only: " : ""}${run.hang ? `${run.hang} hangs: ` : ""}${run.control ? `CONTROL (${run.control}) ` : ""}${run.openai ? "window.openai " : ""}${run.osDark ? "dark OS " : ""}${run.name} ${run.theme} ${run.width}px`;
   const runContext = run.forged?.timezone ? await browser.newContext({ timezoneId: run.forged.timezone }) : context;
   const page = await runContext.newPage();
   await page.setViewportSize({ width: run.width + 20, height: 900 });
@@ -295,7 +298,7 @@ for (const run of runs) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("popup", (p) => errors.push("popup " + p.url()));
   if (run.hang) await page.route((u) => u.href.endsWith("/" + run.hang), () => {});
-  await page.setContent(hostHtml(run.theme, run.width, run.openai));
+  await page.setContent(hostHtml(run.theme, run.width, run.openai, run.noDownloads));
   const html = run.control === "trusted" ? framedTrusted : run.control === "unguarded" ? framedUnguarded : run.control === "unlimited" ? unlimited : run.forged?.noHostCsp ? PAGE : run.openai ? framedOpenai(saved) : framed;
   await page.evaluate(([input, result, html]) => {
     window.toolInput = input; window.toolResult = result;
@@ -326,6 +329,7 @@ for (const run of runs) {
     bar: !document.querySelector("#wrap > #bar").hidden,
     openButton: !document.querySelector("#wrap > #bar > #open").hidden,
     valuesButton: !document.querySelector("#wrap > #bar > #values").hidden,
+    saveShown: !document.querySelector("#wrap > #bar > #save").hidden,
     tablesFolded: document.querySelector("#wrap > #tables").hidden,
     tables: [...document.querySelectorAll("#wrap > #tables .caption")].map((s) => s.textContent),
     tableText: document.querySelector("#wrap > #tables").textContent,
@@ -365,6 +369,16 @@ for (const run of runs) {
     await page.screenshot({ path: join(out, `${run.name}-${run.theme}-${run.width}${tag}-folded.png`), fullPage: true });
     await frame.click("#wrap > #bar > #values"); await page.waitForTimeout(300);
     unfolded = await frame.evaluate(() => ({ shown: !document.querySelector("#wrap > #tables").hidden, label: document.querySelector("#wrap > #bar > #values").textContent, expanded: document.querySelector("#wrap > #bar > #values").getAttribute("aria-expanded") }));
+  }
+  // "Save image": SVG, then PNG; the host gets each file
+  let saved2 = [];
+  if (run.save && state.saveShown && !frame.isDetached() && frame.url() === "about:srcdoc") {
+    for (const [i, id] of [[1, "svg"], [2, "png"]]) {
+      await frame.click(`#wrap > #bar > #save > #${id}`);
+      await page.waitForFunction((n) => window.downloads.length >= n, i, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(300);
+    }
+    saved2 = await page.evaluate(() => window.downloads);
   }
   const navigated = frame.isDetached() || frame.url() !== "about:srcdoc";
   const noteAfter = navigated ? "" : await frame.evaluate(() => document.querySelector("#wrap > #bar > #note").textContent);
@@ -410,6 +424,20 @@ for (const run of runs) {
       if (!unfolded || !unfolded.shown || unfolded.label !== "Hide values" || unfolded.expanded !== "true") fail(`${label}: "Show values" didn't open them (${JSON.stringify(unfolded)})`);
     }
     if (state.drawn && !state.openButton) fail(`${label}: no Chart Maker button`);
+    const wantSave = state.drawn && !run.openai && !run.noDownloads;
+    if (state.saveShown !== wantSave) fail(`${label}: Save image is ${state.saveShown ? "shown" : "hidden"}`);
+  }
+  if (run.chartOnly && state.saveShown) fail(`${label}: the chart-only page shows Save image`);
+  if (run.save) {
+    const [svg, png] = saved2.map((d) => d && d.contents && d.contents[0] && d.contents[0].resource);
+    // The title without the characters file names can't have: "Chart: sankey" saves as "Chart sankey"
+    const name = `Chart ${run.name}`;
+    if (!svg || svg.mimeType !== "image/svg+xml" || svg.uri !== `file:///${name}.svg` || !/^<svg[\s>]/.test(svg.text || "") || (svg.text || "").length < 2000) fail(`${label}: no SVG saved (${JSON.stringify(svg || null).slice(0, 160)})`);
+    const bytes = png && png.blob ? Buffer.from(png.blob, "base64") : Buffer.alloc(0);
+    if (!png || png.mimeType !== "image/png" || png.uri !== `file:///${name}.png` || bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a") fail(`${label}: no PNG saved (${JSON.stringify(png ? { uri: png.uri, mimeType: png.mimeType, blob: (png.blob || "").slice(0, 20) } : null)})`);
+    if (svg && svg.text) writeFileSync(join(out, `${run.name}-${run.theme}-${run.width}-saved.svg`), svg.text);
+    if (bytes.length) writeFileSync(join(out, `${run.name}-${run.theme}-${run.width}-saved.png`), bytes);
+    if (svg && png) console.log(`  saved: ${svg.uri.slice(8)} (${svg.text.length} characters), ${png.uri.slice(8)} (${bytes.length} bytes, ${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)})`);
   }
   if (DATE_TABLES.has(run.name) && !/\d{4}-\d{2}-\d{2}/.test(state.tableText)) fail(`${label}: no dates in the table`);
   for (const t of run.forged?.tableHas || []) if (!state.tableText.includes(t)) fail(`${label}: the table lacks "${t}"`);

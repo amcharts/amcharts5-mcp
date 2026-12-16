@@ -226,7 +226,7 @@ npm start
 | `get_example` | Get the full code for a specific example, by its path or its amcharts.com demo address |
 | `get_api_reference` | Get the API reference for a class, interface or function — settings with their defaults, events, inheritance and the import line |
 | `list_geodata` | Find map (geodata) files — world, continents, countries, regional packs and the per-Congress US congressional district packs — with each file's CDN path (and its jsDelivr or unpkg address, for pages limited to npm CDNs), script global and ES import |
-| `show_chart` | Draw a chart of your data in the chat, from an amCharts JSON config, in apps that show tool pages (Claude, ChatGPT). Under the chart: a folded table of its values and a link that opens it in Chart Maker to edit, save or publish |
+| `show_chart` | Draw a chart of your data in the chat, from an amCharts JSON config, in apps that show tool pages (Claude, ChatGPT). Under the chart: a folded table of its values, Save image (SVG or PNG, in apps that save files, such as Claude) and a link that opens it in Chart Maker to edit, save or publish |
 
 ## Example Usage
 
@@ -269,7 +269,7 @@ Neither the hosted server nor the npm package needs an account or asks for perso
 
 - **Hosted server** (`https://mcp.amcharts.com/mcp`):
   - **What your AI app sends:** a search phrase, a chart type, a doc path, and for `show_chart` the chart's config with the data to draw. These are used only to build the answer, and are not logged or stored.
-  - **Charts in the chat:** `show_chart`'s page runs inside your AI app and loads amCharts from `cdn.amcharts.com`. Its "Open in Chart Maker" button puts the chart's config, with its data, into the link it opens on `live.amcharts.com`; nothing is sent until you click it.
+  - **Charts in the chat:** `show_chart`'s page runs inside your AI app and loads amCharts from `cdn.amcharts.com`. Its "Open in Chart Maker" button puts the chart's config, with its data, into the link it opens on `live.amcharts.com`; nothing is sent until you click it. "Save image" makes the SVG or PNG in the page and hands it to your AI app, which asks you before saving it; it sends nothing to amCharts.
   - **Usage counts:** the server counts connections and tool calls in Cloudflare's Workers Analytics Engine: the endpoint, the tool, whether the call succeeded (on `/mcp`; on the legacy `/sse` only that it was received), and the kind of app (Claude, ChatGPT, Cursor, VS Code or other). Each value comes from a fixed list. Nothing your AI app sends is counted or kept: no search phrase, chart, data, app name, IP address or session ID.
   - **Sessions:** `/mcp` has no sessions and keeps no request content. The older `/sse` endpoint keeps a small session record, without the messages or tool arguments your AI app sends, and deletes it 24 hours after the session's last request.
   - **Logs:** Workers invocation logs are off, so the server doesn't log every request. It runs on Cloudflare Workers, and Cloudflare processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, full URL and request ID, but not its body or tool arguments.
