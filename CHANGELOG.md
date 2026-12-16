@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
-## [1.14.0] - Unreleased
+## [1.14.0] - 2026-12-16
 
 ### Added
 - **Save image under a chart in the chat.** `show_chart`'s page offers the chart as an SVG or PNG image, in apps that save files for the page (`ui/download-file`), such as Claude, which asks the person before saving. The image has a white or dark background to match the chat, so a dark chart stays readable. The exporting plugin loads from the CDN only on a click. In apps that don't save files for the page, the control stays hidden, and Chart Maker's own export is the way to save.
