@@ -41,7 +41,7 @@ const check = process.argv.includes("--check");
 
 // The plugin has its own version, not the server's: raise it when one of the
 // handwritten files or the manifest changes, and only then publish the plugin.
-const PLUGIN_VERSION = "2.0.2";
+const PLUGIN_VERSION = "2.1.0";
 
 // The handwritten files together. In test scans the directory refused 455 kB
 // of text and held a file of 42 kB; short is also what the skill is for.

@@ -2,10 +2,11 @@
   "displayName": "amCharts 5",
   "shortDescription": "JavaScript charts and maps",
   "developerName": "amCharts",
-  "longDescription": "amCharts 5 is a JavaScript and TypeScript library for interactive charts and maps: XY, pie, maps, stock, Gantt, Sankey and other flow charts, treemaps, radar, timelines and more. This plugin gives the assistant the library's current reference material, so it writes amCharts 5 code instead of guessing from older versions such as amCharts 4.\n\nWhat the assistant can look up:\n- the core rules every chart needs (root, themes, colors, data, disposal) and a reference for each chart family;\n- 160+ documentation pages and 1,300+ API reference pages, with each setting's default value where it has one;\n- 690+ working examples, each a complete chart to start from;\n- 670+ map files (world, continents, countries, regions, US counties and congressional districts) with each file's CDN path and import.\n\nThe plugin's short skill tells the assistant when to use amCharts, what to look up for each task and the rules every chart needs. The reference material stays on the amCharts server, so it is current without a plugin update.\n\nTypical requests: \"Make a Sankey diagram of this data with amCharts\", \"Add a date axis with zoom to my chart\", \"Show US states colored by value\", \"Why does my amCharts legend not show?\"\n\nAll tools are read-only and return text. No account, API key or setup is needed.",
+  "longDescription": "amCharts 5 is a JavaScript and TypeScript library for interactive charts and maps: XY, pie, maps, stock, Gantt, Sankey and other flow charts, treemaps, radar, timelines and more. This plugin gives the assistant the library's current reference material, so it writes amCharts 5 code instead of guessing from older versions such as amCharts 4.\n\nWhat the assistant can look up:\n- the core rules every chart needs (root, themes, colors, data, disposal) and a reference for each chart family;\n- 340+ documentation pages and 1,400+ API reference pages, with each setting's default value where it has one;\n- 890+ working examples, each a complete chart to start from;\n- 670+ map files (world, continents, countries, regions, US counties and congressional districts) with each file's CDN path and import.\n\nThe plugin's short skill tells the assistant when to use amCharts, what to look up for each task and the rules every chart needs. The reference material stays on the amCharts server, so it is current without a plugin update.\n\nAsk to see your data, and the assistant draws the chart right in the chat with amCharts, with a table of its values and a button that opens it in Chart Maker, amCharts' online editor, to change, save or publish it.\n\nTypical requests: \"Make a Sankey diagram of this data with amCharts\", \"Add a date axis with zoom to my chart\", \"Show US states colored by value\", \"Why does my amCharts legend not show?\"\n\nAll tools are read-only. No account, API key or setup is needed.",
   "category": "Developer Tools",
   "capabilities": [
     "Writes amCharts 5 chart and map code that follows the library's current API",
+    "Draws a chart of your data right in the chat, with a table of its values and a button to open it in Chart Maker",
     "Looks up the reference for any chart type: XY, pie, map, stock, Gantt, flow, hierarchy, radar, timeline",
     "Finds and returns complete working examples to start from",
     "Looks up exact setting names and default values in the API reference",
@@ -17,7 +18,7 @@
   "privacyPolicyURL": "https://www.amcharts.com/privacy-policy/",
   "termsOfServiceURL": "https://www.amcharts.com/terms-conditions/",
   "defaultPrompt": [
-    "Using amCharts 5, make a pie chart of these values: Apples 40, Pears 35, Plums 25.",
+    "Draw an amCharts Gantt chart here in the chat: Design Jan 5-16, Build Jan 19-Feb 6, Test Feb 9-20.",
     "Show me a working amCharts 5 Sankey diagram example I can start from.",
     "Which amCharts 5 map file has the regions of France, and how do I import it?"
   ],
@@ -25,16 +26,16 @@
     "test_cases": {
       "positive": [
         {
+          "description": "Draw a chart in the chat",
+          "prompt": "Using amCharts 5, show this budget as a Sankey diagram here in the chat: Budget to Salaries 50, Budget to Rent 20, Budget to Marketing 30.",
+          "tools_triggered": "list_examples, get_example, show_chart",
+          "expected_behavior": "Calls show_chart with an amCharts JSON config for a Sankey diagram whose three links carry 50, 20 and 30. The chart appears in the chat, with a folded table of its values and an \"Open in Chart Maker\" button under it."
+        },
+        {
           "description": "Build a pie chart page from given values",
           "prompt": "Using amCharts 5, make a pie chart of these values: Apples 40, Pears 35, Plums 25. Put the complete HTML page in a code block.",
           "tools_triggered": "get_quick_start",
           "expected_behavior": "Returns one complete HTML page that loads amCharts 5 from cdn.amcharts.com and builds an am5percent.PieChart with a PieSeries holding the three values; opened in a browser it shows the pie with labels and tooltips."
-        },
-        {
-          "description": "Build a column chart with a cursor",
-          "prompt": "Using amCharts 5, make a column chart of the GDP of the five largest economies, with each column in a different color and a cursor. Put the complete HTML page in a code block.",
-          "tools_triggered": "get_quick_start, search_all, get_section",
-          "expected_behavior": "Returns a complete HTML page with an am5xy.XYChart, a category X axis, a value Y axis, a ColumnSeries whose columns each get their own color, and an am5xy.XYCursor; hovering a column shows its tooltip."
         },
         {
           "description": "Build a rotating globe with lines between cities",
@@ -73,6 +74,6 @@
     "demo_recording_url": "https://drive.google.com/file/d/1cNVv96IurF51xnC3CxDe0wbnxKTiHfbj/view?usp=sharing"
   },
   "publication": {
-    "release_notes": "2.0.0: A short skill replaces the full copy the plugin carried. It has the assistant look up the documentation, examples and API reference on the amCharts server, so less is loaded into each conversation and the guidance stays current without a plugin update."
+    "release_notes": "2.1.0: The assistant can draw a chart of your data right in the chat with amCharts, with a table of its values and a button that opens it in Chart Maker to change, save or publish it. The listing's counts are current."
   }
 }

@@ -11,6 +11,7 @@ description: >
   amCharts in React, Vue, Angular, Svelte or React Native apps. Also use it when
   the user asks for a chart type that amCharts supports without naming a library,
   if amCharts is already in the project or was discussed in the conversation.
+  Also use it when the user wants a chart of their data drawn right in the chat.
 metadata:
   author: amCharts
   category: code
@@ -53,6 +54,16 @@ For what applies to every chart type, call get_core_reference. It returns the ma
 | A chart written as JSON instead of code | json |
 
 If the chart type is unclear, start with xy.
+
+## A chart in the chat
+
+When the user wants to see their data as a chart in the conversation, not code for their own page or app, draw it with show_chart:
+
+1. Start from a JSON example: list_examples with json lists them, and get_example returns one. The json reference from get_chart_reference has the rules.
+2. Put the user's data into it. Copy their numbers exactly: they can check them in a table under the chart.
+3. Call show_chart. The server checks the chart first and says what to fix. Fix it and call show_chart again.
+
+The chart appears only in chat apps that show tool pages. In a code editor nobody sees it: write code there instead.
 
 ## Rules for every chart
 
