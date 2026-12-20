@@ -107,6 +107,8 @@ const broken = [
   ["a bare hex color in gradient stops", gradient([{ color: "#ff0000" }, { color: "#0000ff" }]), "is read as a ref"],
   ["a heat rule without __parse", heatMap({}), 'add "__parse": true to the rule'],
   ["a heat rule with __parse false", heatMap({ __parse: false }), 'add "__parse": true to the rule'],
+  ["a heat rule that is null", (() => { const c = heatMap({ __parse: true }); c.refs[1].s.settings.heatRules = [null]; return c; })(), "a heat rule is an object"],
+  ["heatRules as one object, not a list", (() => { const c = heatMap({ __parse: true }); c.refs[1].s.settings.heatRules = c.refs[1].s.settings.heatRules[0]; return c; })(), '"heatRules" is a list of rules'],
 ];
 for (const [label, config, want] of broken) {
   const r = checkConfig(config, index);

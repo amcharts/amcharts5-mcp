@@ -346,9 +346,12 @@ export function checkConfig(config, index) {
       }
       // A heat rule is a plain object: without "__parse": true the parser leaves its
       // "target" a string and its colors unread, and the chart throws
-      if (key === "heatRules" && Array.isArray(v)) {
+      if (key === "heatRules" && !(typeof v === "string" && v.startsWith("#"))) {
+        if (!Array.isArray(v)) { say(errors, at, `"heatRules" is a list of rules: [{"target": …, "dataField": …, "key": …, "__parse": true}].`); continue; }
         v.forEach((rule, i) => {
-          if (isObject(rule) && rule.__parse !== true) say(errors, `${at}[${i}]`, `the parser doesn't read inside a plain object, so this heat rule's "target"${own(rule, "min") || own(rule, "max") ? `, "min" and "max"` : ""} stay as written and the chart fails: add "__parse": true to the rule.`);
+          if (typeof rule === "string" && rule.startsWith("#")) value(rule, `${at}[${i}]`, usable);
+          else if (!isObject(rule)) say(errors, `${at}[${i}]`, `a heat rule is an object: {"target": …, "dataField": …, "key": …, "__parse": true}.`);
+          else if (rule.__parse !== true) say(errors, `${at}[${i}]`, `the parser doesn't read inside a heat rule without "__parse": true, so its "target" stays text and the chart fails: add "__parse": true to the rule.`);
           else value(rule, `${at}[${i}]`, usable);
         });
         continue;
