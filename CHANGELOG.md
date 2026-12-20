@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.14.1] - Unreleased
+
+### Fixed
+- **`show_chart`'s check refuses a heat rule without `"__parse": true`.** Without it the parser leaves the rule's target and colors unread, and the chart failed in the chat. The assistant is now told to add it.
+
 ## [1.14.0] - 2026-12-16
 
 ### Added

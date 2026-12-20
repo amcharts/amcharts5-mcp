@@ -49,6 +49,15 @@ const gantt = (taskId = "b") => ({
   },
   refs: [{ rows: [{ id: "a", name: "Design" }, { id: "b", name: "Build" }] }],
 });
+// A world map whose heat rule targets a template from an earlier refs group
+const heatMap = (rule) => ({
+  type: "MapChart",
+  refs: [
+    { t: { type: "Template", settings: {} } },
+    { s: { type: "MapPolygonSeries", settings: { geoJSON: "am5geodata_worldLow", valueField: "value", heatRules: [Object.assign({ target: "#t", dataField: "value", key: "fill", min: { type: "Color", value: "#ffffff" }, max: { type: "Color", value: "#000000" } }, rule)] }, properties: { data: [{ id: "FR", value: 1 }] } } },
+  ],
+  properties: { series: ["#s"] },
+});
 // A pie whose background has a gradient with these stops
 const gradient = (stops) => ({ type: "PieChart", settings: { background: { type: "Rectangle", settings: { fillGradient: { type: "LinearGradient", settings: { stops } } } } }, properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } }] } });
 const broken = [
@@ -96,6 +105,8 @@ const broken = [
   ["a background picture in HTML from elsewhere", { type: "PieChart", children: [{ type: "Label", settings: { html: '<div style="background:url(//evil.example/bg.png)">x</div>' } }] }, "pictures only from cdn.amcharts.com"],
   ["plugins not an array", { type: "PieChart", plugins: { type: "SliceGrouper" } }, "\"plugins\" is an array"],
   ["a bare hex color in gradient stops", gradient([{ color: "#ff0000" }, { color: "#0000ff" }]), "is read as a ref"],
+  ["a heat rule without __parse", heatMap({}), 'add "__parse": true to the rule'],
+  ["a heat rule with __parse false", heatMap({ __parse: false }), 'add "__parse": true to the rule'],
 ];
 for (const [label, config, want] of broken) {
   const r = checkConfig(config, index);
@@ -129,6 +140,7 @@ const valid = [
   ["map points with GeoJSON geometry in their rows", { type: "MapChart", properties: { series: [{ type: "MapPointSeries", properties: { data: [{ title: "Paris", geometry: { type: "Point", coordinates: [2.35, 48.85] } }] } }] } }],
   ["a plain object marked __parse false, with a type in it", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { __parse: false, a: { type: "fruit" } }; return c; })()],
   ["a plugin, with a ref to the chart's series", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], properties: { series: ["#s"] }, plugins: [{ type: "SliceGrouper", settings: { series: "#s", threshold: 5 } }] }],
+  ["a heat rule with __parse true", heatMap({ __parse: true })],
   ["gradient stops with Color objects", gradient([{ color: { type: "Color", value: "#ff0000" } }, { color: { type: "Color", value: "#0000ff" }, opacity: 0.5 }])],
   ["HTML text that begins with an address", { type: "PieChart", children: [{ type: "Label", settings: { html: "https://example.com is where the data comes from" } }] }],
   ["a picture from cdn.amcharts.com, and a link in HTML", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://cdn.amcharts.com/images/logo.png" } }, { type: "Label", settings: { html: '<a href="https://example.com/">source</a>' } }] }],

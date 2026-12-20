@@ -344,6 +344,15 @@ export function checkConfig(config, index) {
         });
         continue;
       }
+      // A heat rule is a plain object: without "__parse": true the parser leaves its
+      // "target" a string and its colors unread, and the chart throws
+      if (key === "heatRules" && Array.isArray(v)) {
+        v.forEach((rule, i) => {
+          if (isObject(rule) && rule.__parse !== true) say(errors, `${at}[${i}]`, `the parser doesn't read inside a plain object, so this heat rule's "target"${own(rule, "min") || own(rule, "max") ? `, "min" and "max"` : ""} stay as written and the chart fails: add "__parse": true to the rule.`);
+          else value(rule, `${at}[${i}]`, usable);
+        });
+        continue;
+      }
       if (key === "layout" && ["horizontal", "vertical", "grid"].includes(v)) continue;
       if (key === "projection") { say(errors, at, `a projection is named in "projectionName", e.g. "geoNaturalEarth1".`); continue; }
       // In a part that exists, {"settings": {…}} without a type changes the
