@@ -112,9 +112,12 @@ export class AmCharts5MCPSession extends McpAgent {
   // would stay for good. Every started object has a cleanup, so one without
   // is such a leftover: delete it again. Defined here, this method replaces
   // the handler the library would install, so the library's runs first.
-  async webSocketError(ws, error) {
-    await this.lifecycle.webSocketError(ws, error);
-    if (!(await this.ctx.storage.get(IDLE_CLEANUP_KEY))) await this.destroy();
+  // Not async: the library starts the object before an async method of ours,
+  // which would arm a cleanup and delete the leftover only an hour later.
+  webSocketError(ws, error) {
+    return this.lifecycle.webSocketError(ws, error).then(async () => {
+      if (!(await this.ctx.storage.get(IDLE_CLEANUP_KEY))) await this.destroy();
+    });
   }
 
   // No request for IDLE_TTL_SECONDS: end the session. All of its storage is
