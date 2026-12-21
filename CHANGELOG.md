@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Privacy:** README's Privacy section matches the new page [Privacy in the amCharts AI plugins](https://www.amcharts.com/ai-plugin-privacy/) and links to it. It adds the details an app attaches to each call (ignored), how amCharts uses the data, where the chart's data goes in Chart Maker, how to leave out the controls under the chart, and how long usage counts are kept. The contact address in the README and the skill is contact@amcharts.com.
+- **The chart page blocks every connection itself** (`connect-src 'none'` in its own security policy), so it can't send data anywhere even in an app that doesn't enforce the resource's declared limits. It makes no connections, so nothing else changes.
 - **Claude and ChatGPT plugins 2.1.1:** their privacy policy link opens that page. They are published apart from the server.
 
 ## [1.14.0] - 2026-12-16

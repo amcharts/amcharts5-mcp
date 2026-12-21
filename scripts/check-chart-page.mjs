@@ -343,6 +343,10 @@ for (const run of runs) {
     titleColor: getComputedStyle(document.querySelector("#wrap > #title")).color,
     pwned: window.__pwned || null,
   }));
+  // The page's own policy blocks every connection, whatever the app enforces:
+  // this host sets no policy, so only the page's own can refuse it
+  const connects = state.drawn && !frame.isDetached() ? await frame.evaluate(() => fetch("https://cdn.amcharts.com/lib/5/index.js").then(() => true, () => false)).catch(() => null) : null;
+  if (connects === true) fail(`${label}: the page could connect to cdn.amcharts.com (its policy doesn't block connections)`);
   // The chart's own reading of a date, to compare with the table
   if (run.forged?.chartDate) {
     const [ms, want] = run.forged.chartDate;
