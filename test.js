@@ -1873,10 +1873,10 @@ const tests = [
     check: () => {
       const dir = new URL("./.github/workflows/", import.meta.url);
       // Any line that says "uses", outside a comment, must be one plain pinned
-      // line, and no key may be quoted, complex or in braces (where an escape
-      // could spell "uses")
+      // line. No key may be quoted, complex or in braces, and no line may hold
+      // a backslash, where an escape could spell "uses".
       const pinned = /^\s*(?:-\s+)?uses: [\w.-]+\/[\w.\/-]+@[0-9a-f]{40}(?:\s+#.*)?\s*$/;
-      const loose = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split("\n").filter((l) => !/^\s*#/.test(l) && ((/uses/.test(l) && !pinned.test(l)) || /^\s*(?:-\s+)?["'?{\[]/.test(l))).map((l) => `${f}: ${l.trim()}`));
+      const loose = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split("\n").filter((l) => !/^\s*#/.test(l) && ((/uses/.test(l) && !pinned.test(l)) || /^\s*(?:-\s+)?["'?{\[]/.test(l) || /\\/.test(l))).map((l) => `${f}: ${l.trim()}`));
       return loose.length ? `FAIL (${loose.join(" | ")})` : "PASS";
     },
     label: "every action the CI workflows use is pinned to a commit, and no key there is quoted",
