@@ -84,6 +84,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
   - The legacy `/sse` needs a connection that spans requests, so it uses an `McpAgent` (Cloudflare's `agents` package), one Durable Object per session.
 - **Privacy:**
   - SSE sessions are deleted 24 hours after their last request.
+  - Deleting resets the object, so a later event builds it again and the library recreates its tables. A WebSocket error on a closing socket doesn't start the object, so no cleanup is armed; the class's `webSocketError` deletes such an object again. `npm run check:storage` can't show this case: locally `destroy()` doesn't reset the object.
   - Workers invocation logs and traces are off, so only error and warning messages are logged.
   - Usage counts (`cloudflare/usage.js`, Workers Analytics Engine, the `USAGE` binding in `wrangler.jsonc`) hold fixed labels only: endpoint, kind of app, connection or tool call, tool name, result. `npm run usage` prints them.
   - README's "Privacy" section describes this and must stay true.

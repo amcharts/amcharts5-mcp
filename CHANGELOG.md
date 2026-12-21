@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **`show_chart`'s check refuses a heat rule without `"__parse": true`.** Without it the parser leaves the rule's target and colors unread, and the chart failed in the chat. The assistant is now told to add it. A `heatRules` that isn't a list, or a rule that isn't an object, is refused too.
+- **Legacy `/sse` sessions leave no empty storage behind.** After a session was deleted, the end of its SSE stream could wake its Durable Object again. The `agents` library then recreated its empty tables without starting the object, so nothing deleted them. The Worker now deletes such an object again.
 
 ### Changed
 - **Privacy:** README's Privacy section matches the new page [Privacy in the amCharts AI plugins](https://www.amcharts.com/ai-plugin-privacy/) and links to it. It adds the details an app attaches to each call (ignored), how amCharts uses the data, where the chart's data goes in Chart Maker, how to leave out the controls under the chart, and how long usage counts are kept. The contact address in the README and the skill is contact@amcharts.com.

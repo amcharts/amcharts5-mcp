@@ -105,6 +105,18 @@ export class AmCharts5MCPSession extends McpAgent {
     }
   }
 
+  // destroy() resets the object, so a later event builds a fresh one, and its
+  // constructor creates the library's tables again. A WebSocket error on a
+  // closing socket (the SSE stream reporting its end) is handled without
+  // starting the object, so onStart arms no cleanup and those empty tables
+  // would stay for good. Every started object has a cleanup, so one without
+  // is such a leftover: delete it again. Defined here, this method replaces
+  // the handler the library would install, so the library's runs first.
+  async webSocketError(ws, error) {
+    await this.lifecycle.webSocketError(ws, error);
+    if (!(await this.ctx.storage.get(IDLE_CLEANUP_KEY))) await this.destroy();
+  }
+
   // No request for IDLE_TTL_SECONDS: end the session. All of its storage is
   // deleted in a fresh alarm (destroy() → storage.deleteAll()).
   async idleCleanup() {
