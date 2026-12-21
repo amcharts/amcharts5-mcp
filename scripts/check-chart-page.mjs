@@ -146,11 +146,14 @@ const framedTrusted = framed.replace(TRUSTED_CALL, "parse(JSON.parse(configText)
 const GUARDS = ['["click", "auxclick"].forEach(', "window.open = function ()"];
 for (const g of GUARDS) if (framed.split(g).length !== 2) throw new Error("chart-page.html's link guard changed; update the control");
 const framedUnguarded = framed.replace(GUARDS[0], "[].forEach(").replace(GUARDS[1], "window.__noGuard = function ()");
-// The page's own policy limits pictures and media, for an app that doesn't
-// enforce the declared domains. Its control: the page without that limit.
+// The page's own policy blocks connections and limits pictures and media, for
+// an app that doesn't enforce the declared domains. Its control: the page
+// without those limits.
 const OWN_LIMIT = "; img-src data: blob: https://cdn.amcharts.com; media-src 'none'";
+const OWN_CONNECT = "connect-src 'none'; ";
 if (PAGE.split(OWN_LIMIT).length !== 2) throw new Error("the page's own picture limit changed; update the control");
-const unlimited = PAGE.replace(OWN_LIMIT, "");
+if (PAGE.split(OWN_CONNECT).length !== 2) throw new Error("the page's own connection limit changed; update the control");
+const unlimited = PAGE.replace(OWN_LIMIT, "").replace(OWN_CONNECT, "");
 
 // ChatGPT's older bridge: window.openai, there before the page's script runs.
 // toolResponseMetadata keeps the MCP result inside, as OpenAI's docs describe.
@@ -343,10 +346,11 @@ for (const run of runs) {
     titleColor: getComputedStyle(document.querySelector("#wrap > #title")).color,
     pwned: window.__pwned || null,
   }));
-  // The page's own policy blocks every connection, whatever the app enforces:
-  // this host sets no policy, so only the page's own can refuse it
-  const connects = state.drawn && !frame.isDetached() ? await frame.evaluate(() => fetch("https://cdn.amcharts.com/lib/5/index.js").then(() => true, () => false)).catch(() => null) : null;
-  if (connects === true) fail(`${label}: the page could connect to cdn.amcharts.com (its policy doesn't block connections)`);
+  // The page's own policy blocks every connection. Only the runs without the
+  // host's policy can show it, since the host's blocks connections too.
+  // "no-cors": whether the CDN sends CORS headers doesn't change the answer.
+  const connects = run.forged?.noHostCsp && state.drawn && !frame.isDetached() ? await frame.evaluate(() => fetch("https://cdn.amcharts.com/lib/5/index.js", { mode: "no-cors" }).then(() => true, () => false)).catch(() => null) : null;
+  if (connects === true && run.control !== "unlimited") fail(`${label}: the page could connect to cdn.amcharts.com (its policy doesn't block connections)`);
   // The chart's own reading of a date, to compare with the table
   if (run.forged?.chartDate) {
     const [ms, want] = run.forged.chartDate;
@@ -399,6 +403,8 @@ for (const run of runs) {
     const loaded = requests.filter((u) => u.startsWith(EVIL) && !refusedLoads.has(u));
     console.log(`${label}: ${loaded.length ? `without the page's own limit, ${loaded.length} pictures loaded from elsewhere, so the pictures test sees them` : "nothing loaded"}`);
     if (!loaded.length) fail(`${label}: without the page's own limit no picture loaded, so the pictures test proves nothing`);
+    if (connects !== true) fail(`${label}: without the page's own policy the page couldn't connect (${connects}), so the connection test proves nothing`);
+    else console.log(`  control: without the page's own policy the page connected, so the connection test sees it`);
     await page.close();
     continue;
   }

@@ -352,8 +352,8 @@
     setStatus("The chart hit an error: " + message, true, refused);
     tellModel("The show_chart chart" + (input && input.title ? " \"" + input.title + "\"" : "") + " hit an error in the chat and may show wrong or nothing: " + message + ". Fix the config and call show_chart again.");
   }
-  // The CDN sends no CORS headers, so the browser hides the text of an error
-  // thrown in the library ("Script error."). The library draws in animation
+  // The library's script tags have no crossorigin, so the browser hides the
+  // text of an error thrown in it ("Script error."). The library draws in animation
   // frames: catching there keeps the text.
   var frame = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (callback) {

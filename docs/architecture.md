@@ -74,7 +74,7 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 - **What it may load:** the resource declares cdn.amcharts.com as the only address to load from and none to connect to; apps that enforce it hold the page to that. The page's own policy also blocks every connection (`connect-src 'none'`), limits pictures to cdn.amcharts.com and `data:` and allows no media, for apps that don't, and the check refuses a config with pictures from elsewhere. Links leave only through the app, and only to Chart Maker.
 - **Checks:**
   - `npm test` runs `scripts/check-chart-config.mjs` (every JSON config we ship passes, broken ones fail for their reason, the index matches the pin) and the tool calls in `test.js`.
-  - `npm run check:chart-page` runs the Worker locally and plays the chat app in Chromium: the charts draw, nothing loads from elsewhere (pictures included, without the app's policy), no script in a config runs, no link leaves the frame, a config's HTML can't stand in for the page's controls, and a theme change redraws the chart. It needs Playwright's Chromium (`npx playwright install chromium`).
+  - `npm run check:chart-page` runs the Worker locally and plays the chat app in Chromium: the charts draw, nothing loads from elsewhere (pictures included, without the app's policy), the page can't connect anywhere, no script in a config runs, no link leaves the frame, a config's HTML can't stand in for the page's controls, and a theme change redraws the chart. It needs Playwright's Chromium (`npx playwright install chromium`).
 - **When the library changes:** `npm run build:chart-index` after a new pin; the page loads the version the index was built from.
 
 ## Hosted server
