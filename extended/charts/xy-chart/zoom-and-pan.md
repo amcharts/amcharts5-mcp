@@ -1,7 +1,7 @@
 ---
 title: "Zoom and pan"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/zoom-and-pan/"
-scraped: "2026-12-14"
+scraped: "2026-12-21"
 ---
 
 An XY chart can be zoomed and panned in a number of ways. This tutorial takes a closer look at all of them.
@@ -509,7 +509,7 @@ var xAxis = chart.xAxes.push(
 
 The above will pre-zoom our date axis to the last 10% percent of its scope.
 
-> **Note:** If your chart has a [scrollbar](https://docs.amcharts.com/v5/charts/xy-chart/scrollbars/) for the axis being pre-zoomed, the scrollbar takes its range from the chart's first axis in its direction, and zooms all of them to it. `start` and `end` set on the scrollbar win over the axis'.
+> **Note:** If your chart has a [scrollbar](https://docs.amcharts.com/v5/charts/xy-chart/scrollbars/) for the axis being pre-zoomed, the scrollbar takes its range from the chart's first axis in its direction and zooms all axes in that direction to it. Set `start` and `end` on that first axis, or on the scrollbar: if both have them, the scrollbar's win.
 > 
 > A scrollbar counts from the left or the top, whichever way the axis runs. A vertical scrollbar with `start: 0, end: 0.3` shows the top 30% of the plot, which is `start: 0.7, end: 1` on a Y axis that isn't inversed.
 

@@ -2,7 +2,7 @@
 title: "Zooming with CTRL key and mouse wheel"
 source: "https://docs.amcharts.com/embeds/v5/zooming-with-ctrl-key-and-mouse-wheel/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["charts/xy-chart/zoom-and-pan"]
 ---
 
