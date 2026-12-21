@@ -44,8 +44,9 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 const cut = (x, n = 60) => { const t = String(x); return t.length > n ? t.slice(0, n) + "…" : t; };
 const q = (x, n) => JSON.stringify(cut(x, n));
 const shown = (x) => (typeof x === "string" ? q(x) : x === null || typeof x !== "object" ? cut(String(x)) : Array.isArray(x) ? "[a list]" : "{an object}");
-// A path made of config keys: quoted unless it is only plain names
-const where = (p) => (p.length <= 160 && /^[\w.$#@\[\]-]*$/.test(p) ? p : q(p, 160));
+// A path made of config keys is config text, so it is quoted ("refs" and
+// "Gantt" are the check's own labels)
+const where = (p) => (p === "refs" || p === "Gantt" ? p : q(p, 160));
 // Own keys only: "constructor" or "toString" is no class or map name
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 // Settings that name a data column, and those whose column holds numbers
@@ -177,9 +178,9 @@ export function checkConfig(config, index) {
   // build, so "settings", "states", "adapters" and "refs" in it are that
   // object's ("children" holds more rows, as in hierarchy data).
   function rowsTypeColumn(rows, path) {
-    for (let i = 0; i < rows.length && i < 2000; i++) {
+    for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      if (!isObject(row) || row.__parse === false) continue;
+      if (!(isObject(row) || Array.isArray(row)) || row.__parse === false) continue;
       let found = null, key = null;
       (function walk(v) {
         if (found !== null || key !== null) return;
@@ -189,7 +190,7 @@ export function checkConfig(config, index) {
         const asData = v === row && row.__parse === true;
         if (own(v, "type") && !asData && !isClass(v.type)) { found = v.type; return; }
         if (!asData) key = ["settings", "states", "adapters", "refs"].find((k) => own(v, k)) ?? null;
-        for (const [k, item] of Object.entries(v)) if (k !== "type" && !OPAQUE_KEYS.has(k)) walk(item);
+        for (const [k, item] of Object.entries(v)) if (!(k === "type" && typeof item === "string") && !OPAQUE_KEYS.has(k)) walk(item);
       })(row);
       if (found !== null) {
         say(errors, `${path}[${i}]`, `this row has a column named "type" (${shown(found)}), which the parser takes for a class name. Put "__parse": false on each top row, or rename the column.`);
@@ -334,8 +335,8 @@ export function checkConfig(config, index) {
     if (!isObject(v)) return;
     if (v.__parse === false) return;
     if (v.__parse === true) {
-      // A data row the parser reads: only its strings and objects
-      for (const [k, item] of Object.entries(v)) if (k !== "__parse" && k !== "type") value(item, `${path}.${k}`, usable);
+      // An object the parser reads key by key, "type" too
+      for (const [k, item] of Object.entries(v)) if (k !== "__parse") value(item, `${path}.${k}`, usable);
       return;
     }
     if (typeof v.type === "string") return typed(v, path, usable);
@@ -344,6 +345,8 @@ export function checkConfig(config, index) {
     // A plain value, e.g. baseInterval: the parser passes it as it is and
     // reads none of its strings. With "settings" in it, its "type" is missing.
     else if (own(v, "settings") || own(v, "properties") || own(v, "children")) say(errors, path, `an object with "settings", "properties" or "children" needs a "type", e.g. {"type": "AxisRendererX", "settings": {…}}.`);
+    // The parser builds the refs, states and adapters of any object it reads
+    else if (own(v, "refs") || own(v, "states") || own(v, "adapters")) say(errors, path, `an object with "refs", "states" or "adapters" is one the parser builds, so it needs a "type". If it is data, add "__parse": false to it.`);
     else plainTypes(v, path);
   }
 
@@ -516,7 +519,7 @@ export function checkConfig(config, index) {
         if (typeof v === "string") checkString(v, at, usable);
         else if (!Array.isArray(v)) say(errors, at, `"data" is an array of rows or a "#ref" to one.`);
         else {
-          v.forEach((row, i) => { if (typeof row === "string" || (isObject(row) && row.__parse === true)) value(row, `${at}[${i}]`, usable); });
+          v.forEach((row, i) => { if (typeof row === "string" || Array.isArray(row) || (isObject(row) && row.__parse === true)) value(row, `${at}[${i}]`, usable); });
           rowsTypeColumn(v, at);
         }
         continue;
@@ -527,7 +530,8 @@ export function checkConfig(config, index) {
         const of = part?.of || null;
         if (part?.kind === "listTemplate" || part?.kind === "template") {
           const t = v.properties?.template;
-          for (const k of Object.keys(v)) if (k !== "properties") say(warnings, at, `configure the parts through "properties": {"template": {"settings": {…}}}.`);
+          const stray = [...Object.keys(v).filter((k) => k !== "properties"), ...(isObject(v.properties) ? Object.keys(v.properties).filter((k) => k !== "template").map((k) => `properties.${k}`) : [])];
+          if (stray.length) say(errors, at, `configure the parts only through "properties": {"template": {"settings": {…}}}; leave out ${stray.slice(0, 5).map((k) => q(k, 40)).join(", ")}.`);
           // A template's settings are set as they are: a block there changes no part
           if (isObject(t)) block(t, `${at}.properties.template`, of, usable, false);
         } else {
@@ -584,8 +588,10 @@ export function checkConfig(config, index) {
       for (const [k, v] of Object.entries(r.properties)) {
         if (!ROOT_PROPERTIES.includes(k)) say(warnings, "root.properties", `${q(k)} isn't set: "root" takes only ${ROOT_PROPERTIES.join(", ")}.`);
         else if (k === "locale") continue;
-        // The formatters and interfaceColors exist: {"settings": {…}} changes them
-        else if (isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states") || own(v, "adapters"))) block(v, `root.properties.${k}`, null, ROOT, true);
+        // The formatters and interfaceColors exist: the parser changes them
+        // with any object given here, whatever "__parse" says
+        else if (isObject(v) && own(v, "__parse")) say(errors, `root.properties.${k}`, `"__parse" doesn't apply here: the parser changes the root's ${k} with this object whatever "__parse" says. Leave "__parse" out.`);
+        else if (isObject(v) && v.type === undefined) block(v, `root.properties.${k}`, null, ROOT, true);
         else value(v, `root.properties.${k}`, ROOT);
       }
     } else if (r.properties !== undefined) say(errors, "root.properties", `"properties" is an object.`);

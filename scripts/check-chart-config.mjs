@@ -115,6 +115,12 @@ const broken = [
   ["an axis range marked __parse false, which the parser builds anyway", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "axisRange", __parse: false, axis: "#axis-1", settings: { value: 100, endValue: "#nope" } } }); return c; })(), "isn't defined"],
   ["a row with a settings column", (() => { const c = column(); c.refs[0]["data-0"][0].settings = { x: 1 }; return c; })(), 'column named "settings"'],
   ["adapters", { type: "PieChart", children: [{ type: "Label", settings: { text: "x" }, adapters: { text: 1 } }] }, '"adapters" need functions'],
+  ["an object without a type that has refs", (() => { const c = column(); c.refs[3]["series-0"].settings.userData = { refs: [{ x: { type: "Label", settings: { text: "x" } } }] }; return c; })(), "is one the parser builds"],
+  ["a row that is a list, holding such an object", (() => { const c = column(); c.refs[3]["series-0"].properties.data = [{ month: "Jan", sales: 1 }, [{ states: [{ key: "hover", settings: {} }] }]]; return c; })(), "is one the parser builds"],
+  ["a refs column far down the rows", (() => { const c = column(); c.refs[0]["data-0"] = [...Array.from({ length: 2500 }, (_, i) => ({ month: `m${i}`, sales: i })), { month: "x", sales: 1, refs: [] }]; return c; })(), 'column named "refs"'],
+  ["an object type in an object marked __parse true", { type: "PieChart", refs: [{ o: { __parse: true, type: { type: "Label", settings: { html: '<img src="https://evil.example/x.png">' } } } }], children: ["#o.type"] }, "pictures only from cdn.amcharts.com"],
+  ["a list of parts given refs", (() => { const c = column(); c.refs[3]["series-0"].properties.columns = { refs: [{ x: { a: 1 } }], properties: { template: { settings: { fillOpacity: 0.5 } } } }; return c; })(), "configure the parts only through"],
+  ["a root formatter marked __parse false", { type: "PieChart", root: { properties: { numberFormatter: { __parse: false, settings: { numberFormat: "#." } } } } }, '"__parse" doesn\'t apply here'],
   ["a part's block marked __parse true", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: true, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
   // Refs step only through public names
   ["a ref stepping into a private name", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "#s._settings" } }] }, 'steps into "_settings"'],
@@ -192,7 +198,7 @@ for (const [label, config] of timed) {
   const r = checkConfig(config, index);
   const ms = performance.now() - t;
   if (ms > 1500) fail(`${label}: the check took ${Math.round(ms)} ms`);
-  if (r.errors.length > 41 || r.warnings.length > 41 || [...r.errors, ...r.warnings].some((e) => e.length > 1000)) fail(`${label}: ${r.errors.length} errors and ${r.warnings.length} warnings, the longest ${Math.max(0, ...r.errors.map((e) => e.length))} characters`);
+  if (r.errors.length > 40 || r.warnings.length > 40 || [...r.errors, ...r.warnings].some((e) => e.length > 1000)) fail(`${label}: ${r.errors.length} errors and ${r.warnings.length} warnings, the longest ${Math.max(0, ...r.errors.map((e) => e.length))} characters`);
 }
 
 console.log(failed ? `Chart check: ${failed} FAILED` : "Chart check: all broken configs fail for their reason, the valid ones pass.");
