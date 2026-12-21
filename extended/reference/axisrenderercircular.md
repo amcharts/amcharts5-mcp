@@ -2,7 +2,7 @@
 title: "AxisRendererCircular"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/axisrenderercircular/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Renderer for an axis that runs around a `RadarChart`, from its `startAngle` to its `endAngle`.

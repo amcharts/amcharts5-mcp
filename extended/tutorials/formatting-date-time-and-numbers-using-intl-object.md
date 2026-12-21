@@ -1,10 +1,8 @@
 ---
 title: "Formatting date/time and numbers using \"Intl\" object"
 source: "https://docs.amcharts.com/v5/tutorials/formatting-date-time-and-numbers-using-intl-object/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
-
-> The Intl object is the namespace for the ECMAScript Internationalization API, which provides language sensitive string comparison, number formatting, and date and time formatting. This tutorial will show how you can use Intl options and locales for date/time and number formatting in place of string-based amCharts format definitions.
 
 The `Intl` object is the namespace for the [ECMAScript Internationalization API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl), which provides language sensitive string comparison, number formatting, and date and time formatting. This tutorial will show how you can use `Intl` options and locales for date/time and number formatting in place of string-based amCharts format definitions.
 

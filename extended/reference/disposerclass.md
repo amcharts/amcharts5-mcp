@@ -2,7 +2,7 @@
 title: "DisposerClass"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/disposerclass/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A base class for disposable objects.

@@ -2,7 +2,7 @@
 title: "Bullet"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/bullet/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Holds an element (`sprite`) that a series places at a data item.

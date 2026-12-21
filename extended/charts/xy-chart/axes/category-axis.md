@@ -1,7 +1,7 @@
 ---
 title: "Category axis"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/category-axis/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
 
 Category axis type allows plotting data attached to string-based names (categories).

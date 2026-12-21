@@ -1,7 +1,7 @@
 ---
 title: "Axis ranges"
 source: "https://docs.amcharts.com/v5/charts/xy-chart/axes/axis-ranges/"
-scraped: "2026-12-14"
+scraped: "2026-12-21"
 ---
 
 Axis ranges can be used to put lines or bands across plot area, or apply different settings to segments of series.
@@ -93,6 +93,45 @@ var rangeDataItem = xAxis.makeDataItem({
   endValue: new Date(2021, 0, 15).getTime()
 });
 ```
+
+### Relative position
+
+To place a range by its share of the axis instead of a value, use `position` and `endPosition`, from `0` (the start of the axis) to `1` (its end). They work on any axis type, in place of `value`, `endValue`, `category` or `endCategory`.
+
+For example, a gauge with a green band on its first half and a red one on the second, whatever its scale:
+
+TypeScript:
+
+```ts
+let goodRange = axis.createAxisRange(axis.makeDataItem({
+  position: 0,
+  endPosition: 0.5
+}));
+
+let badRange = axis.createAxisRange(axis.makeDataItem({
+  position: 0.5,
+  endPosition: 1
+}));
+```
+
+JavaScript:
+
+```js
+var goodRange = axis.createAxisRange(axis.makeDataItem({
+  position: 0,
+  endPosition: 0.5
+}));
+
+var badRange = axis.createAxisRange(axis.makeDataItem({
+  position: 0.5,
+  endPosition: 1
+}));
+```
+
+* The share is of the whole axis, from its minimum to its maximum, including `extraMin` and `extraMax`. Zooming doesn't move the range.
+* On a logarithmic axis, it's a share of the values: `0.5` is halfway between the minimum and the maximum value.
+* `affectsMinMax` has no effect on such a range.
+* A range label can show it with `{position}`, e.g. `text: "{position.formatNumber('#%')}"` for "50%". Set `populateText: true` on the label.
 
 ## Range elements
 
@@ -249,6 +288,8 @@ rangeDataItem.get("label").setAll({
 ```
 
 `0` (zero) means label will be placed on the start value, `1` (one) - end value, while intermediate value will place the label relative to the actual range.
+
+The label can show the range's values with placeholders such as `{value}` and `{endValue}`, or `{position}` and `{endPosition}` for a range set by [relative position](#relative-position). Set `populateText: true` on the label for them to be filled in.
 
 ![Column chart with a 175-275 range fill, its label at the bottom edge](https://docs.amcharts.com/v5/images/charts/xy-chart/axes/axis-ranges/axis_range_label_location_0.png "`location: 0` (default)")
 

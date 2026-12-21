@@ -1,7 +1,7 @@
 ---
 title: "getGeoCentroid"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Returns the geographic centroid of a geometry.

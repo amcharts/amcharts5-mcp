@@ -1,10 +1,8 @@
 ---
 title: "Heat legend"
 source: "https://docs.amcharts.com/v5/concepts/legend/heat-legend/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
-
-> Heat legend is a visual tool that usually compliments a chart with heat rules.
 
 Heat legend is a visual tool that usually compliments a chart with [heat rules](https://docs.amcharts.com/v5/concepts/settings/heat-rules/).
 

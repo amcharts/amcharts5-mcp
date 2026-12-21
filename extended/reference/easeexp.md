@@ -1,7 +1,7 @@
 ---
 title: "ease.exp"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Barely moves at first, then speeds up sharply (exponential).

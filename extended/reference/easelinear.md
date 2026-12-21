@@ -1,7 +1,7 @@
 ---
 title: "ease.linear"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 No easing: the animation runs at a constant speed.

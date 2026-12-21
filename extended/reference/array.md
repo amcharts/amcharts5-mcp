@@ -1,7 +1,7 @@
 ---
 title: "array"
 type: "namespace"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Helpers exported as `am5.array`.

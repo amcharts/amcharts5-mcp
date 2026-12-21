@@ -2,7 +2,7 @@
 title: "IValueAxisDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ivalueaxisdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 ## Inheritance
@@ -22,5 +22,5 @@ TypeScript: `am5xy.IValueAxisDataItem` (`import type { IValueAxisDataItem } from
 
 Names only — see the declaring interface's page (e.g. `get_api_reference("IAxisDataItem")`) for types, defaults and descriptions.
 
-- _IAxisDataItem_: above, axisFill, bullet, grid, isRange, label, tick
+- _IAxisDataItem_: above, axisFill, bullet, endPosition, grid, isRange, label, position, tick
 - _IComponentDataItem_: visible

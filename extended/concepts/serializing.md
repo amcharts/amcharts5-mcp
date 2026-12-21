@@ -1,7 +1,7 @@
 ---
 title: "Serializing / JSON config"
 source: "https://docs.amcharts.com/v5/concepts/serializing/"
-scraped: "2026-11-16"
+scraped: "2026-12-21"
 ---
 
 amCharts 5 charts or individual objects can be serialized into and parsed back from simple JavaScript objects or JSON-compatible strings. This tutorial explains how those features can be used.
@@ -764,6 +764,26 @@ refs: [{
 }]
 ```
 
+The range of a column series takes `columns` instead of `strokes` and `fills` (since version 5.25.4):
+
+```json
+range2: {
+  axis: "#xAxis",
+  series: "#series",
+  settings: {
+    value: 1653030000000,
+    endValue: 1653548400000,
+  },
+  columns: {
+    fill: {
+      type: "Color",
+      value: 0xff0000
+    }
+  },
+  __parseLogic: "axisRange"
+}
+```
+
 [Scroll to the example](#xy-chart-with-axis-ranges).
 
 ### Axis bullets
@@ -894,6 +914,39 @@ parser.parse(config, {
 ```
 
 > **Note:** `resources` is available since version 5.21.4. A name that can't be found logs a warning in the browser console.
+
+### Trusted configs
+
+By default, the parser limits what a config can do:
+
+* References and `properties` reach only chart objects and plain data.
+* The `root` section sets only the properties that [ChartSerializer](https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/) writes, and can't turn off [HTML sanitation](https://docs.amcharts.com/v5/getting-started/root-element/#html-sanitation).
+
+Anything refused is named in a browser console warning.
+
+To lift these limits, set `trusted: true` in parse options:
+
+TypeScript:
+
+```ts
+parser.parse(config, {
+  parent: root.container,
+  trusted: true
+});
+```
+
+JavaScript:
+
+```js
+parser.parse(config, {
+  parent: root.container,
+  trusted: true
+});
+```
+
+> **Important:** Use `trusted` only for configs you wrote yourself, never for ones that come from users or other sites.
+
+> **Note:** `trusted` is available since version 5.22.0.
 
 ### Post-parse handler
 

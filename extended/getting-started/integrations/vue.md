@@ -1,10 +1,8 @@
 ---
 title: "Using amCharts 5 with Vue.js"
 source: "https://docs.amcharts.com/v5/getting-started/integrations/vue/"
-scraped: "2026-11-16"
+scraped: "2026-12-21"
 ---
-
-> Use amCharts 5 in Vue.js with our @amcharts/amcharts5-vue package. It creates and disposes the chart with your component, and works with server rendering.
 
 Use amCharts 5 in [Vue.js](https://vuejs.org/) with our [`@amcharts/amcharts5-vue`](https://www.npmjs.com/package/@amcharts/amcharts5-vue) package. It creates and disposes the chart with your component, and works with server rendering.
 

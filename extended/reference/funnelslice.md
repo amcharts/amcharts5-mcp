@@ -2,7 +2,7 @@
 title: "FunnelSlice"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/funnelslice/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A slice of a `FunnelSeries` or `PyramidSeries`: a trapezoid whose sides can curve. The links between slices are also drawn with it.

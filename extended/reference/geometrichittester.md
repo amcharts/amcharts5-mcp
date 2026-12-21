@@ -2,7 +2,7 @@
 title: "GeometricHitTester"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/geometrichittester/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Answers "what is under this point" from geometry, the way the canvas renderer's ghost canvas does, without painting one.

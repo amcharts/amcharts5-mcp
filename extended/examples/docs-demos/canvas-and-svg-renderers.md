@@ -2,7 +2,7 @@
 title: "Canvas and SVG renderers"
 source: "https://docs.amcharts.com/embeds/v5/canvas-and-svg-renderers/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["getting-started/root-element"]
 ---
 

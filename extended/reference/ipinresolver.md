@@ -2,7 +2,7 @@
 title: "IPinResolver"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ipinresolver/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Turns points of an annotation into positions on the chart (relative to `Root`) and back.

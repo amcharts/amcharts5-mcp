@@ -2,7 +2,7 @@
 title: "ResponsiveBaseTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/responsivebasetheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 What the responsive themes share: the breakpoints, the functions that test them, and the rules that apply while the chart's size meets a condition.

@@ -2,7 +2,7 @@
 title: "EventDispatcher"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/eventdispatcher/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Universal Event Dispatcher.

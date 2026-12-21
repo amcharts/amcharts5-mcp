@@ -2,7 +2,7 @@
 title: "Gauge chart with custom ClockHand"
 source: "https://docs.amcharts.com/embeds/v5/gauge-chart-with-custom-clockhand/"
 category: "docs-demos"
-scraped: "2026-12-14"
+scraped: "2026-12-21"
 docsPages: ["tutorials/gauge-chart-with-custom-clockhand"]
 ---
 

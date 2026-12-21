@@ -2,7 +2,7 @@
 title: "IDeclaredAnimation"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ideclaredanimation/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 An animation described as data, for the `animations` setting.

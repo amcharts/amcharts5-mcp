@@ -1,7 +1,7 @@
 ---
 title: "Formatting dates"
 source: "https://docs.amcharts.com/v5/concepts/formatters/formatting-dates/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
 
 This tutorial takes a look at date formatter - helper object used to format date/time throughout the chart.

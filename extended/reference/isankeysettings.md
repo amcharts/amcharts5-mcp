@@ -2,7 +2,7 @@
 title: "ISankeySettings"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/isankeysettings/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 ## Inheritance
@@ -17,7 +17,7 @@ TypeScript: `am5flow.ISankeySettings` (`import type { ISankeySettings } from "@a
 - **orientation** (`"horizontal" | "vertical"`) — default `"horizontal"` _(theme)_ — Direction of the flow: `"horizontal"` from left to right, `"vertical"` from top to bottom.
 - **nodeAlign** (`"left" | "right" | "center" | "justify"`) — default `"justify"` _(theme)_ — How nodes are spread across the columns. `"left"` puts each node in the earliest column its links allow, `"right"` in the latest. `"justify"` is like `"left"`, but moves nodes with no outgoing links to the last column; `"center"` is like `"left"`, but moves nodes with no incoming links to the column just before their nearest target.
 - **linkTension** (`number`) — default `0.5` _(theme)_ — Tension of the link curves, from `0` to `1`. `1` makes the links straight between their bend points.
-- **nodeSort** (`(a: d3sankey.SankeyNodeMinimal<{}, {}>, b: d3sankey.SankeyNodeMinimal<{}, {}>) => number | null`) — _(internal)_ A custom function to use when sorting nodes.
+- **nodeSort** (`"auto" | "ascending" | "descending" | ((a: d3sankey.SankeyNodeMinimal<{}, {}>, b: d3sankey.SankeyNodeMinimal<{}, {}>) => number | null)`) — default `null` — Order of the nodes in each column. `null` keeps the order of the data; `"auto"` lets the nodes change places while the layout settles, so that fewer links cross; `"descending"` puts the biggest node first (on top, or on the left when vertical), `"ascending"` the smallest; a function sorts each column once, before the layout. _Since 5.25.4._
 - **linkSort** (`(a: d3sankey.SankeyLinkMinimal<{}, {}>, b: d3sankey.SankeyLinkMinimal<{}, {}>) => number | null`) — Function that orders the links where they meet a node. `null` keeps the order of the data; when not set, links are ordered by the position of the node at their other end. _Since 5.4.4._
 
 ## Inherited settings with a different default on Sankey

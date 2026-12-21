@@ -2,7 +2,7 @@
 title: "Updating series values"
 source: "https://docs.amcharts.com/embeds/v5/updating-series-values/"
 category: "docs-demos"
-scraped: "2026-11-16"
+scraped: "2026-12-21"
 docsPages: ["concepts/animations","concepts/data"]
 ---
 

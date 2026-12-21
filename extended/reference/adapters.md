@@ -2,7 +2,7 @@
 title: "Adapters"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/adapters/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Functions that modify an element's setting values each time they are read.

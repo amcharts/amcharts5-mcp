@@ -2,7 +2,7 @@
 title: "CanvasTextStyle"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/canvastextstyle/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 **Deprecated:** Renamed to `SceneTextStyle`.

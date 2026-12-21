@@ -2,7 +2,7 @@
 title: "Gantt Chart with external data"
 source: "https://docs.amcharts.com/embeds/v5/gantt-chart-with-external-data/"
 category: "docs-demos"
-scraped: "2026-12-14"
+scraped: "2026-12-21"
 docsPages: ["concepts/data","tutorials/gantt-chart-with-external-data"]
 ---
 

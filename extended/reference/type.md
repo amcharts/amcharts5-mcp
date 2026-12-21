@@ -2,7 +2,7 @@
 title: "Type"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/type/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Represents a type for all available JavaScript variable types.

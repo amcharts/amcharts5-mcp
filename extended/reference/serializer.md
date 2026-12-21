@@ -2,7 +2,7 @@
 title: "Serializer"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/serializer/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Serializes charts or individual elements into plain objects, which can be saved as JSON.

@@ -2,7 +2,7 @@
 title: "ChordLinkDirected"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/chordlinkdirected/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A link element of a `ChordDirected` series.

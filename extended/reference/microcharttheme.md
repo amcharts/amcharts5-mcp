@@ -2,7 +2,7 @@
 title: "MicrochartTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/microcharttheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A theme. Apply it with `root.setThemes([am5themes_Micro.new(root)])`.

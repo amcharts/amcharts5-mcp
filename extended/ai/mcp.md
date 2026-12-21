@@ -1,7 +1,7 @@
 ---
 title: "amCharts MCP Server"
 source: "https://docs.amcharts.com/v5/ai/mcp/"
-scraped: "2026-12-16"
+scraped: "2026-12-21"
 ---
 
 The amCharts 5 MCP Server gives your AI assistant on-demand access to 2,500+ documents: documentation pages, working code examples, and API references. It queries only what it needs, keeping your context lean and your code accurate. In Claude and ChatGPT, it can also [draw charts of your data in the chat](https://docs.amcharts.com/v5/ai/mcp/#charts-in-the-chat).

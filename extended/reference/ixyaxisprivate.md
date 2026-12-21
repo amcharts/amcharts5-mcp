@@ -2,7 +2,7 @@
 title: "IXYAxisPrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ixyaxisprivate/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 ## Inheritance

@@ -1,7 +1,7 @@
 ---
 title: "Root element"
 source: "https://docs.amcharts.com/v5/getting-started/root-element/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
 
 All charts and their controls are created in a root element. This tutorial examines some of its functionality and configuration options.
@@ -469,6 +469,26 @@ var root = am5.Root.new("chartdiv", {
 ```
 
 > **Important:** Disable sanitation only if you fully trust the source of all HTML content. Displaying unsanitized HTML that contains values from untrusted sources can expose your users to XSS attacks.
+
+### Content Security Policy
+
+Menus, modals and toolbars add `<style>` elements to the page. If your Content Security Policy restricts styles, assign your page's nonce to `root.nonce` right after creating the root element:
+
+TypeScript:
+
+```ts
+const root = am5.Root.new("chartdiv");
+root.nonce = "your-page-nonce";
+```
+
+JavaScript:
+
+```js
+var root = am5.Root.new("chartdiv");
+root.nonce = "your-page-nonce";
+```
+
+> **More info:** For more information, see "[Security](https://docs.amcharts.com/v5/concepts/security/)".
 
 ### High contrast mode
 

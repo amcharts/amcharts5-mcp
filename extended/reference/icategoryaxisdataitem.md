@@ -2,7 +2,7 @@
 title: "ICategoryAxisDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/icategoryaxisdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 ## Inheritance
@@ -27,5 +27,5 @@ TypeScript: `am5xy.ICategoryAxisDataItem` (`import type { ICategoryAxisDataItem 
 
 Names only — see the declaring interface's page (e.g. `get_api_reference("IAxisDataItem")`) for types, defaults and descriptions.
 
-- _IAxisDataItem_: above, axisFill, bullet, grid, isRange, label, tick
+- _IAxisDataItem_: above, axisFill, bullet, endPosition, grid, isRange, label, position, tick
 - _IComponentDataItem_: visible

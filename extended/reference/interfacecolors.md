@@ -2,7 +2,7 @@
 title: "InterfaceColors"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/interfacecolors/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Colors of common interface elements: buttons, grid, text and backgrounds. The root's is `root.interfaceColors`.

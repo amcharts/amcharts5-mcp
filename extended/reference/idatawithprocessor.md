@@ -2,7 +2,7 @@
 title: "IDataWithProcessor"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/idatawithprocessor/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Defines interface for a `List` with a data processor.

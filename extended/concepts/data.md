@@ -1,7 +1,7 @@
 ---
 title: "Data"
 source: "https://docs.amcharts.com/v5/concepts/data/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
 
 This tutorial will look at how data is loaded, updated, and used in amCharts 5.

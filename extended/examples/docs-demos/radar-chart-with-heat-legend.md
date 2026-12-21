@@ -2,7 +2,7 @@
 title: "Radar chart with heat legend"
 source: "https://docs.amcharts.com/embeds/v5/radar-chart-with-heat-legend/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["concepts/legend/heat-legend"]
 ---
 

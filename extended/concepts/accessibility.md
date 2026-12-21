@@ -1,7 +1,7 @@
 ---
 title: "Accessibility"
 source: "https://docs.amcharts.com/v5/concepts/accessibility/"
-scraped: "2026-12-07"
+scraped: "2026-12-21"
 ---
 
 This tutorial will go through amCharts 5 built-in accessibility features as well as how to configure them.
@@ -126,6 +126,8 @@ While root element's `tabindex` will apply to all focusable elements in chart, w
 For that, we can use element's `tabindexOrder` setting.
 
 Elements with a lower number are selected first. The default is `0`, and a negative number puts an element before those without the setting.
+
+By default, legend items have `1`, and scrollbars and zoom buttons `2`, so the chart's data comes first (since 5.25.4).
 
 The following example shows how we can alter the order of selection for columns on two series, as well as scrollbar grips:
 

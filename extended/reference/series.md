@@ -2,7 +2,7 @@
 title: "Series"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/series/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Base class of all series.

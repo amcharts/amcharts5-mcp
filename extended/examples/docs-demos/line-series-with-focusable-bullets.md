@@ -2,7 +2,7 @@
 title: "Line series with focusable bullets"
 source: "https://docs.amcharts.com/embeds/v5/line-series-with-focusable-bullets/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["concepts/accessibility"]
 ---
 

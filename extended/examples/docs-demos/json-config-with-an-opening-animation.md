@@ -2,7 +2,7 @@
 title: "JSON config with an opening animation"
 source: "https://docs.amcharts.com/embeds/v5/json-config-with-an-opening-animation/"
 category: "docs-demos"
-scraped: "2026-11-16"
+scraped: "2026-12-21"
 docsPages: ["concepts/serializing"]
 ---
 

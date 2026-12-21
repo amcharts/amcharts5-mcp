@@ -1,7 +1,7 @@
 ---
 title: "ease.cubic"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Starts slowly and speeds up, more sharply than `quad` (progress cubed).

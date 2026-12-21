@@ -1,7 +1,7 @@
 ---
 title: "Sankey diagram"
 source: "https://docs.amcharts.com/v5/charts/flow-charts/sankey-diagram/"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 ---
 
 ## Flow chart
@@ -298,11 +298,9 @@ var series = root.container.children.push(
 
 ### Alignment
 
-Sankey will position all of its nodes aligned to left, which might not work for complex flows.
+The `nodeAlign` setting controls which column each node goes into.
 
-To control it, we have a Sankey setting: `nodeAlign`.
-
-It accepts four values: `"left"` (default), `"right"`, `"center"`, and `"justify"`.
+It accepts four values: `"justify"` (default), `"left"`, `"right"`, and `"center"`.
 
 TypeScript:
 
@@ -312,7 +310,7 @@ let series = root.container.children.push(
     sourceIdField: "from",
     targetIdField: "to",
     valueField: "value",
-    nodeAlign: "justify"
+    nodeAlign: "left"
   })
 );
 ```
@@ -325,20 +323,92 @@ var series = root.container.children.push(
     sourceIdField: "from",
     targetIdField: "to",
     valueField: "value",
-    nodeAlign: "justify"
+    nodeAlign: "left"
   })
 );
 ```
 
-![Sankey diagram with all source nodes lined up in the leftmost column](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_left-1024x771.png "`nodeAlign = 'left'` (default)")
+![Sankey diagram with all source nodes lined up in the leftmost column](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_left-1024x771.png "`nodeAlign: 'left'`")
 
-![Sankey diagram with all end nodes lined up in the rightmost column](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_right-1024x771.png "`nodeAlign = 'right'`")
+![Sankey diagram with all end nodes lined up in the rightmost column](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_right-1024x771.png "`nodeAlign: 'right'`")
 
-![Sankey diagram with source nodes at the far left and end nodes at the far right](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_justify-1024x771.png "`nodeAlign = 'justify'`")
+![Sankey diagram with source nodes at the far left and end nodes at the far right](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_justify-1024x771.png "`nodeAlign: 'justify'` (default)")
 
 ![Sankey diagram with nodes placed in middle columns, near their links](https://docs.amcharts.com/v5/images/charts/flow-charts/sankey-diagram/sankey_nodealign_center-1024x771.png "`nodeAlign: 'center'`")
 
 Example: [Alignment of nodes on Sankey diagram](https://docs.amcharts.com/embeds/v5/alignment-of-nodes-on-sankey-diagram/). Its code: get_example(path: "examples/docs-demos/alignment-of-nodes-on-sankey-diagram").
+
+### Node sort order
+
+Nodes in each column keep the order of the data by default. Use the `nodeSort` setting to change that:
+
+| Value            | Order of nodes in a column                                              |
+| ---------------- | ----------------------------------------------------------------------- |
+| `null` (default) | Same as in the data.                                                    |
+| `"auto"`         | Arranged so that fewer links cross.                                     |
+| `"descending"`   | Biggest value first: on top, or on the left if the diagram is vertical. |
+| `"ascending"`    | Smallest value first.                                                   |
+| `function`       | Custom order.                                                           |
+
+TypeScript:
+
+```ts
+const series = root.container.children.push(
+  am5flow.Sankey.new(root, {
+    sourceIdField: "from",
+    targetIdField: "to",
+    valueField: "value",
+    nodeSort: "auto"
+  })
+);
+```
+
+JavaScript:
+
+```js
+var series = root.container.children.push(
+  am5flow.Sankey.new(root, {
+    sourceIdField: "from",
+    targetIdField: "to",
+    valueField: "value",
+    nodeSort: "auto"
+  })
+);
+```
+
+A custom function works like the one for [`linkSort`](#sorting-with-custom-function), but receives two D3 node objects. This one sorts nodes by name:
+
+TypeScript:
+
+```ts
+const series = root.container.children.push(
+  am5flow.Sankey.new(root, {
+    sourceIdField: "from",
+    targetIdField: "to",
+    valueField: "value",
+    nodeSort: (a: any, b: any) => {
+      return a.dataItem.get("name").localeCompare(b.dataItem.get("name"));
+    }
+  })
+);
+```
+
+JavaScript:
+
+```js
+var series = root.container.children.push(
+  am5flow.Sankey.new(root, {
+    sourceIdField: "from",
+    targetIdField: "to",
+    valueField: "value",
+    nodeSort: function(a, b) {
+      return a.dataItem.get("name").localeCompare(b.dataItem.get("name"));
+    }
+  })
+);
+```
+
+> **Note:** `nodeSort` is available since version 5.25.4.
 
 ### Disabling dragging and toggling
 
@@ -539,8 +609,8 @@ let series = root.container.children.push(am5flow.Sankey.new(root, {
   valueField: "value",
   paddingRight: 50,
   linkSort: function(a, b) {
-    if (a.value < b.value) return -1;
-    if (a.value > b.value) return 1;
+    if (a.value > b.value) return -1;
+    if (a.value < b.value) return 1;
     return 0;
   }
 }));

@@ -351,15 +351,16 @@ export function checkConfig(config, index) {
   }
 
   // An axis range in refs: its settings are the axis data item's, and its
-  // fills, strokes and graphics are settings objects that the parser reads
-  // key by key, so their lists hold values ("stops" isn't a gradient's there).
+  // fills, strokes, graphics and columns (a line series' range has fills and
+  // strokes, a column series' columns) are settings objects that the parser
+  // reads key by key, so their lists hold values ("stops" isn't a gradient's there).
   // The parser reads them whatever "__parse" says.
   const isAxisRange = (v) => isObject(v) && ["axisRange", "seriesAxisRange"].includes(String(v.__parseLogic));
   function axisRange(v, path, usable) {
     for (const [k, item] of Object.entries(v)) {
       if (k === "__parse") continue;
       if (k === "settings") settings(item, `${path}.settings`, null, null, usable);
-      else if (["fills", "strokes", "graphics"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable, false, true);
+      else if (["fills", "strokes", "graphics", "columns"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable, false, true);
       else value(item, `${path}.${k}`, usable);
     }
   }

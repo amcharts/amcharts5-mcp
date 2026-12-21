@@ -2,7 +2,7 @@
 title: "ILeafState"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ileafstate/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A node's elements and the markup they were made from.

@@ -1,7 +1,7 @@
 ---
 title: "ease.pow"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Raises progress to the power `e`: `2` is the same as `quad`, `3` as `cubic`.

@@ -2,7 +2,7 @@
 title: "VerticalLineSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/verticallineseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A `SimpleLineSeries` subclass.

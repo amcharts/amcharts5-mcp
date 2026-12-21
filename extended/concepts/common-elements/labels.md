@@ -1,7 +1,7 @@
 ---
 title: "Labels"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/labels/"
-scraped: "2026-12-15"
+scraped: "2026-12-21"
 ---
 
 ## Creating labels

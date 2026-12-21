@@ -2,7 +2,7 @@
 title: "IOrthogonalLinePrivate"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iorthogonallineprivate/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 ## Inheritance

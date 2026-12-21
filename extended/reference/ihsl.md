@@ -2,7 +2,7 @@
 title: "iHSL"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ihsl/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Represents an interface for an object that represents an HSL color.

@@ -2,7 +2,7 @@
 title: "StockIcons"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/stockicons/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 The icons of the `StockChart` toolbar controls.

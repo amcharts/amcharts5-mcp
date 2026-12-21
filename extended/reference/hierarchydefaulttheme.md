@@ -2,7 +2,7 @@
 title: "HierarchyDefaultTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/hierarchydefaulttheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Built-in theme rules: `BreadcrumbBar` and `Hierarchy` add this theme to their default themes, so its rules apply to those elements and everything inside them.

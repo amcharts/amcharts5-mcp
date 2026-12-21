@@ -2,7 +2,7 @@
 title: "DrawingTools"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/drawingtools/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 TypeScript: not exported by name from the package.

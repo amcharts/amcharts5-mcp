@@ -2,7 +2,7 @@
 title: "SimpleLineSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/simplelineseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Draws a straight line between two points.

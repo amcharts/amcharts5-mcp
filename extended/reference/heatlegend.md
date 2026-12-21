@@ -2,7 +2,7 @@
 title: "HeatLegend"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/heatlegend/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 A legend that shows a color scale from `startColor` to `endColor`, with the values at its ends.

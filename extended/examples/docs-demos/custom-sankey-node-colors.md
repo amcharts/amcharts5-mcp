@@ -2,7 +2,7 @@
 title: "Custom Sankey node colors"
 source: "https://docs.amcharts.com/embeds/v5/custom-sankey-node-colors/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["charts/flow-charts/sankey-diagram"]
 ---
 

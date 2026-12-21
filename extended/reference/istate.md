@@ -1,0 +1,16 @@
+---
+title: "IState"
+type: "interface"
+source: "https://docs.amcharts.com/v5/reference/istate/"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
+---
+
+## Inheritance
+
+Extends: (none)
+TypeScript: not exported by name from the package.
+
+## Properties
+
+- **key** (`string`)
+- **settings** (`E["_settings"]`)

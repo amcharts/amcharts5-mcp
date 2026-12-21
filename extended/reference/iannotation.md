@@ -2,7 +2,7 @@
 title: "IAnnotation"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iannotation/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 An annotation, as stored in the `Annotator`'s `annotations` setting.

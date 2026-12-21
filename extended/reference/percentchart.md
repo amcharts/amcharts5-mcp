@@ -2,7 +2,7 @@
 title: "PercentChart"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/percentchart/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Base class for the charts of percent series: `PieChart` and `SlicedChart` (for `FunnelSeries`, `PyramidSeries` and `PictorialStackedSeries`).

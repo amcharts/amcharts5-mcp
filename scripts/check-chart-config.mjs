@@ -123,6 +123,7 @@ const broken = [
   ["a root formatter marked __parse false", { type: "PieChart", root: { properties: { numberFormatter: { __parse: false, settings: { numberFormat: "#." } } } } }, '"__parse" doesn\'t apply here'],
   ["a block in properties marked __parse true, holding an object with refs", (() => { const c = column(); c.refs[3]["series-0"].properties.extra = { __parse: true, x: { refs: [{ y: { a: 1 } }] } }; return c; })(), "is one the parser builds"],
   ["gradient-like stops in a series range's fills, holding an object with refs", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "seriesAxisRange", axis: "#axis-1", series: "#series-0", settings: { value: 1 }, fills: { stops: [{ refs: [{ y: { a: 1 } }] }] } } }); return c; })(), "is one the parser builds"],
+  ["gradient-like stops in a column series range's columns, holding an object with refs", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "seriesAxisRange", axis: "#axis-1", series: "#series-0", settings: { value: 1 }, columns: { stops: [{ refs: [{ y: { a: 1 } }] }] } } }); return c; })(), "is one the parser builds"],
   ["a list's template given as an undefined ref", (() => { const c = column(); c.refs[3]["series-0"].properties.columns = { properties: { template: "#nope" } }; return c; })(), "isn't defined"],
   ["a part's block marked __parse true", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: true, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
   // Refs step only through public names
@@ -172,6 +173,7 @@ const valid = [
   ["HTML text that begins with an address", { type: "PieChart", children: [{ type: "Label", settings: { html: "https://example.com is where the data comes from" } }] }],
   ["a picture from cdn.amcharts.com, and a link in HTML", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://cdn.amcharts.com/images/logo.png" } }, { type: "Label", settings: { html: '<a href="https://example.com/">source</a>' } }] }],
   ["a template's block marked __parse false (a template's settings are set as they are)", { type: "XYChart", refs: [{ t: { type: "Template", settings: { renderer: { __parse: false, settings: { minGridDistance: 90 } } } } }] }],
+  ["a column series' axis range styled through columns, and an axis range by relative position", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "seriesAxisRange", axis: "#axis-1", series: "#series-0", settings: { value: 100, endValue: 200 }, columns: { fill: { type: "Color", value: "#ff0000" }, cornerRadiusTL: 4 } }, "range-1": { __parseLogic: "axisRange", axis: "#axis-1", settings: { position: 0.5, endPosition: 1 } } }); return c; })()],
   ["public steps in refs", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "x", fill: "@colors.getIndex(3)" } }, { type: "Label", settings: { text: "y", fill: "#s.get('fill')" } }] }],
 ];
 for (const [label, config] of valid) {

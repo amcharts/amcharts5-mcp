@@ -2,7 +2,7 @@
 title: "Sankey diagram"
 source: "https://docs.amcharts.com/embeds/v5/sankey-diagram-2/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-21"
 docsPages: ["charts/flow-charts/sankey-diagram"]
 ---
 

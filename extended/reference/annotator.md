@@ -2,7 +2,7 @@
 title: "Annotator"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/annotator/"
-generatedFrom: "@amcharts/amcharts5@5.25.3"
+generatedFrom: "@amcharts/amcharts5@5.25.4"
 ---
 
 Lets the user draw annotations over the chart: shapes, lines, arrows, text and callouts. They are drawn as part of the chart, so they are exported with it.
