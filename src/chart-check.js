@@ -40,6 +40,10 @@ const FILE_ORDER = ["xy.js", "percent.js", "map.js", "flow.js", "hierarchy.js", 
 const LEFT_OUT = new Set(["stock", "plugins/exporting"]);
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+// Config text a message repeats, cut short and quoted: a message goes back to the assistant
+const cut = (x, n = 60) => { const t = String(x); return t.length > n ? t.slice(0, n) + "…" : t; };
+const q = (x, n) => JSON.stringify(cut(x, n));
+const shown = (x) => (typeof x === "string" ? q(x) : cut(JSON.stringify(x) ?? String(x)));
 // Own keys only: "constructor" or "toString" is no class or map name
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 // Settings that name a data column, and those whose column holds numbers
@@ -49,7 +53,33 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // Keys the parser never reads into: a map's shapes
 const OPAQUE_KEYS = new Set(["geoJSON", "geometry"]);
 // Addresses a picture or medium in HTML loads from
-const LOADS = /(?:\b(?:src|srcset|poster)\s*=\s*["']?\s*|url\(\s*["']?\s*)((?:https?:)?\/\/[^"'\s)>,]+)/gi;
+// (Each pattern that reads config text reads a run of spaces or digits only one
+// way, so a long string can't make it backtrack for long.)
+const LOADS = /(?:\b(?:src|srcset|poster)\s*=\s*(?:["']\s*)?|url\(\s*(?:["']\s*)?)((?:https?:)?\/\/[^"'\s)>,]+)/gi;
+// Text that is a number
+const NUMERIC = /^\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?\s*$/i;
+// A config is text anyone can send, and the hosted check runs on shared
+// machines: its nesting and the check's work are capped. A real chart, even
+// one with tens of thousands of rows, stays far below both.
+const MAX_DEPTH = 200;
+const MAX_VALUES = 1_000_000;
+const BUDGET = 3_000_000;
+const TOO_BIG = Symbol("too big");
+
+// Names a ref can't step through: private ones and the prototype's
+const isPrivateName = (k) => k[0] === "_" || k === "constructor" || k === "prototype";
+// The first step of a "#name.a.get('b')" ref, after its name, that reads such
+// a name, with the steps split as the parser splits them; or null. A step
+// that has get(' or get(" followed by such a name counts, wherever it is in
+// the step.
+const GETS_PRIVATE = /get\((["'])(?:_|constructor\1\)|prototype\1\))/;
+function privateStep(ref) {
+  const steps = ref.split(".");
+  for (let i = 1; i < steps.length; i++) {
+    if (isPrivateName(steps[i]) || GETS_PRIVATE.test(steps[i])) return steps[i];
+  }
+  return null;
+}
 
 // Close names, for "did you mean"
 function closest(name, names) {
@@ -80,7 +110,7 @@ export function checkConfig(config, index) {
   const warnings = [];
   const packages = new Set();
   const geodata = new Set();
-  const say = (list, path, text) => { if (list.length < 40) list.push(`${path || "(top)"}: ${text}`); };
+  const say = (list, path, text) => { if (list.length < 40) list.push(`${path ? cut(path, 160) : "(top)"}: ${text}`); };
   // "usable" for "root": it is applied before any refs exist
   const ROOT = new Set();
 
@@ -88,10 +118,39 @@ export function checkConfig(config, index) {
     errors.push("The config must be a JSON object with a top-level \"type\", such as {\"type\": \"PieChart\", …}.");
     return { errors, warnings, files: [], geodata: [], chartType: null };
   }
+  const tooBig = (why) => ({
+    errors: [`The config is too large to check: ${why}. Keep the data to what the chart shows, and the config to the objects it needs.`],
+    warnings: [], files: [], geodata: [], chartType: typeof config.type === "string" ? config.type : null,
+  });
 
+  // Nesting and size first, without recursion: the walks below recurse
+  const stack = [[config, 1]];
+  let count = 0;
+  while (stack.length) {
+    const [v, d] = stack.pop();
+    if (d > MAX_DEPTH) return tooBig(`it is nested more than ${MAX_DEPTH} levels deep`);
+    for (const item of Object.values(v)) {
+      if (++count > MAX_VALUES) return tooBig("it has too many objects, keys or rows");
+      if (item !== null && typeof item === "object") stack.push([item, d + 1]);
+    }
+  }
+
+  // Each step of the walks below spends from one budget
+  let work = 0;
+  const spend = (n = 1) => { if ((work += n) > BUDGET) throw TOO_BIG; };
+  try {
+    return check();
+  } catch (error) {
+    if (error === TOO_BIG) return tooBig("it has too many objects, keys or rows");
+    throw error;
+  }
+
+  function check() {
+  const classNames = Object.keys(index.classes);
   // Every ref name, with the refs group it is defined in (-1: anywhere above)
   const defined = new Map();
   (function collect(value) {
+    spend();
     if (Array.isArray(value)) return value.forEach(collect);
     if (!isObject(value) || value.__parse === true || value.__parse === false) return;
     if (value.refs !== undefined) {
@@ -112,13 +171,14 @@ export function checkConfig(config, index) {
       let found = null;
       (function walk(v) {
         if (found) return;
+        spend();
         if (Array.isArray(v)) return v.forEach(walk);
         if (!isObject(v) || v.__parse === false) return;
         if (own(v, "type") && !(v === row && row.__parse === true) && !isClass(v.type)) found = v.type;
         for (const [k, item] of Object.entries(v)) if (k !== "type" && !OPAQUE_KEYS.has(k)) walk(item);
       })(row);
       if (found !== null) {
-        say(errors, `${path}[${i}]`, `this row has a column named "type" (${JSON.stringify(found)}), which the parser takes for a class name. Put "__parse": false on each top row, or rename the column.`);
+        say(errors, `${path}[${i}]`, `this row has a column named "type" (${shown(found)}), which the parser takes for a class name. Put "__parse": false on each top row, or rename the column.`);
         return;
       }
     }
@@ -130,6 +190,7 @@ export function checkConfig(config, index) {
     let found = null;
     (function walk(x, top) {
       if (found !== null) return;
+      spend();
       if (Array.isArray(x)) return x.forEach((item) => walk(item, false));
       if (!isObject(x) || x.__parse === false) return;
       if (own(x, "type") && !top && !(x.__parse === true)) {
@@ -138,7 +199,7 @@ export function checkConfig(config, index) {
       }
       for (const [k, item] of Object.entries(x)) if (k !== "type" && !OPAQUE_KEYS.has(k)) walk(item, false);
     })(v, true);
-    if (found !== null) say(errors, path, `a "type" inside this object (${JSON.stringify(found)}) is read as a class name, and there is no such class. Put "__parse": false on the object if it is data.`);
+    if (found !== null) say(errors, path, `a "type" inside this object (${shown(found)}) is read as a class name, and there is no such class. Put "__parse": false on the object if it is data.`);
   }
 
   // A picture or medium from another address: the page doesn't load it
@@ -163,34 +224,66 @@ export function checkConfig(config, index) {
     return null;
   }
 
-  // An object's column settings against its rows
-  function fields(v, path, name) {
-    const rows = rowsOf(v.properties?.data);
-    if (!rows || !rows.some(isObject) || !isObject(v.settings)) return;
+  // Rows are often shared through a ref by many series: what is learnt from
+  // them is kept, so each row is read once
+  const rowFacts = new Map();
+  function factsOf(rows) {
+    if (rowFacts.has(rows)) return rowFacts.get(rows);
     const keys = new Set();
     (function walk(list, depth) {
-      for (const row of list.slice(0, 2000)) {
+      for (let r = 0; r < list.length && r < 2000; r++) {
+        const row = list[r];
+        spend();
         if (!isObject(row)) continue;
         for (const [k, item] of Object.entries(row)) {
+          spend();
           keys.add(k);
           if (Array.isArray(item) && depth < 20) walk(item, depth + 1);
         }
       }
     })(rows, 0);
+    const facts = { keys, text: new Map() };
+    rowFacts.set(rows, facts);
+    return facts;
+  }
+  // The first row whose column holds text, and the first whose text isn't a number
+  function textIn(rows, col) {
+    const facts = factsOf(rows);
+    if (facts.text.has(col)) return facts.text.get(col);
+    let text = -1, notNumber = -1;
+    for (let r = 0; r < rows.length && notNumber === -1; r++) {
+      spend();
+      const row = rows[r];
+      if (!isObject(row) || typeof row[col] !== "string") continue;
+      if (text === -1) text = r;
+      if (!NUMERIC.test(row[col])) notNumber = r;
+    }
+    const found = { text, notNumber };
+    facts.text.set(col, found);
+    return found;
+  }
+
+  // An object's column settings against its rows
+  function fields(v, path, name) {
+    const rows = rowsOf(v.properties?.data);
+    if (!rows || !isObject(v.settings)) return;
+    const { keys } = factsOf(rows);
+    if (!keys.size) return;
     for (const [key, col] of Object.entries(v.settings)) {
+      spend();
       if (!/Field$/.test(key) || typeof col !== "string") continue;
       if (!keys.has(col)) {
-        const have = [...keys].filter((k) => k !== "__parse").slice(0, 12).join(", ");
-        say(CORE_FIELDS.test(key) ? errors : warnings, `${path}.settings.${key}`, `no row has a "${col}" column, so ${name} ${CORE_FIELDS.test(key) ? "draws nothing" : "doesn't use it"}. The rows have: ${have}.`);
+        const list = CORE_FIELDS.test(key) ? errors : warnings;
+        if (list.length >= 40) continue;
+        const have = [];
+        for (const k of keys) { if (k !== "__parse") have.push(k); if (have.length === 12) break; }
+        say(list, `${path}.settings.${key}`, `no row has a ${q(col)} column, so ${name} ${CORE_FIELDS.test(key) ? "draws nothing" : "doesn't use it"}. The rows have: ${have.map((k) => cut(k, 30)).join(", ")}.`);
         continue;
       }
       if (NUMBER_FIELDS.test(key)) {
-        const text = (t) => typeof t === "string";
-        const numeric = (t) => /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(t);
-        const i = rows.findIndex((row) => isObject(row) && text(row[col]) && !numeric(row[col]));
-        const j = rows.findIndex((row) => isObject(row) && text(row[col]));
-        if (i !== -1) say(errors, `${path}.settings.${key}`, `the "${col}" column holds numbers, but row ${i} has ${JSON.stringify(rows[i][col])}. Write numbers without quotes, and dates as timestamps in milliseconds (2024-01-01 is 1704067200000).`);
-        else if (j !== -1) say(warnings, `${path}.settings.${key}`, `row ${j} has the number ${JSON.stringify(rows[j][col])} as text: write numbers without quotes.`);
+        const { text: j, notNumber: i } = textIn(rows, col);
+        if (i !== -1) say(errors, `${path}.settings.${key}`, `the ${q(col)} column holds numbers, but row ${i} has ${shown(rows[i][col])}. Write numbers without quotes, and dates as timestamps in milliseconds (2024-01-01 is 1704067200000).`);
+        else if (j !== -1) say(warnings, `${path}.settings.${key}`, `row ${j} has the number ${shown(rows[j][col])} as text: write numbers without quotes.`);
       }
     }
   }
@@ -201,22 +294,23 @@ export function checkConfig(config, index) {
     if (s.startsWith("#")) {
       const name = s.slice(1).split(/[.[]/)[0];
       if (usable === ROOT && !HEX.test(s)) {
-        say(errors, path, `"root" is applied before any refs are built, so it can't use "${s}": write the value itself.`);
+        say(errors, path, `"root" is applied before any refs are built, so it can't use ${q(s)}: write the value itself.`);
       } else if (HEX.test(s) && !defined.has(name)) {
         say(errors, path, `"${s}" is read as a ref. A color is {"type": "Color", "value": "${s}"}.`);
       } else if (!defined.has(name)) {
-        say(errors, path, `ref "${s}" isn't defined in any "refs". Text that starts with "#" is written "#${s}".`);
+        say(errors, path, `ref ${q(s)} isn't defined in any "refs". Text that starts with "#" is written ${q("#" + s)}.`);
       } else if (usable && !usable.has(name)) {
-        say(errors, path, `ref "${s}" is defined in the same or a later "refs" group. A ref can use only refs from earlier groups: put "${name}" in a group before this one.`);
+        say(errors, path, `ref ${q(s)} is defined in the same or a later "refs" group. A ref can use only refs from earlier groups: put ${q(name)} in a group before this one.`);
       }
     } else if (s.startsWith("@")) {
       const name = s.slice(1).split(/[.[]/)[0];
-      if (!AT_REFS.has(name)) say(errors, path, `"${s}" isn't a built-in ref (@root, @colors, @series, @axis, @self), so the chart can't draw. Text that starts with "@" is written "@${s}".`);
+      if (!AT_REFS.has(name)) say(errors, path, `${q(s)} isn't a built-in ref (@root, @colors, @series, @axis, @self), so the chart can't draw. Text that starts with "@" is written ${q("@" + s)}.`);
     }
   }
 
   // Any value the parser reads
   function value(v, path, usable) {
+    spend();
     if (typeof v === "string") return checkString(v, path, usable);
     if (Array.isArray(v)) return v.forEach((item, i) => value(item, `${path}[${i}]`, usable));
     if (!isObject(v)) return;
@@ -258,13 +352,13 @@ export function checkConfig(config, index) {
     if (name === "GeoRectangle" || name === "GeoCircle") return;
     if (VALUE_TYPES.has(name)) return block(v, path, null, usable);
     if (/^am5\w*\./.test(name)) {
-      say(errors, path, `"type": "${name}": write the class name without its namespace, "${name.replace(/^am5\w*\./, "")}".`);
+      say(errors, path, `"type": ${q(name)}: write the class name without its namespace, ${q(name.replace(/^am5\w*\./, ""))}.`);
       return;
     }
     const cls = own(index.classes, name) ? index.classes[name] : null;
     if (!cls) {
-      const hint = closest(name, Object.keys(index.classes));
-      say(errors, path, `unknown type "${name}".${hint ? ` Did you mean "${hint}"?` : ""}`);
+      const hint = errors.length < 40 ? closest(name, classNames) : null;
+      say(errors, path, `unknown type ${q(name)}.${hint ? ` Did you mean "${hint}"?` : ""}`);
       return;
     }
     if (LEFT_OUT.has(cls.module)) say(errors, path, `"${name}" is in a package show_chart doesn't draw (${cls.module}).`);
@@ -282,12 +376,13 @@ export function checkConfig(config, index) {
   function block(v, path, name, usable, existing) {
     const cls = name && own(index.classes, name) ? index.classes[name] : null;
     for (const key of Object.keys(v)) {
+      spend();
       if (OBJECT_KEYS.has(key)) continue;
       if (key === "data") say(errors, path, `"data" beside "type" is ignored: put the rows in "properties": {"data": […]}.`);
       else if (key === "themes") say(errors, path, `a config holds no "themes": the page applies them.`);
       else if ((key === "root" || key === "plugins") && path === "") continue;
-      else if (cls?.settings?.includes(key)) say(errors, path, `"${key}" beside "type" is ignored: put it in "settings".`);
-      else say(warnings, path, `"${key}" isn't a key an object takes (type, settings, properties, children, refs, states); the parser ignores it.`);
+      else if (cls?.settings?.includes(key)) say(errors, path, `${q(key)} beside "type" is ignored: put it in "settings".`);
+      else say(warnings, path, `${q(key)} isn't a key an object takes (type, settings, properties, children, refs, states); the parser ignores it.`);
     }
     if (v.refs !== undefined) refs(v.refs, `${path}.refs`, usable);
     if (v.settings !== undefined) settings(v.settings, `${path}.settings`, cls, name, usable, existing);
@@ -298,8 +393,13 @@ export function checkConfig(config, index) {
       else v.children.forEach((c, i) => {
         // A chart's series and axes in "children" are only placed, not drawn as such
         const t = isObject(c) && typeof c.type === "string" ? c.type : "";
-        if (cls?.properties?.series?.kind === "list" && /Series$/.test(t)) say(errors, `${path}.children[${i}]`, `a "${t}" in "children" isn't one of the chart's series, so it draws nothing: put it in "properties": {"series": [ … ]}.`);
-        else if (cls?.properties?.xAxes?.kind === "list" && /Axis$/.test(t)) say(errors, `${path}.children[${i}]`, `a "${t}" in "children" isn't one of the chart's axes: put it in "properties": {"xAxes": [ … ]} or {"yAxes": [ … ]}.`);
+        if (cls?.properties?.series?.kind === "list" && /Series$/.test(t)) say(errors, `${path}.children[${i}]`, `a ${q(t)} in "children" isn't one of the chart's series, so it draws nothing: put it in "properties": {"series": [ … ]}.`);
+        else if (cls?.properties?.xAxes?.kind === "list" && /Axis$/.test(t)) say(errors, `${path}.children[${i}]`, `a ${q(t)} in "children" isn't one of the chart's axes: put it in "properties": {"xAxes": [ … ]} or {"yAxes": [ … ]}.`);
+        // The parser builds every child, whatever "__parse" says
+        if (isObject(c) && own(c, "__parse")) {
+          say(errors, `${path}.children[${i}]`, `"__parse" doesn't apply in "children": the parser builds every child as an object. Leave "__parse" out.`);
+          return;
+        }
         // A child given as {"ref": "#name", "index": 0}
         if (isObject(c) && c.type === undefined && c.ref != null) {
           if (typeof c.ref === "string") checkString(c.ref, `${path}.children[${i}].ref`, null);
@@ -321,17 +421,18 @@ export function checkConfig(config, index) {
   function settings(s, path, cls, name, usable, existing) {
     if (!isObject(s)) { say(errors, path, `"settings" is an object.`); return; }
     for (const [key, v] of Object.entries(s)) {
+      spend();
       const at = `${path}.${key}`;
       if (key === "__proto__") continue;
       if (cls?.settings && !cls.settings.includes(key)) {
-        const hint = closest(key, cls.settings);
+        const hint = warnings.length < 40 ? closest(key, cls.settings) : null;
         if (key === "data") say(errors, path, `"data" in "settings" is ignored: put the rows in "properties": {"data": […]}.`);
-        else say(warnings, path, `"${key}" isn't a setting of ${name}; it does nothing.${hint ? ` Did you mean "${hint}"?` : ""}`);
+        else say(warnings, path, `${q(key)} isn't a setting of ${name}; it does nothing.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
       if (key === "urlField") { say(errors, at, `the chat doesn't follow links from a chart: leave "urlField" out and give the links in your answer.`); continue; }
       if (key === "geoJSON") {
         if (typeof v !== "string") say(errors, at, `"geoJSON" names the map file, e.g. "am5geodata_worldLow".`);
-        else if (!own(index.geodata, v)) say(errors, at, `"${v}" isn't a map show_chart can load. These are: ${Object.keys(index.geodata).join(", ")}.`);
+        else if (!own(index.geodata, v)) say(errors, at, `${q(v)} isn't a map show_chart can load. These are: ${Object.keys(index.geodata).join(", ")}.`);
         else geodata.add(v);
         continue;
       }
@@ -359,8 +460,10 @@ export function checkConfig(config, index) {
       if (key === "layout" && ["horizontal", "vertical", "grid"].includes(v)) continue;
       if (key === "projection") { say(errors, at, `a projection is named in "projectionName", e.g. "geoNaturalEarth1".`); continue; }
       // In a part that exists, {"settings": {…}} without a type changes the
-      // setting's own object (e.g. an axis's renderer) instead of replacing it
-      if (existing && isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states"))) {
+      // setting's own object (e.g. an axis's renderer) instead of replacing it.
+      // The parser does that whatever "__parse" says.
+      if (existing && isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states") || own(v, "adapters"))) {
+        if (own(v, "__parse")) { say(errors, at, `"__parse" doesn't apply here: the parser changes the part this block names whatever "__parse" says. Leave "__parse" out.`); continue; }
         block(v, at, null, usable, true);
         continue;
       }
@@ -371,18 +474,19 @@ export function checkConfig(config, index) {
   function properties(p, path, cls, name, usable) {
     if (!isObject(p)) { say(errors, path, `"properties" is an object.`); return; }
     for (const [key, v] of Object.entries(p)) {
+      spend();
       const at = `${path}.${key}`;
       const part = own(cls?.properties, key) ? cls.properties[key] : undefined;
       if (cls && !part && !cls.settings?.includes(key)) {
-        const hint = closest(key, Object.keys(cls.properties));
-        say(warnings, path, `"${key}" isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
+        const hint = warnings.length < 40 ? closest(key, Object.keys(cls.properties)) : null;
+        say(warnings, path, `${q(key)} isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
       // A setting named here works only as a block that configures the object
       // the setting already holds (an axis's renderer), or as an axis's
       // "bullet", which the parser sets from here; it makes any other value
       // (heatRules, a number, a new object) a plain property
       else if (cls && !part && key !== "bullet" && !(isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
-        say(warnings, path, `"${key}" is a setting of ${name}: put it in "settings". From "properties" the parser doesn't set it.`);
+        say(warnings, path, `${q(key)} is a setting of ${name}: put it in "settings". From "properties" the parser doesn't set it.`);
       }
       if (key === "data") {
         if (typeof v === "string") checkString(v, at, usable);
@@ -413,8 +517,10 @@ export function checkConfig(config, index) {
   function refs(r, path, outer) {
     const groups = Array.isArray(r) ? r : [r];
     if (!Array.isArray(r)) say(warnings, path, `"refs" is an array of groups, one ref per group in the order they use each other. As one object, a ref can't use the others in it.`);
+    spend(outer?.size || 0);
     const usable = new Set(outer || []);
     groups.forEach((g, i) => {
+      spend();
       if (!isObject(g)) { say(errors, `${path}[${i}]`, `each refs group is an object of name: value.`); return; }
       for (const [k, v] of Object.entries(g)) {
         // Rows: the parser reads only a "type" in them (and rows marked "__parse": true)
@@ -428,7 +534,7 @@ export function checkConfig(config, index) {
       for (const k of Object.keys(g)) usable.add(k);
     });
     // What the object's own settings and properties can use: every group
-    for (const k of usable) outer?.add?.(k);
+    if (outer?.add) { spend(usable.size); for (const k of usable) outer.add(k); }
   }
 
   // The top level
@@ -440,17 +546,17 @@ export function checkConfig(config, index) {
     typed(config, "", top);
     const cls = own(index.classes, config.type) ? index.classes[config.type] : null;
     if (cls && !/Chart$|^Gantt$|^Sankey$|^Chord|^ArcDiagram$|^Treemap$|^Sunburst$|^ForceDirected$|^Pack$|^Partition$|^Tree$|^VoronoiTreemap$|^WordCloud$|^Venn$|^Container$/.test(config.type)) {
-      say(warnings, "", `"${config.type}" at the top: a chart (XYChart, PieChart, MapChart, Gantt…) or a flow or hierarchy series is expected there.`);
+      say(warnings, "", `${q(config.type)} at the top: a chart (XYChart, PieChart, MapChart, Gantt…) or a flow or hierarchy series is expected there.`);
     }
   }
   if (config.root !== undefined && !isObject(config.root)) errors.push(`"root" is {"settings": {…}, "properties": {…}}.`);
   else if (isObject(config.root)) {
     const r = config.root;
-    for (const k of Object.keys(r)) if (k !== "settings" && k !== "properties") say(warnings, "root", `"${k}" isn't read: "root" takes "settings" and "properties".`);
+    for (const k of Object.keys(r)) if (k !== "settings" && k !== "properties") say(warnings, "root", `${q(k)} isn't read: "root" takes "settings" and "properties".`);
     if (r.settings !== undefined) settings(r.settings, "root.settings", null, null, ROOT);
     if (isObject(r.properties)) {
       for (const [k, v] of Object.entries(r.properties)) {
-        if (!ROOT_PROPERTIES.includes(k)) say(warnings, "root.properties", `"${k}" isn't set: "root" takes only ${ROOT_PROPERTIES.join(", ")}.`);
+        if (!ROOT_PROPERTIES.includes(k)) say(warnings, "root.properties", `${q(k)} isn't set: "root" takes only ${ROOT_PROPERTIES.join(", ")}.`);
         else if (k === "locale") continue;
         // The formatters and interfaceColors exist: {"settings": {…}} changes them
         else if (isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties"))) block(v, `root.properties.${k}`, null, ROOT, true);
@@ -471,13 +577,22 @@ export function checkConfig(config, index) {
   // chart throws while it draws
   const used = new Set();
   (function walk(v) {
-    if (typeof v === "string") { if (v.startsWith("#") && !v.startsWith("##")) used.add(v.slice(1).split(/[.[]/)[0]); return; }
+    spend();
+    if (typeof v === "string") {
+      if (v.startsWith("#") && !v.startsWith("##")) used.add(v.slice(1).split(/[.[]/)[0]);
+      // Every such string, wherever it is: a ref steps only through public names
+      if ((v[0] === "#" || v[0] === "@") && v[1] !== v[0]) {
+        const step = privateStep(v);
+        if (step !== null) say(errors, "", `${q(v, 80)} steps into ${q(step, 40)}: a ref may step only through public names, not ones that start with "_" or are "constructor" or "prototype".`);
+      }
+      return;
+    }
     if (Array.isArray(v)) return v.forEach(walk);
     if (isObject(v)) for (const item of Object.values(v)) walk(item);
   })(config);
   for (const [name, v] of defined) {
     if (!used.has(name) && isObject(v) && typeof v.type === "string" && /(Series|Axis)$/.test(v.type) && own(index.classes, v.type)) {
-      errors.push(`refs: "${name}" is a ${v.type} that nothing uses, so it isn't on the chart. Add "#${name}" to the chart's "properties": ${/Axis$/.test(v.type) ? '{"xAxes": [ … ]} or {"yAxes": [ … ]}' : '{"series": [ … ]}'}.`);
+      errors.push(`refs: ${q(name)} is a ${v.type} that nothing uses, so it isn't on the chart. Add ${q("#" + name)} to the chart's "properties": ${/Axis$/.test(v.type) ? '{"xAxes": [ … ]} or {"yAxes": [ … ]}' : '{"series": [ … ]}'}.`);
     }
   }
 
@@ -485,6 +600,7 @@ export function checkConfig(config, index) {
   // an id that no row has (a typo), is left off the chart without a word
   const setting = (o, k) => (isObject(o) && isObject(o.settings) && typeof o.settings[k] === "string" ? o.settings[k] : null);
   (function gantts(v) {
+    spend();
     if (Array.isArray(v)) return v.forEach(gantts);
     if (!isObject(v) || v.__parse === false) return;
     const p = v.properties;
@@ -494,11 +610,12 @@ export function checkConfig(config, index) {
       const rowKey = setting(p.yAxis, "categoryField") || "id";
       const taskKey = setting(p.series, "categoryYField") || "id";
       if (rows && tasks) {
+        spend(rows.length + tasks.length);
         const ids = new Set(rows.filter(isObject).map((r) => r[rowKey]));
         const noId = tasks.filter((t) => isObject(t) && t[taskKey] === undefined).length;
-        if (noId) errors.push(`Gantt: ${noId === 1 ? "a task has" : `${noId} tasks have`} no "${taskKey}". Each task's "${taskKey}" must match a row's "${rowKey}" in the "yAxis" data.`);
-        const lost = tasks.filter((t) => isObject(t) && t[taskKey] !== undefined && !ids.has(t[taskKey])).map((t) => JSON.stringify(t[taskKey]));
-        if (lost.length) errors.push(`Gantt: ${lost.length === 1 ? "the task" : "the tasks"} ${lost.slice(0, 5).join(", ")}${lost.length > 5 ? " and more" : ""} ${lost.length === 1 ? "has" : "have"} an "${taskKey}" that no row of the "yAxis" data has. Each task's "${taskKey}" must match a row's "${rowKey}".`);
+        if (noId) errors.push(`Gantt: ${noId === 1 ? "a task has" : `${noId} tasks have`} no ${q(taskKey)}. Each task's ${q(taskKey)} must match a row's ${q(rowKey)} in the "yAxis" data.`);
+        const lost = tasks.filter((t) => isObject(t) && t[taskKey] !== undefined && !ids.has(t[taskKey])).map((t) => shown(t[taskKey]));
+        if (lost.length) errors.push(`Gantt: ${lost.length === 1 ? "the task" : "the tasks"} ${lost.slice(0, 5).join(", ")}${lost.length > 5 ? " and more" : ""} ${lost.length === 1 ? "has" : "have"} an ${q(taskKey)} that no row of the "yAxis" data has. Each task's ${q(taskKey)} must match a row's ${q(rowKey)}.`);
       }
     }
     for (const item of Object.values(v)) gantts(item);
@@ -507,10 +624,11 @@ export function checkConfig(config, index) {
   const files = new Set();
   for (const p of packages) for (const f of PACKAGE_FILES[p] || []) files.add(f);
   return {
-    errors,
-    warnings,
+    errors: errors.map((e) => cut(e, 1000)),
+    warnings: warnings.map((w) => cut(w, 1000)),
     files: FILE_ORDER.filter((f) => files.has(f)),
     geodata: [...geodata].map((g) => index.geodata[g].file),
     chartType: typeof config.type === "string" ? config.type : null,
   };
+  }
 }

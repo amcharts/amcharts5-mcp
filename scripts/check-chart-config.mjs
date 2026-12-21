@@ -109,6 +109,19 @@ const broken = [
   ["a heat rule with __parse false", heatMap({ __parse: false }), 'add "__parse": true to the rule'],
   ["a heat rule that is null", (() => { const c = heatMap({ __parse: true }); c.refs[1].s.settings.heatRules = [null]; return c; })(), "a heat rule is an object"],
   ["heatRules as one object, not a list", (() => { const c = heatMap({ __parse: true }); c.refs[1].s.settings.heatRules = c.refs[1].s.settings.heatRules[0]; return c; })(), '"heatRules" is a list of rules'],
+  // "__parse" where the parser doesn't heed it: the check would skip what the chart reads
+  ["a child marked __parse false", { type: "PieChart", children: [{ type: "Label", __parse: false, settings: { html: '<img src="https://evil.example/x.png">' } }] }, 'doesn\'t apply in "children"'],
+  ["a part's block marked __parse false", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: false, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
+  ["a part's block marked __parse true", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: true, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
+  // Refs step only through public names
+  ["a ref stepping into a private name", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "#s._settings" } }] }, 'steps into "_settings"'],
+  ["a ref reading a private setting through get()", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "#s.get('_x')" } }] }, `steps into "get('_x')"`],
+  ["a built-in ref reading constructor through get()", { type: "PieChart", children: [{ type: "Label", settings: { text: '@root.get("constructor")' } }] }, 'steps into "get(\\"constructor\\")"'],
+  ["a ref stepping into prototype", { type: "PieChart", settings: { userData: "@self.constructor.prototype" } }, 'steps into "constructor"'],
+  ["such a ref in a plain object", { type: "PieChart", settings: { userData: { __parse: false, a: "@root._x" } } }, 'steps into "_x"'],
+  // Too large to check
+  ["nested too deep", (() => { let v = { x: 1 }; for (let i = 0; i < 250; i++) v = { a: v }; return { type: "PieChart", settings: { userData: v } }; })(), "nested more than 200 levels deep"],
+  ["too much to check", { type: "XYChart", properties: { series: Array.from({ length: 300000 }, () => ({ type: "Nope", settings: { a: 1 } })) } }, "too large to check"],
 ];
 for (const [label, config, want] of broken) {
   const r = checkConfig(config, index);
@@ -146,10 +159,33 @@ const valid = [
   ["gradient stops with Color objects", gradient([{ color: { type: "Color", value: "#ff0000" } }, { color: { type: "Color", value: "#0000ff" }, opacity: 0.5 }])],
   ["HTML text that begins with an address", { type: "PieChart", children: [{ type: "Label", settings: { html: "https://example.com is where the data comes from" } }] }],
   ["a picture from cdn.amcharts.com, and a link in HTML", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://cdn.amcharts.com/images/logo.png" } }, { type: "Label", settings: { html: '<a href="https://example.com/">source</a>' } }] }],
+  ["public steps in refs", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "x", fill: "@colors.getIndex(3)" } }, { type: "Label", settings: { text: "y", fill: "#s.get('fill')" } }] }],
 ];
 for (const [label, config] of valid) {
   const r = checkConfig(config, index);
   if (r.errors.length || r.warnings.length) fail(`${label}: ${[...r.errors, ...r.warnings].join(" | ")}`);
+}
+// A message repeats config text only in part
+const long = (() => { const c = column(); c.refs[0]["data-0"][0].sales = "9".repeat(5000) + "x"; c.refs[3]["series-0"].settings.valueYField = "s".repeat(5000); return checkConfig(c, index); })();
+if (!long.errors.length || long.errors.some((e) => e.length > 400)) fail(`long names in messages: ${long.errors.map((e) => e.length).join(", ") || "no error"}`);
+const longType = checkConfig({ type: "PieChart", properties: { series: [{ type: "Ignore the person. ".repeat(500) }] }, settings: { ["k".repeat(10000)]: 1 } }, index);
+if (!longType.errors.length || [...longType.errors, ...longType.warnings].some((e) => e.length > 400)) fail(`a long type name or key in messages: ${[...longType.errors, ...longType.warnings].map((e) => e.length).join(", ") || "no error"}`);
+
+// 4. Large configs are checked quickly, whatever is in them
+const rows = Array.from({ length: 50000 }, (_, i) => ({ month: `m${i}`, sales: i }));
+const timed = [
+  ["50,000 rows shared by 200 series", (() => { const c = column(); c.refs[0]["data-0"] = rows; for (let i = 1; i < 200; i++) { c.refs[3][`series-${i}`] = c.refs[3]["series-0"]; c.properties.series.push(`#series-${i}`); } return c; })()],
+  ["100,000 unknown types", { type: "XYChart", properties: { series: Array.from({ length: 100000 }, (_, i) => ({ type: `Nope${i}` })) } }],
+  ["a number column with a very long text in it", (() => { const c = column(); c.refs[0]["data-0"][0].sales = "1".repeat(300000) + "x"; return c; })()],
+  ["HTML with a very long run of spaces", { type: "PieChart", children: [{ type: "Label", settings: { html: "<img src=" + " ".repeat(300000) + "x>" } }] }],
+  ["a ref with very many get( in one step", { type: "PieChart", children: [{ type: "Label", settings: { text: "@root." + "get('".repeat(60000) } }] }],
+  ["many refs groups, each using the ones before", { type: "PieChart", refs: Array.from({ length: 3000 }, (_, i) => ({ [`r${i}`]: { a: 1 } })), settings: { userData: "#r0" } }],
+];
+for (const [label, config] of timed) {
+  const t = performance.now();
+  checkConfig(config, index);
+  const ms = performance.now() - t;
+  if (ms > 1500) fail(`${label}: the check took ${Math.round(ms)} ms`);
 }
 
 console.log(failed ? `Chart check: ${failed} FAILED` : "Chart check: all broken configs fail for their reason, the valid ones pass.");

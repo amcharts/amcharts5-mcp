@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; img-src data: blob: https://cdn.amcharts.com; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; img-src data: blob: https://cdn.amcharts.com; media-src 'none'; object-src 'none'; frame-src 'none'">
 <title>amCharts chart</title>
 <style>
   :root { color-scheme: light; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --bg: transparent; --button: #f6f8fa; }
@@ -128,8 +128,13 @@
   // --- Loading the library from cdn.amcharts.com ---
   // A file that doesn't arrive in 20 seconds counts as failed, so the person
   // and the assistant hear about it instead of waiting
+  // The server names the files; the page loads none from anywhere else
+  var LIBRARY_FILE = /^https:\/\/cdn\.amcharts\.com\/lib\/(?:[\w.-]+\/)*[\w.-]+\.js$/;
   function load(src) {
     return new Promise(function (resolve, reject) {
+      if (!LIBRARY_FILE.test(src) || src.indexOf("..") >= 0) {
+        var bad = new Error("not an amCharts file: " + String(src).slice(0, 100)); bad.loadFailed = true; reject(bad); return;
+      }
       var s = document.createElement("script");
       s.src = src; s.async = false;
       var timer = setTimeout(function () { var e = new Error(src + " didn't load in 20 seconds"); e.loadFailed = true; reject(e); }, 20000);
@@ -336,7 +341,13 @@
   window.open = function () { configLink(); return null; };
 
   // --- Telling the assistant: the app adds it to the next turn ---
+  // Text from the config (the title, the parser's and the library's messages)
+  // goes in quoted and cut short, and the whole message is capped
+  function quoted(text, n) { text = String(text); return JSON.stringify(text.length > n ? text.slice(0, n) + "…" : text); }
+  function theChart() { return "The show_chart chart" + (input && input.title ? " " + quoted(input.title, 80) : ""); }
+  function notes(list) { return list.slice(0, 5).map(function (t) { return quoted(t, 160); }).join(", ") + (list.length > 5 ? " and " + (list.length - 5) + " more" : ""); }
   function tellModel(text) {
+    if (text.length > 1200) text = text.slice(0, 1200) + "…";
     if (bridge === "openai") {
       if (window.openai.setWidgetState) window.openai.setWidgetState({ chartProblem: text });
       return;
@@ -350,7 +361,7 @@
     if (!drawn || reportedError || !message || /ResizeObserver loop/.test(message)) return;
     reportedError = true;
     setStatus("The chart hit an error: " + message, true, refused);
-    tellModel("The show_chart chart" + (input && input.title ? " \"" + input.title + "\"" : "") + " hit an error in the chat and may show wrong or nothing: " + message + ". Fix the config and call show_chart again.");
+    tellModel(theChart() + " hit an error in the chat and may show wrong or nothing: " + quoted(message, 200) + ". Fix the config and call show_chart again.");
   }
   // The library's script tags have no crossorigin, so the browser hides the
   // text of an error thrown in it ("Script error."). The library draws in animation
@@ -486,7 +497,7 @@
       chartUtc = setUtc(config);
     } catch (e) {
       setStatus("The chart couldn't be drawn: " + e.message, true);
-      tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " failed to draw in the chat: " + e.message + ". Fix the config and call show_chart again.");
+      tellModel(theChart() + " failed to draw in the chat: " + quoted(e.message, 200) + ". Fix the config and call show_chart again.");
       return;
     }
     // A Gantt chart scrolls its tasks: give it room for them (about 58 px each)
@@ -509,7 +520,7 @@
         // The app's theme may have changed while the chart was drawing
         redraw();
         setStatus(refused.length ? "Drawn. Left out of the config:" : "", false, refused);
-        if (refused.length) tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " drew, but the JSON parser left these out of its config: " + refused.join(" | "));
+        if (refused.length) tellModel(theChart() + " drew, but the JSON parser left these out of its config: " + notes(refused));
         ui.wrap.setAttribute("data-state", "drawn");
         if (!chartOnly) {
           showTables(config);
@@ -526,11 +537,11 @@
         reportedError = true;
         if (e && e.loadFailed) {
           setStatus("The chart library didn't load from cdn.amcharts.com: " + why, true);
-          tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " didn't draw: the amCharts library didn't load in the chat (" + why + "). The config is fine; call show_chart again with the same config.");
+          tellModel(theChart() + " didn't draw: the amCharts library didn't load in the chat (" + quoted(why, 200) + "). The config is fine; call show_chart again with the same config.");
           return;
         }
         setStatus("The chart couldn't be drawn: " + why, true, refused);
-        tellModel("The show_chart chart" + (input.title ? " \"" + input.title + "\"" : "") + " failed to draw in the chat: " + why + (refused.length ? ". The parser also left out: " + refused.join(" | ") : "") + ". Fix the config and call show_chart again.");
+        tellModel(theChart() + " failed to draw in the chat: " + quoted(why, 200) + (refused.length ? ". The parser also left out: " + notes(refused) : "") + ". Fix the config and call show_chart again.");
       });
   }
 

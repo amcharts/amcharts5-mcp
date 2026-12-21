@@ -64,7 +64,7 @@ export function registerShowChart(server, registerTool, chart) {
       const what = `${check.chartType}${check.geodata.length ? ` (${check.geodata.map((g) => g.replace(/^geodata\//, "").replace(/\.js$/, "")).join(", ")})` : ""}`;
       const warnings = check.warnings.length ? `\n\nThe parser ignores these; fix them if they matter:\n- ${check.warnings.join("\n- ")}` : "";
       return {
-        content: [{ type: "text", text: `The config passed the check: ${what}${title ? `, "${title}"` : ""}. A chat app that shows tool pages draws it for the person${chartOnly ? ", without the values table, Save image and the Chart Maker button" : ". Under the chart, the person can open a table of its values, save the chart as an SVG or PNG image (in apps that save files, such as Claude), and open it in Chart Maker (live.amcharts.com) to edit, save or publish it"}. If it fails to draw there, the app tells you with the person's next message.${warnings}` }],
+        content: [{ type: "text", text: `The config passed the check: ${what}${title ? `, ${JSON.stringify(title)}` : ""}. A chat app that shows tool pages draws it for the person${chartOnly ? ", without the values table, Save image and the Chart Maker button" : ". Under the chart, the person can open a table of its values, save the chart as an SVG or PNG image (in apps that save files, such as Claude), and open it in Chart Maker (live.amcharts.com) to edit, save or publish it"}. If it fails to draw there, the app tells you with the person's next message.${warnings}` }],
         structuredContent: { checked: true, chartType: check.chartType, warnings: check.warnings.length },
         _meta: meta,
       };
