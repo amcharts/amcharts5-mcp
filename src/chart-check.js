@@ -351,14 +351,15 @@ export function checkConfig(config, index) {
   }
 
   // An axis range in refs: its settings are the axis data item's, and its
-  // fills, strokes and graphics are settings objects. The parser reads them
-  // whatever "__parse" says.
+  // fills, strokes and graphics are settings objects that the parser reads
+  // key by key, so their lists hold values ("stops" isn't a gradient's there).
+  // The parser reads them whatever "__parse" says.
   const isAxisRange = (v) => isObject(v) && ["axisRange", "seriesAxisRange"].includes(String(v.__parseLogic));
   function axisRange(v, path, usable) {
     for (const [k, item] of Object.entries(v)) {
       if (k === "__parse") continue;
       if (k === "settings") settings(item, `${path}.settings`, null, null, usable);
-      else if (["fills", "strokes", "graphics"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable);
+      else if (["fills", "strokes", "graphics"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable, false, true);
       else value(item, `${path}.${k}`, usable);
     }
   }
@@ -445,7 +446,7 @@ export function checkConfig(config, index) {
     }
   }
 
-  function settings(s, path, cls, name, usable, existing) {
+  function settings(s, path, cls, name, usable, existing, keyByKey) {
     if (!isObject(s)) { say(errors, path, `"settings" is an object.`); return; }
     for (const [key, v] of Object.entries(s)) {
       spend();
@@ -465,7 +466,7 @@ export function checkConfig(config, index) {
       }
       if ((key === "src" || /html$/i.test(key)) && typeof v === "string") pictures(v, at, key === "src");
       // Gradient stops and animations are lists of plain objects whose values the parser reads
-      if ((key === "stops" || key === "animations") && Array.isArray(v)) {
+      if ((key === "stops" || key === "animations") && Array.isArray(v) && !keyByKey) {
         v.forEach((item, i) => {
           if (isObject(item)) for (const [k, x] of Object.entries(item)) value(x, `${at}[${i}].${k}`, usable);
           else value(item, `${at}[${i}]`, usable);
@@ -524,7 +525,8 @@ export function checkConfig(config, index) {
         }
         continue;
       }
-      if (Array.isArray(v) || typeof v === "string" || (isObject(v) && typeof v.type === "string")) { value(v, at, usable); continue; }
+      // With "__parse" the parser reads it as a value, whatever it names
+      if (Array.isArray(v) || typeof v === "string" || (isObject(v) && (typeof v.type === "string" || own(v, "__parse")))) { value(v, at, usable); continue; }
       if (isObject(v)) {
         // A part that already exists: a template's settings are its class's
         const of = part?.of || null;
@@ -534,6 +536,7 @@ export function checkConfig(config, index) {
           if (stray.length) say(errors, at, `configure the parts only through "properties": {"template": {"settings": {…}}}; leave out ${stray.slice(0, 5).map((k) => q(k, 40)).join(", ")}.`);
           // A template's settings are set as they are: a block there changes no part
           if (isObject(t)) block(t, `${at}.properties.template`, of, usable, false);
+          else if (t !== undefined) value(t, `${at}.properties.template`, usable);
         } else {
           block(v, at, part?.kind === "object" ? of : null, usable, true);
         }

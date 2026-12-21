@@ -1861,21 +1861,25 @@ const tests = [
       const reaching = ['import("node:fs").catch(() => {})', 'void import /* */ ("node:fs").catch(() => {})', "eval(\"imp\" + \"ort('node:fs')\")", "[][\"const\" + \"ructor\"][\"const\" + \"ructor\"](\"return 1\")()"]
         .filter((code) => quickStartRuns("```js\n" + code + "\n```"));
       const started = performance.now();
-      const looping = quickStartRuns("```js\n(function again() { Promise.resolve().then(again); })();\n```") || quickStartRuns("```js\nthrow { toString() { for (;;) {} } };\n```") || quickStartRuns("```js\nthrow { toString() { throw { toString() { for (;;) {} } }; } };\n```");
+      const closing = quickStartRuns("```js\n})(); } catch (e) {}\nthrow new Proxy({}, { getPrototypeOf() { for (;;) {} } });\ntry { (function () {\n```");
+      const looping = closing || quickStartRuns("```js\n(function again() { Promise.resolve().then(again); })();\n```") || quickStartRuns("```js\nthrow { toString() { for (;;) {} } };\n```") || quickStartRuns("```js\nthrow { toString() { throw { toString() { for (;;) {} } }; } };\n```");
       const ms = performance.now() - started;
       return !reaching.length && !looping && ms < 9000 ? "PASS" : `FAIL (ran: ${reaching.join(" | ")}; promise loop: ${looping}, ${Math.round(ms)} ms)`;
     },
-    label: "the quick-start check refuses import(), can't turn text into code, and stops a promise loop and a thrown value's own code at its time limit",
+    label: "the quick-start check refuses import() and code that closes its wrapper, can't turn text into code, and stops a promise loop and a thrown value's own code at its time limit",
   },
   {
     send: { jsonrpc: "2.0", id: 269, method: "ping" },
     check: () => {
       const dir = new URL("./.github/workflows/", import.meta.url);
-      // Any line that says "uses", outside a comment, must be one plain pinned line
-      const loose = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split("\n").filter((l) => /uses/.test(l) && !/^\s*#/.test(l) && !/^\s*(?:-\s+)?uses: [\w.-]+\/[\w.\/-]+@[0-9a-f]{40}(?:\s+#.*)?\s*$/.test(l)).map((l) => `${f}: ${l.trim()}`));
+      // Any line that says "uses", outside a comment, must be one plain pinned
+      // line, and no key may be quoted, complex or in braces (where an escape
+      // could spell "uses")
+      const pinned = /^\s*(?:-\s+)?uses: [\w.-]+\/[\w.\/-]+@[0-9a-f]{40}(?:\s+#.*)?\s*$/;
+      const loose = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split("\n").filter((l) => !/^\s*#/.test(l) && ((/uses/.test(l) && !pinned.test(l)) || /^\s*(?:-\s+)?["'?{\[]/.test(l))).map((l) => `${f}: ${l.trim()}`));
       return loose.length ? `FAIL (${loose.join(" | ")})` : "PASS";
     },
-    label: "every action the CI workflows use is pinned to a commit",
+    label: "every action the CI workflows use is pinned to a commit, and no key there is quoted",
   },
   {
     send: { jsonrpc: "2.0", id: 270, method: "ping" },
@@ -1905,8 +1909,9 @@ const tests = [
 // runs, and the rest runs in a context of its own, where text can't become
 // code (no eval or Function) to build the word, with stand-ins made there and
 // nothing of this process handed in. Its promise jobs run within the time limit.
-// What it throws is made into text inside the context, within the limit too:
-// this process never reads a value the code made.
+// The code must parse as a function body on its own, so it can't close the
+// wrapper. What it throws is made into text inside the context, within the
+// limit too: this process never reads a value the code made.
 function quickStartRuns(text) {
   const code = [...text.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1]).filter(c => !/^import /m.test(c)).join("\n");
   if (/\bimport\b/.test(code)) return false;
@@ -1914,12 +1919,19 @@ function quickStartRuns(text) {
   if (/^(?:const|let|class) (?:top|window|document|location)\b/m.test(code)) return false;
   const standIns = "const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });";
   const script = `"use strict";\n${standIns}\ntry {\n(function (am5, am5xy, am5themes_Animated, am5themes_ResponsiveMax) {\n${code}\n})(anything, anything, anything, anything);\n"ran";\n} catch (e) {\ntry { "threw " + String(e).slice(0, 300); } catch (e2) { "threw a value that can't be shown"; }\n}`;
+  const context = vm.createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false }, microtaskMode: "afterEvaluate" });
+  try {
+    vm.compileFunction(`"use strict";\n${code}`, ["am5", "am5xy", "am5themes_Animated", "am5themes_ResponsiveMax"], { parsingContext: context });
+  } catch {
+    console.error("  the code doesn't parse as a function body");
+    return false;
+  }
   let result;
   try {
-    result = vm.runInNewContext(script, Object.create(null), { timeout: 2000, microtaskMode: "afterEvaluate", contextCodeGeneration: { strings: false, wasm: false } });
-  } catch (error) {
-    // The time limit or a syntax error: this process's own errors
-    console.error(`  ${error instanceof Error ? error.message : "the code didn't finish"}`);
+    result = vm.runInContext(script, context, { timeout: 2000 });
+  } catch {
+    // Not looked at: it may be a value the code made
+    console.error("  the code didn't finish in 2 seconds");
     return false;
   }
   if (result === "ran") return true;
