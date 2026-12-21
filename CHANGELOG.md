@@ -10,7 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.14.1] - Unreleased
 
 ### Fixed
-- **`show_chart`'s check refuses a heat rule without `"__parse": true`.** Without it the parser leaves the rule's target and colors unread, and the chart failed in the chat. The assistant is now told to add it.
+- **`show_chart`'s check refuses a heat rule without `"__parse": true`.** Without it the parser leaves the rule's target and colors unread, and the chart failed in the chat. The assistant is now told to add it. A `heatRules` that isn't a list, or a rule that isn't an object, is refused too.
+
+### Changed
+- **Privacy:** README's Privacy section matches the new page [Privacy in the amCharts AI plugins](https://www.amcharts.com/ai-plugin-privacy/) and links to it. It adds the details an app attaches to each call (ignored), how amCharts uses the data, where the chart's data goes in Chart Maker, how to leave out the controls under the chart, and how long usage counts are kept. The contact address in the README and the skill is contact@amcharts.com.
+- **Claude and ChatGPT plugins 2.1.1:** their privacy policy link opens that page. They are published apart from the server.
 
 ## [1.14.0] - 2026-12-16
 

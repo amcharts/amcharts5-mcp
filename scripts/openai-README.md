@@ -34,7 +34,7 @@ The skill is text: it runs nothing and sends nothing. The MCP server receives th
 - **Sessions:** the plugin connects to `/mcp`, which has no sessions and keeps no request content.
 - **Logs:** per-request logs are off, so the server doesn't log every request. It runs on Cloudflare Workers, and Cloudflare processes each request, including its IP address, to deliver it. Error and warning messages are logged and kept for up to 7 days. They can include a request's method, full URL and request ID, but not its body or tool arguments.
 
-The details are in the [Privacy section of the server's README](https://github.com/amcharts/amcharts5-mcp#privacy) and in the [amCharts privacy policy](https://www.amcharts.com/privacy-policy/).
+The details are in the [Privacy section of the server's README](https://github.com/amcharts/amcharts5-mcp#privacy) and on [Privacy in the amCharts AI plugins](https://www.amcharts.com/ai-plugin-privacy/).
 
 ## More
 

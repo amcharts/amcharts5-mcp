@@ -59,7 +59,7 @@ const sent = process.argv.includes("--sent");
 
 // The plugin has its own version, not the server's: raise it when the short
 // skill, the README, the listing or the icon changes, and only then upload.
-const PLUGIN_VERSION = "2.1.0";
+const PLUGIN_VERSION = "2.1.1";
 
 // What the Claude plugin's short skill says about Claude only: [text, replacement].
 // Each text must be in the skill, so a changed sentence isn't missed.

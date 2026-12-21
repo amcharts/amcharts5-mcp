@@ -15,7 +15,7 @@
   ],
   "websiteURL": "https://docs.amcharts.com/v5/ai/mcp/",
   "supportURL": "https://github.com/amcharts/amcharts5-mcp/issues",
-  "privacyPolicyURL": "https://www.amcharts.com/privacy-policy/",
+  "privacyPolicyURL": "https://www.amcharts.com/ai-plugin-privacy/",
   "termsOfServiceURL": "https://www.amcharts.com/terms-conditions/",
   "defaultPrompt": [
     "Show this budget as an amCharts Sankey diagram here in the chat: Salaries 50, Rent 20, Marketing 30.",
@@ -74,6 +74,6 @@
     "demo_recording_url": "https://drive.google.com/file/d/1cNVv96IurF51xnC3CxDe0wbnxKTiHfbj/view?usp=sharing"
   },
   "publication": {
-    "release_notes": "2.1.0: The assistant can draw a chart of your data right in the chat with amCharts, with a table of its values and a button that opens it in Chart Maker to change, save or publish it."
+    "release_notes": "2.1.1: The privacy policy link opens a page about the plugin: what the server receives, what it keeps and where your chart data goes."
   }
 }
