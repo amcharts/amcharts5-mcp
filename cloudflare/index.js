@@ -18,7 +18,7 @@ import { McpAgent } from "agents/mcp";
 import { buildContent } from "../src/content.js";
 import { registerTools, serverInfo, SERVER_INSTRUCTIONS } from "../src/tools.js";
 import { version, skillFiles, extendedFiles, geodata } from "./content.generated.js";
-import { rejectBrokenJson } from "./sse-guard.js";
+import { forSse, rejectBrokenJson } from "./sse-guard.js";
 import { rejectUnknownSession } from "./session-guard.js";
 import { serveStatelessMcp } from "./stateless-mcp.js";
 import { usageOf, writeUsage } from "./usage.js";
@@ -135,7 +135,7 @@ export class AmCharts5MCPSession extends McpAgent {
 }
 
 export default {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // OpenAI's plugin directory verifies the domain by fetching this token
@@ -156,7 +156,11 @@ export default {
       return serveStatelessMcp(request, createServer, env.USAGE);
     }
     if (url.pathname === "/sse" || url.pathname === "/sse/message") {
-      return rejectUnknownSession(request, url, env.MCP_OBJECT) || rejectBrokenJson(request, () => AmCharts5MCPSession.serveSSE("/sse").fetch(request, env, ctx));
+      const unknown = rejectUnknownSession(request, url, env.MCP_OBJECT);
+      if (unknown) return unknown;
+      const sse = await forSse(request);
+      if (sse instanceof Response) return sse;
+      return rejectBrokenJson(sse, () => AmCharts5MCPSession.serveSSE("/sse").fetch(sse, env, ctx));
     }
     if (url.pathname === "/" || url.pathname === "") {
       return new Response(

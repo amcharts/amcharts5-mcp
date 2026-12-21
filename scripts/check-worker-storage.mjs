@@ -2,7 +2,8 @@
 // Runs the hosted Worker locally (never deployed) and checks what it stores.
 // /mcp must create no Durable Object. A legacy SSE session must leave nothing
 // once it has gone idle, however it ended. Stored data is billed, so an object
-// that is never deleted costs money for good.
+// that is never deleted costs money for good. On the way it checks the
+// Worker's limits on a request: its size, its batch and its headers.
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,6 +20,14 @@ const TOOL_CALL = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name:
 const MADE_UP_ID = "0123456789abcdef".repeat(4);
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const expect = (what, ok) => { if (!ok) throw new Error(what); };
+// A body over the Worker's limit, sent with a Content-Length or as a stream without one
+const TOO_LARGE = JSON.stringify({ ...TOOL_CALL, params: { ...TOOL_CALL.params, arguments: { query: "x".repeat(1100 * 1024) } } });
+const streamed = (text) => new ReadableStream({ start(c) { const bytes = new TextEncoder().encode(text); for (let i = 0; i < bytes.length; i += 65536) c.enqueue(bytes.slice(i, i + 65536)); c.close(); } });
+const post = async (path, headers, body) => {
+  const response = await fetch(BASE + path, typeof body === "string" ? { method: "POST", headers, body } : { method: "POST", headers, body, duplex: "half" });
+  return { status: response.status, text: await response.text() };
+};
 const send = async (path, method, headers = {}, body) => {
   const response = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
   await response.text();
@@ -35,12 +44,21 @@ async function useMcp() {
   await send("/mcp", "POST", JSON_HEADERS, "not json");
   await send("/mcp", "GET", { accept: "text/event-stream", "mcp-session-id": MADE_UP_ID });
   await send("/mcp", "DELETE", { "mcp-session-id": MADE_UP_ID });
+
+  // Limits
+  const call = (id) => ({ ...TOOL_CALL, id });
+  const two = await post("/mcp", JSON_HEADERS, JSON.stringify([call(11), call(12)]));
+  expect(`a batch of 2 got ${two.status}`, two.status === 200 && /"id":11\b/.test(two.text) && /"id":12\b/.test(two.text));
+  const six = await post("/mcp", JSON_HEADERS, JSON.stringify([1, 2, 3, 4, 5, 6].map(call)));
+  expect(`a batch of 6 got ${six.status}`, six.status === 400 && /at most 5/.test(six.text));
+  expect("a body over the limit was taken", (await post("/mcp", JSON_HEADERS, TOO_LARGE)).status === 413);
+  expect("a streamed body over the limit was taken", (await post("/mcp", JSON_HEADERS, streamed(TOO_LARGE))).status === 413);
 }
 
 // Opens a legacy SSE stream; returns its message address and a way to read and close it
-async function openSse() {
+async function openSse(headers = {}) {
   const control = new AbortController();
-  const stream = await fetch(`${BASE}/sse`, { headers: { accept: "text/event-stream" }, signal: control.signal });
+  const stream = await fetch(`${BASE}/sse`, { headers: { accept: "text/event-stream", ...headers }, signal: control.signal });
   const reader = stream.body.getReader();
   const decoder = new TextDecoder();
   let seen = "";
@@ -67,6 +85,17 @@ async function useSse() {
   await send(used.endpoint, "POST", SSE_HEADERS, TOOL_CALL);
   await used.until(/"id":2\b/);
   used.close();
+
+  // A session whose client sends a header the agents library reads: it must
+  // work like any other, and a body over the limit is refused, streamed too
+  const odd = await openSse({ "x-cf-agents-subagent-url": "http://x/sub/foo/bar/" });
+  await send(odd.endpoint, "POST", SSE_HEADERS, INITIALIZE);
+  await odd.until(/"id":1\b/);
+  expect("an SSE message over the limit was taken", (await post(odd.endpoint, SSE_HEADERS, TOO_LARGE)).status === 413);
+  expect("a streamed SSE message over the limit was taken", (await post(odd.endpoint, SSE_HEADERS, streamed(TOO_LARGE))).status === 413);
+  await send(odd.endpoint, "POST", SSE_HEADERS, TOOL_CALL);
+  await odd.until(/"id":2\b/);
+  odd.close();
 
   // A late message after the session's stream has gone, and broken JSON
   const late = await openSse();
@@ -137,7 +166,7 @@ try {
   const { total, kept } = objectsWithStorage(state);
   if (total === 0) throw new Error("no SSE session created a Durable Object, so nothing was checked");
   if (kept > 0) throw new Error(`${kept} of ${total} Durable Objects still hold storage`);
-  console.log(`/mcp created no Durable Objects, and all ${total} SSE sessions were deleted.`);
+  console.log(`The Worker refused requests over its limits; /mcp created no Durable Objects, and all ${total} SSE sessions were deleted.`);
   exitCode = 0;
 } catch (error) {
   console.error(`Storage check failed: ${error.message}`);

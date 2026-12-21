@@ -6,10 +6,11 @@
 // link with a pointer to it.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { join } from "path";
+import { dirname, join, resolve } from "path";
 
 export const DEMO_CATEGORY = "docs-demos";
-const EXAMPLE = /^Example: \[(.+)\]\((https:\/\/docs\.amcharts\.com\/embeds\/v5\/([^/)]+)\/?)\)\s*$/;
+// A demo's name, as the site writes them, is also its file's name
+const EXAMPLE = /^Example: \[(.+)\]\((https:\/\/docs\.amcharts\.com\/embeds\/v5\/([a-z0-9][a-z0-9-]*)\/?)\)\s*$/;
 const LABELS = { "HTML:": "html", "CSS:": "css", "JavaScript:": "js" };
 
 // The path get_example takes for a demo
@@ -114,6 +115,8 @@ export function writeDemos(root, page, demos, scraped) {
   };
   for (const demo of demos) {
     const file = join(dir, demo.slug + ".md");
+    // Only into the demos' own folder, whatever a page says
+    if (dirname(resolve(file)) !== resolve(dir)) throw new Error(`a demo named ${JSON.stringify(demo.slug)} would be written outside ${dir}`);
     let paths = [page.path];
     if (existsSync(file)) {
       const m = /^docsPages:\s*(\[.*\])\s*$/m.exec(readFileSync(file, "utf8"));

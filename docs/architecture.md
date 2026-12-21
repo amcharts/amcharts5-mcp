@@ -68,10 +68,11 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 ## Charts in the chat
 
 `show_chart` (`src/show-chart.js`) shows a chart of the person's data in chat apps that show tool pages (MCP Apps), such as Claude and ChatGPT.
-- **The tool** checks the config (`src/chart-check.js`, against `src/chart-index.json`): its types, settings, refs and data columns, the rules in `json.md`. A config with errors is refused with what to fix. One that passes gets, in `_meta`, the amCharts files and maps its page must load.
+- **The tool** checks the config (`src/chart-check.js`, against `src/chart-index.json`): its types, settings, refs and data columns, the rules in `json.md`. A config with errors is refused with what to fix. The check's work is capped (200 levels of nesting, a million values, a fixed budget of steps), so a config anyone sends can't hold the hosted server's CPU for long. One that passes gets, in `_meta`, the amCharts files and maps its page must load.
 - **The page** (`src/chart-page.html`) is served as the resource `ui://amcharts/chart-v1.html`. It loads amCharts at the pinned version from cdn.amcharts.com, and the maps from `cdn.amcharts.com/lib/5/geodata/`, which serves the newest geodata release (the CDN has no versioned path for maps). It parses the config as data, never as trusted code, and draws it again when the app's theme changes. Under the chart are a folded table of the values, "Save image" (SVG or PNG) and a link that opens the chart in Chart Maker (live.amcharts.com) through the app. `chartOnly` leaves all three out.
   - **Save image** shows only when the app says it saves files (`hostCapabilities.downloadFile`), as Claude does, and not on ChatGPT's older `window.openai` bridge. On a click the page loads the exporting plugin from the CDN, makes the image on a white or dark background to match the chat, and sends it inline with `ui/download-file`. Claude asks the person before saving. The file name is the chart's title, without characters file names can't have or direction marks.
-- **What it may load:** the resource declares cdn.amcharts.com as the only address to load from and none to connect to; apps that enforce it hold the page to that. The page's own policy also blocks every connection (`connect-src 'none'`), limits pictures to cdn.amcharts.com and `data:` and allows no media, for apps that don't, and the check refuses a config with pictures from elsewhere. Links leave only through the app, and only to Chart Maker.
+- **What it may load:** the resource declares cdn.amcharts.com as the only address to load from and none to connect to; apps that enforce it hold the page to that. The page's own policy also blocks every connection (`connect-src 'none'`), limits pictures to cdn.amcharts.com and `data:` and allows no media, objects or frames, for apps that don't, and the check refuses a config with pictures from elsewhere. The page loads library files only from cdn.amcharts.com, whatever the tool result names. Links leave only through the app, and only to Chart Maker.
+- **What it tells the assistant** (`ui/update-model-context`): when a chart fails or the parser leaves something out. Text from the config (the title, the parser's notes, error messages) goes in quoted and cut short, and each message is capped.
 - **Checks:**
   - `npm test` runs `scripts/check-chart-config.mjs` (every JSON config we ship passes, broken ones fail for their reason, the index matches the pin) and the tool calls in `test.js`.
   - `npm run check:chart-page` runs the Worker locally and plays the chat app in Chromium: the charts draw, nothing loads from elsewhere (pictures included, without the app's policy), the page can't connect anywhere, no script in a config runs, no link leaves the frame, a config's HTML can't stand in for the page's controls, and a theme change redraws the chart. It needs Playwright's Chromium (`npx playwright install chromium`).
@@ -80,15 +81,16 @@ The npm package ships `src/`, `extended/` and the skill files (copied into `cont
 ## Hosted server
 
 - **What runs it:** `cloudflare/index.js` serves the same tools on two routes.
-  - `/mcp` builds a server for each request (`cloudflare/stateless-mcp.js`): no sessions, no request content kept.
-  - The legacy `/sse` needs a connection that spans requests, so it uses an `McpAgent` (Cloudflare's `agents` package), one Durable Object per session.
+  - `/mcp` builds a server for each request (`cloudflare/stateless-mcp.js`): no sessions, no request content kept. A request's body is at most 1 MiB, and a batch at most 5 messages.
+  - The legacy `/sse` needs a connection that spans requests, so it uses an `McpAgent` (Cloudflare's `agents` package), one Durable Object per session. `cloudflare/sse-guard.js` reads a message's body up to the same 1 MiB and passes the library only the headers a client needs: the library reads some headers of its own.
 - **Privacy:**
   - SSE sessions are deleted 24 hours after their last request.
   - Deleting resets the object, so a later event builds it again and the library recreates its tables. A WebSocket error on a closing socket doesn't start the object, so no cleanup is armed; the class's `webSocketError` deletes such an object again. `npm run check:storage` can't show this case: locally `destroy()` doesn't reset the object.
   - Workers invocation logs and traces are off, so only error and warning messages are logged.
   - Usage counts (`cloudflare/usage.js`, Workers Analytics Engine, the `USAGE` binding in `wrangler.jsonc`) hold fixed labels only: endpoint, kind of app, connection or tool call, tool name, result. `npm run usage` prints them.
   - README's "Privacy" section describes this and must stay true.
-- **Deploying:** a push to `main` runs the tests and deploys (`.github/workflows/deploy.yml`, wrangler).
+- **Deploying:** a push to `main` runs the tests and deploys (`.github/workflows/deploy.yml`, wrangler). The tests run in a job of their own, without the Cloudflare secrets; the actions are pinned to release commits.
+- **Checks:** `npm run check:storage` runs the Worker locally: `/mcp` creates no Durable Object, every SSE session is deleted, and requests over the limits, or with the library's own headers, are refused or have no effect.
 
 ## Plugins and listings
 

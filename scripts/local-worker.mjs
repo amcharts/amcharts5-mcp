@@ -41,7 +41,8 @@ export async function startLocalWorker({ name, state, vars = {} }) {
     rmSync(configFile, { force: true });
   };
   for (let i = 0; i < 90; i++) {
-    try { if ((await (await fetch(`${base}/`)).text()).startsWith("amCharts 5 MCP server")) return { base, stop }; } catch {}
+    // A Worker that fails to build accepts the connection and never answers
+    try { if ((await (await fetch(`${base}/`, { signal: AbortSignal.timeout(3000) })).text()).startsWith("amCharts 5 MCP server")) return { base, stop }; } catch {}
     await new Promise((done) => setTimeout(done, 2000));
   }
   stop();

@@ -13,17 +13,26 @@ concurrency:
   group: deploy-cloudflare
   cancel-in-progress: true
 
+# Neither job writes to the repo
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  # Gate the deploy: never ship a Worker that fails the stdio test suite. The
+  # tests run code from the skill repo too, so they run in a job of their own,
+  # which has no Cloudflare secrets.
+  test:
     runs-on: ubuntu-latest
     steps:
+      # Actions are pinned to a release's commit (its tag in the comment)
       - name: Checkout (with submodule)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -31,15 +40,33 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Gate the deploy: never ship a Worker that fails the stdio test suite.
       - name: Run tests
         run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (with submodule)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build Worker content bundle
         run: npm run build:worker
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

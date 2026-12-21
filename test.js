@@ -1,8 +1,9 @@
 import { spawn } from "child_process";
+import vm from "node:vm";
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
-import { rejectBrokenJson } from "./cloudflare/sse-guard.js";
+import { forSse, rejectBrokenJson } from "./cloudflare/sse-guard.js";
 import { rejectUnknownSession } from "./cloudflare/session-guard.js";
 import { serveStatelessMcp } from "./cloudflare/stateless-mcp.js";
 import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
@@ -44,7 +45,7 @@ const brokenJson = await rejectBrokenJson(sseMessage, () => sseMessage.json()).c
 const brokenJsonText = await brokenJson.text();
 const otherError = await rejectBrokenJson(sseMessage, () => { throw new Error("other"); }).catch(e => e.message);
 const otherRoute = await rejectBrokenJson(new Request("https://mcp.test/sse"), () => { throw new SyntaxError("other route"); }).catch(e => e.message);
-const guardInRoute = /rejectBrokenJson\(request, \(\) => AmCharts5MCPSession\.serveSSE\("\/sse"\)/.test(readFileSync(`${ROOT}/cloudflare/index.js`, "utf8"));
+const guardInRoute = /rejectBrokenJson\(sse, \(\) => AmCharts5MCPSession\.serveSSE\("\/sse"\)\.fetch\(sse, /.test(readFileSync(`${ROOT}/cloudflare/index.js`, "utf8"));
 
 // The hosted server's answer to a session ID it never issued
 const sessionGuard = (path, method, headers = {}) => {
@@ -56,7 +57,7 @@ const otherSessionRequests = [
   sessionGuard("/sse", "GET"), sessionGuard("/sse/message?sessionId=issued", "POST"), sessionGuard("/sse/message?sessionId=made-up", "OPTIONS"),
 ];
 const workerSource = readFileSync(`${ROOT}/cloudflare/index.js`, "utf8");
-const sessionGuardRoutes = workerSource.match(/return rejectUnknownSession\(request, url, env\.MCP_OBJECT\) \|\| /g)?.length;
+const sessionGuardRoutes = workerSource.match(/const unknown = rejectUnknownSession\(request, url, env\.MCP_OBJECT\);\s*if \(unknown\) return unknown;/g)?.length;
 
 // The hosted /mcp: no sessions, a server per request
 const hostedContent = loadContentFromDisk();
@@ -81,6 +82,17 @@ const hostedInit = await hosted("POST", { jsonrpc: "2.0", id: 1, method: "initia
 const hostedNoInit = await hosted("POST", hostedCall, { "mcp-protocol-version": "2025-06-18" });
 const hostedOldId = await hosted("POST", hostedCall, { "mcp-protocol-version": "2025-06-18", "mcp-session-id": "f".repeat(64) });
 const hostedGet = await hosted("GET", undefined, { "mcp-session-id": "f".repeat(64) });
+// A request's limits: its size, its batch, and the headers /sse passes on
+const streamOf = (text) => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(text)); c.close(); } });
+const overLimit = JSON.stringify({ ...hostedCall, params: { name: "search_all", arguments: { query: "x".repeat(1100 * 1024) } } });
+const hostedBatch = (n) => hosted("POST", Array.from({ length: n }, (_, i) => ({ ...hostedCall, id: 100 + i })), { "mcp-protocol-version": "2025-06-18" });
+const hostedBatch5 = await hostedBatch(5);
+const hostedBatch6 = await hostedBatch(6);
+const hostedTooLarge = await hosted("POST", overLimit);
+const sseHeaders = await forSse(new Request("https://mcp.test/sse", { headers: { accept: "text/event-stream", "user-agent": "test-agent", "x-cf-agents-subagent-url": "http://x/sub/a/b/", "cf-mcp-method": "SSE", "x-partykit-room": "r" } }));
+const ssePost = await forSse(new Request("https://mcp.test/sse/message?sessionId=a", { method: "POST", headers: { "content-type": "application/json" }, body: streamOf(JSON.stringify(hostedCall)), duplex: "half" }));
+const ssePostText = ssePost instanceof Request ? await ssePost.text() : null;
+const sseTooLarge = await forSse(new Request("https://mcp.test/sse/message?sessionId=a", { method: "POST", headers: { "content-type": "application/json" }, body: streamOf(overLimit), duplex: "half" }));
 const hostedDelete = await hosted("DELETE", undefined, { "mcp-session-id": "f".repeat(64) });
 const hostedPreflight = await hosted("OPTIONS");
 const hostedBroken = await hosted("POST", "SECRETWORD payroll");
@@ -1823,18 +1835,38 @@ const tests = [
     },
     label: "the chart page — an MCP Apps page that may load only amCharts' CDN and connects nowhere",
   },
+  {
+    send: { jsonrpc: "2.0", id: 266, method: "ping" },
+    check: () => {
+      const ids = Array.isArray(hostedBatch5.json) ? hostedBatch5.json.map((m) => m.id).sort().join(",") : "";
+      return hostedBatch5.status === 200 && ids === "100,101,102,103,104" && hostedBatch6.status === 400 && hostedBatch6.json?.error?.code === -32600 && hostedTooLarge.status === 413
+        ? "PASS" : `FAIL (batch of 5: ${hostedBatch5.status} ${ids}; of 6: ${hostedBatch6.status}; too large: ${hostedTooLarge.status})`;
+    },
+    label: "hosted /mcp: a batch of up to 5 messages is answered, 6 are refused, and a body over 1 MiB gets 413",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 267, method: "ping" },
+    check: () => {
+      const names = sseHeaders instanceof Request ? [...sseHeaders.headers.keys()].sort().join(",") : String(sseHeaders?.status);
+      return names === "accept,user-agent" && ssePostText === JSON.stringify(hostedCall) && ssePost.headers.get("content-type") === "application/json" && sseTooLarge instanceof Response && sseTooLarge.status === 413
+        ? "PASS" : `FAIL (headers: ${names}; body passed: ${ssePostText === JSON.stringify(hostedCall)}; too large: ${sseTooLarge?.status})`;
+    },
+    label: "hosted /sse: the agents library gets only the headers a client needs, and a streamed body over 1 MiB gets 413",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every
 // name used at the top is defined, sample data included. amCharts is a stand-in
-// that takes any call, so this doesn't check the chart itself.
+// that takes any call, so this doesn't check the chart itself. The code comes
+// from the skill, another repo, so it runs in a context of its own, with
+// stand-ins made there and a time limit, and is handed nothing of this process.
 function quickStartRuns(text) {
   const code = [...text.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1]).filter(c => !/^import /m.test(c)).join("\n");
   // Names a page's script can't declare: window.top and the like
   if (/^(?:const|let|class) (?:top|window|document|location)\b/m.test(code)) return false;
-  const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });
+  const standIns = "const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });";
   try {
-    new Function("am5", "am5xy", "am5themes_Animated", "am5themes_ResponsiveMax", `"use strict";\n${code}`)(anything, anything, anything, anything);
+    vm.runInNewContext(`"use strict";\n${standIns}\n(function (am5, am5xy, am5themes_Animated, am5themes_ResponsiveMax) {\n${code}\n})(anything, anything, anything, anything);`, Object.create(null), { timeout: 2000 });
     return true;
   } catch (error) {
     console.error(`  ${error}`);

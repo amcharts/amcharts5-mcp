@@ -22,7 +22,7 @@
 // and the page keeps the link with a get_example pointer (scripts/docs-demos.mjs).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { dirname, join } from "path";
+import { dirname, join, resolve, sep } from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { createRequire } from "module";
@@ -42,6 +42,8 @@ const today = new Date().toISOString().slice(0, 10);
 const norm = (s) => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9.]+/g, " ");
 
 for (const page of pages) {
+  // A page is written only inside extended/
+  if (!resolve(ROOT, "extended", page + ".md").startsWith(resolve(ROOT, "extended") + sep)) { console.log(`!! ${page}: not a page path`); continue; }
   const res = await fetch(`${site}/v5/${page}.md`, { headers: { "User-Agent": "amcharts5-mcp docs import" } });
   if (!res.ok) { console.log(`!! ${page}: ${res.status}`); continue; }
   const lines = (await res.text()).replace(/\r\n/g, "\n").split("\n");

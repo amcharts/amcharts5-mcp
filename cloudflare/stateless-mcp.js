@@ -2,6 +2,7 @@
 // requests, so each request gets its own server, and no session or request
 // content is kept. A client that still sends a session ID is answered as usual.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { readRequestBody, requestBodyTooLargeMessage } from "@modelcontextprotocol/sdk/server/requestBody.js";
 import { usageOf, writeUsage } from "./usage.js";
 
 const CORS_HEADERS = {
@@ -11,6 +12,12 @@ const CORS_HEADERS = {
   "Access-Control-Expose-Headers": "mcp-session-id",
   "Access-Control-Max-Age": "86400",
 };
+
+// A request's limits. The largest real call, a show_chart config, is far
+// below the size. MCP no longer has batches, and a client that still sends
+// them sends a few.
+export const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_BATCH = 5;
 
 const errorResponse = (status, code, message, headers = {}) =>
   new Response(JSON.stringify({ jsonrpc: "2.0", error: { code, message }, id: null }), {
@@ -45,6 +52,19 @@ export async function serveStatelessMcp(request, createServer, usageDataset) {
 
   let server;
   try {
+    // The body is read here, to limit it and its batch, and handed on parsed
+    const received = await readRequestBody(request, MAX_BODY_BYTES);
+    if (received.tooLarge) return errorResponse(413, -32000, requestBodyTooLargeMessage(MAX_BODY_BYTES));
+    let parsedBody;
+    try {
+      parsedBody = JSON.parse(received.text);
+    } catch {
+      return errorResponse(400, -32700, "Parse error: Invalid JSON");
+    }
+    if (Array.isArray(parsedBody) && parsedBody.length > MAX_BATCH) {
+      return errorResponse(400, -32600, `Invalid Request: a batch may hold at most ${MAX_BATCH} messages`);
+    }
+
     server = createServer();
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
@@ -53,7 +73,7 @@ export async function serveStatelessMcp(request, createServer, usageDataset) {
     const receive = transport.onmessage;
     transport.onmessage = (message, extra) => (message.method === "notifications/cancelled" && message.id === undefined ? undefined : receive?.(message, extra));
     if (usageDataset) countUsage(transport, usageDataset, request.headers.get("user-agent"));
-    const response = await transport.handleRequest(request);
+    const response = await transport.handleRequest(request, { parsedBody });
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(CORS_HEADERS)) headers.set(name, value);
     // Read before closing: closing the server ends the transport's response.
