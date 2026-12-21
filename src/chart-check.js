@@ -43,7 +43,9 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 // Config text a message repeats, cut short and quoted: a message goes back to the assistant
 const cut = (x, n = 60) => { const t = String(x); return t.length > n ? t.slice(0, n) + "…" : t; };
 const q = (x, n) => JSON.stringify(cut(x, n));
-const shown = (x) => (typeof x === "string" ? q(x) : cut(JSON.stringify(x) ?? String(x)));
+const shown = (x) => (typeof x === "string" ? q(x) : x === null || typeof x !== "object" ? cut(String(x)) : Array.isArray(x) ? "[a list]" : "{an object}");
+// A path made of config keys: quoted unless it is only plain names
+const where = (p) => (p.length <= 160 && /^[\w.$#@\[\]-]*$/.test(p) ? p : q(p, 160));
 // Own keys only: "constructor" or "toString" is no class or map name
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 // Settings that name a data column, and those whose column holds numbers
@@ -110,7 +112,7 @@ export function checkConfig(config, index) {
   const warnings = [];
   const packages = new Set();
   const geodata = new Set();
-  const say = (list, path, text) => { if (list.length < 40) list.push(`${path ? cut(path, 160) : "(top)"}: ${text}`); };
+  const say = (list, path, text) => { if (list.length < 40) list.push(`${path ? where(path) : "(top)"}: ${text}`); };
   // "usable" for "root": it is applied before any refs exist
   const ROOT = new Set();
 
@@ -147,6 +149,14 @@ export function checkConfig(config, index) {
 
   function check() {
   const classNames = Object.keys(index.classes);
+  // Whether a class has a setting: its list made a set once
+  const settingSets = new Map();
+  const hasSetting = (cls, key) => {
+    if (!cls?.settings) return false;
+    let set = settingSets.get(cls);
+    if (!set) settingSets.set(cls, (set = new Set(cls.settings)));
+    return set.has(key);
+  };
   // Every ref name, with the refs group it is defined in (-1: anywhere above)
   const defined = new Map();
   (function collect(value) {
@@ -163,22 +173,30 @@ export function checkConfig(config, index) {
   const isClass = (t) => typeof t === "string" && (own(index.classes, t) || VALUE_TYPES.has(t));
 
   // Data rows: the parser takes a "type" in them for a class, at any depth,
-  // unless the top row has "__parse": false
+  // unless the top row has "__parse": false. It reads a row as an object to
+  // build, so "settings", "states", "adapters" and "refs" in it are that
+  // object's ("children" holds more rows, as in hierarchy data).
   function rowsTypeColumn(rows, path) {
     for (let i = 0; i < rows.length && i < 2000; i++) {
       const row = rows[i];
       if (!isObject(row) || row.__parse === false) continue;
-      let found = null;
+      let found = null, key = null;
       (function walk(v) {
-        if (found) return;
+        if (found !== null || key !== null) return;
         spend();
         if (Array.isArray(v)) return v.forEach(walk);
         if (!isObject(v) || v.__parse === false) return;
-        if (own(v, "type") && !(v === row && row.__parse === true) && !isClass(v.type)) found = v.type;
+        const asData = v === row && row.__parse === true;
+        if (own(v, "type") && !asData && !isClass(v.type)) { found = v.type; return; }
+        if (!asData) key = ["settings", "states", "adapters", "refs"].find((k) => own(v, k)) ?? null;
         for (const [k, item] of Object.entries(v)) if (k !== "type" && !OPAQUE_KEYS.has(k)) walk(item);
       })(row);
       if (found !== null) {
         say(errors, `${path}[${i}]`, `this row has a column named "type" (${shown(found)}), which the parser takes for a class name. Put "__parse": false on each top row, or rename the column.`);
+        return;
+      }
+      if (key !== null) {
+        say(errors, `${path}[${i}]`, `this row has a column named "${key}", which the parser reads as an object's ${key}. Put "__parse": false on each top row, or rename the column.`);
         return;
       }
     }
@@ -209,7 +227,7 @@ export function checkConfig(config, index) {
     if (isSrc) { const m = /^\s*((?:https?:)?\/\/\S+)/i.exec(s); if (m) urls.unshift(m[1]); }
     for (const url of urls) {
       if (/^(?:https?:)?\/\/cdn\.amcharts\.com\//i.test(url)) continue;
-      say(errors, path, `the chat shows pictures only from cdn.amcharts.com or data: addresses, so ${url.slice(0, 80)} won't show. Leave it out, and give its address in your answer if it matters.`);
+      say(errors, path, `the chat shows pictures only from cdn.amcharts.com or data: addresses, so ${q(url, 80)} won't show. Leave it out, and give its address in your answer if it matters.`);
       return;
     }
   }
@@ -277,7 +295,7 @@ export function checkConfig(config, index) {
         if (list.length >= 40) continue;
         const have = [];
         for (const k of keys) { if (k !== "__parse") have.push(k); if (have.length === 12) break; }
-        say(list, `${path}.settings.${key}`, `no row has a ${q(col)} column, so ${name} ${CORE_FIELDS.test(key) ? "draws nothing" : "doesn't use it"}. The rows have: ${have.map((k) => cut(k, 30)).join(", ")}.`);
+        say(list, `${path}.settings.${key}`, `no row has a ${q(col)} column, so ${name} ${CORE_FIELDS.test(key) ? "draws nothing" : "doesn't use it"}. The rows have: ${have.map((k) => q(k, 30)).join(", ")}.`);
         continue;
       }
       if (NUMBER_FIELDS.test(key)) {
@@ -322,19 +340,24 @@ export function checkConfig(config, index) {
     }
     if (typeof v.type === "string") return typed(v, path, usable);
     if (v.type !== undefined) say(errors, path, `"type" must be a class name.`);
-    // An axis range in refs: its settings are the axis data item's, and its
-    // fills, strokes and graphics are settings objects
-    else if (own(v, "__parseLogic")) {
-      for (const [k, item] of Object.entries(v)) {
-        if (k === "settings") settings(item, `${path}.settings`, null, null, usable);
-        else if (["fills", "strokes", "graphics"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable);
-        else value(item, `${path}.${k}`, usable);
-      }
-    }
+    else if (own(v, "__parseLogic")) axisRange(v, path, usable);
     // A plain value, e.g. baseInterval: the parser passes it as it is and
     // reads none of its strings. With "settings" in it, its "type" is missing.
     else if (own(v, "settings") || own(v, "properties") || own(v, "children")) say(errors, path, `an object with "settings", "properties" or "children" needs a "type", e.g. {"type": "AxisRendererX", "settings": {…}}.`);
     else plainTypes(v, path);
+  }
+
+  // An axis range in refs: its settings are the axis data item's, and its
+  // fills, strokes and graphics are settings objects. The parser reads them
+  // whatever "__parse" says.
+  const isAxisRange = (v) => isObject(v) && ["axisRange", "seriesAxisRange"].includes(String(v.__parseLogic));
+  function axisRange(v, path, usable) {
+    for (const [k, item] of Object.entries(v)) {
+      if (k === "__parse") continue;
+      if (k === "settings") settings(item, `${path}.settings`, null, null, usable);
+      else if (["fills", "strokes", "graphics"].includes(k) && isObject(item)) settings(item, `${path}.${k}`, null, null, usable);
+      else value(item, `${path}.${k}`, usable);
+    }
   }
 
   // An object with a "type"
@@ -381,7 +404,8 @@ export function checkConfig(config, index) {
       if (key === "data") say(errors, path, `"data" beside "type" is ignored: put the rows in "properties": {"data": […]}.`);
       else if (key === "themes") say(errors, path, `a config holds no "themes": the page applies them.`);
       else if ((key === "root" || key === "plugins") && path === "") continue;
-      else if (cls?.settings?.includes(key)) say(errors, path, `${q(key)} beside "type" is ignored: put it in "settings".`);
+      else if (hasSetting(cls, key)) say(errors, path, `${q(key)} beside "type" is ignored: put it in "settings".`);
+      else if (key === "adapters") say(errors, path, `"adapters" need functions, which a config can't hold: leave them out.`);
       else say(warnings, path, `${q(key)} isn't a key an object takes (type, settings, properties, children, refs, states); the parser ignores it.`);
     }
     if (v.refs !== undefined) refs(v.refs, `${path}.refs`, usable);
@@ -424,8 +448,8 @@ export function checkConfig(config, index) {
       spend();
       const at = `${path}.${key}`;
       if (key === "__proto__") continue;
-      if (cls?.settings && !cls.settings.includes(key)) {
-        const hint = warnings.length < 40 ? closest(key, cls.settings) : null;
+      if (cls?.settings && !hasSetting(cls, key)) {
+        const hint = key !== "data" && warnings.length < 40 ? closest(key, cls.settings) : null;
         if (key === "data") say(errors, path, `"data" in "settings" is ignored: put the rows in "properties": {"data": […]}.`);
         else say(warnings, path, `${q(key)} isn't a setting of ${name}; it does nothing.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
@@ -477,7 +501,7 @@ export function checkConfig(config, index) {
       spend();
       const at = `${path}.${key}`;
       const part = own(cls?.properties, key) ? cls.properties[key] : undefined;
-      if (cls && !part && !cls.settings?.includes(key)) {
+      if (cls && !part && !hasSetting(cls, key)) {
         const hint = warnings.length < 40 ? closest(key, Object.keys(cls.properties)) : null;
         say(warnings, path, `${q(key)} isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
@@ -485,7 +509,7 @@ export function checkConfig(config, index) {
       // the setting already holds (an axis's renderer), or as an axis's
       // "bullet", which the parser sets from here; it makes any other value
       // (heatRules, a number, a new object) a plain property
-      else if (cls && !part && key !== "bullet" && !(isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states")))) {
+      else if (cls && !part && key !== "bullet" && !(isObject(v) && v.type === undefined && v.__parse === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states") || own(v, "adapters")))) {
         say(warnings, path, `${q(key)} is a setting of ${name}: put it in "settings". From "properties" the parser doesn't set it.`);
       }
       if (key === "data") {
@@ -504,7 +528,8 @@ export function checkConfig(config, index) {
         if (part?.kind === "listTemplate" || part?.kind === "template") {
           const t = v.properties?.template;
           for (const k of Object.keys(v)) if (k !== "properties") say(warnings, at, `configure the parts through "properties": {"template": {"settings": {…}}}.`);
-          if (isObject(t)) block(t, `${at}.properties.template`, of, usable, true);
+          // A template's settings are set as they are: a block there changes no part
+          if (isObject(t)) block(t, `${at}.properties.template`, of, usable, false);
         } else {
           block(v, at, part?.kind === "object" ? of : null, usable, true);
         }
@@ -523,6 +548,7 @@ export function checkConfig(config, index) {
       spend();
       if (!isObject(g)) { say(errors, `${path}[${i}]`, `each refs group is an object of name: value.`); return; }
       for (const [k, v] of Object.entries(g)) {
+        if (isAxisRange(v)) { axisRange(v, `${path}[${i}].${k}`, usable); continue; }
         // Rows: the parser reads only a "type" in them (and rows marked "__parse": true)
         if (Array.isArray(v) && v.length && v.every(isObject) && !v.every((row) => isClass(row.type))) {
           rowsTypeColumn(v, `${path}[${i}].${k}`);
@@ -559,7 +585,7 @@ export function checkConfig(config, index) {
         if (!ROOT_PROPERTIES.includes(k)) say(warnings, "root.properties", `${q(k)} isn't set: "root" takes only ${ROOT_PROPERTIES.join(", ")}.`);
         else if (k === "locale") continue;
         // The formatters and interfaceColors exist: {"settings": {…}} changes them
-        else if (isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties"))) block(v, `root.properties.${k}`, null, ROOT, true);
+        else if (isObject(v) && v.type === undefined && (own(v, "settings") || own(v, "properties") || own(v, "states") || own(v, "adapters"))) block(v, `root.properties.${k}`, null, ROOT, true);
         else value(v, `root.properties.${k}`, ROOT);
       }
     } else if (r.properties !== undefined) say(errors, "root.properties", `"properties" is an object.`);
@@ -576,6 +602,7 @@ export function checkConfig(config, index) {
   // A series or axis made in refs but used nowhere isn't on the chart, and the
   // chart throws while it draws
   const used = new Set();
+  const at = [];
   (function walk(v) {
     spend();
     if (typeof v === "string") {
@@ -583,16 +610,16 @@ export function checkConfig(config, index) {
       // Every such string, wherever it is: a ref steps only through public names
       if ((v[0] === "#" || v[0] === "@") && v[1] !== v[0]) {
         const step = privateStep(v);
-        if (step !== null) say(errors, "", `${q(v, 80)} steps into ${q(step, 40)}: a ref may step only through public names, not ones that start with "_" or are "constructor" or "prototype".`);
+        if (step !== null) say(errors, at.join(""), `${q(v, 80)} steps into ${q(step, 40)}: a ref may step only through public names, not ones that start with "_" or are "constructor" or "prototype".`);
       }
       return;
     }
-    if (Array.isArray(v)) return v.forEach(walk);
-    if (isObject(v)) for (const item of Object.values(v)) walk(item);
+    if (Array.isArray(v)) return v.forEach((item, i) => { at.push(`[${i}]`); walk(item); at.pop(); });
+    if (isObject(v)) for (const [k, item] of Object.entries(v)) { at.push(`.${k}`); walk(item); at.pop(); }
   })(config);
   for (const [name, v] of defined) {
     if (!used.has(name) && isObject(v) && typeof v.type === "string" && /(Series|Axis)$/.test(v.type) && own(index.classes, v.type)) {
-      errors.push(`refs: ${q(name)} is a ${v.type} that nothing uses, so it isn't on the chart. Add ${q("#" + name)} to the chart's "properties": ${/Axis$/.test(v.type) ? '{"xAxes": [ … ]} or {"yAxes": [ … ]}' : '{"series": [ … ]}'}.`);
+      say(errors, "refs", `${q(name)} is a ${v.type} that nothing uses, so it isn't on the chart. Add ${q("#" + name)} to the chart's "properties": ${/Axis$/.test(v.type) ? '{"xAxes": [ … ]} or {"yAxes": [ … ]}' : '{"series": [ … ]}'}.`);
     }
   }
 
@@ -613,9 +640,9 @@ export function checkConfig(config, index) {
         spend(rows.length + tasks.length);
         const ids = new Set(rows.filter(isObject).map((r) => r[rowKey]));
         const noId = tasks.filter((t) => isObject(t) && t[taskKey] === undefined).length;
-        if (noId) errors.push(`Gantt: ${noId === 1 ? "a task has" : `${noId} tasks have`} no ${q(taskKey)}. Each task's ${q(taskKey)} must match a row's ${q(rowKey)} in the "yAxis" data.`);
-        const lost = tasks.filter((t) => isObject(t) && t[taskKey] !== undefined && !ids.has(t[taskKey])).map((t) => shown(t[taskKey]));
-        if (lost.length) errors.push(`Gantt: ${lost.length === 1 ? "the task" : "the tasks"} ${lost.slice(0, 5).join(", ")}${lost.length > 5 ? " and more" : ""} ${lost.length === 1 ? "has" : "have"} an ${q(taskKey)} that no row of the "yAxis" data has. Each task's ${q(taskKey)} must match a row's ${q(rowKey)}.`);
+        if (noId) say(errors, "Gantt", `${noId === 1 ? "a task has" : `${noId} tasks have`} no ${q(taskKey)}. Each task's ${q(taskKey)} must match a row's ${q(rowKey)} in the "yAxis" data.`);
+        const lost = tasks.filter((t) => isObject(t) && t[taskKey] !== undefined && !ids.has(t[taskKey]));
+        if (lost.length) say(errors, "Gantt", `${lost.length === 1 ? "the task" : "the tasks"} ${lost.slice(0, 5).map((t) => shown(t[taskKey])).join(", ")}${lost.length > 5 ? " and more" : ""} ${lost.length === 1 ? "has" : "have"} an ${q(taskKey)} that no row of the "yAxis" data has. Each task's ${q(taskKey)} must match a row's ${q(rowKey)}.`);
       }
     }
     for (const item of Object.values(v)) gantts(item);

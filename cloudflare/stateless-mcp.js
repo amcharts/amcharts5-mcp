@@ -13,9 +13,9 @@ const CORS_HEADERS = {
   "Access-Control-Max-Age": "86400",
 };
 
-// A request's limits. The largest real call, a show_chart config, is far
-// below the size. MCP no longer has batches, and a client that still sends
-// them sends a few.
+// A request's limits. The largest call is a show_chart config, which an
+// assistant writes in one answer: that is far less than 1 MiB. MCP no longer
+// has batches, and a client that still sends them sends a few.
 export const MAX_BODY_BYTES = 1024 * 1024;
 const MAX_BATCH = 5;
 

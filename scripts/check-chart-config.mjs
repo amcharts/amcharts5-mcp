@@ -112,6 +112,9 @@ const broken = [
   // "__parse" where the parser doesn't heed it: the check would skip what the chart reads
   ["a child marked __parse false", { type: "PieChart", children: [{ type: "Label", __parse: false, settings: { html: '<img src="https://evil.example/x.png">' } }] }, 'doesn\'t apply in "children"'],
   ["a part's block marked __parse false", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: false, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
+  ["an axis range marked __parse false, which the parser builds anyway", (() => { const c = column(); c.refs.push({ "range-0": { __parseLogic: "axisRange", __parse: false, axis: "#axis-1", settings: { value: 100, endValue: "#nope" } } }); return c; })(), "isn't defined"],
+  ["a row with a settings column", (() => { const c = column(); c.refs[0]["data-0"][0].settings = { x: 1 }; return c; })(), 'column named "settings"'],
+  ["adapters", { type: "PieChart", children: [{ type: "Label", settings: { text: "x" }, adapters: { text: 1 } }] }, '"adapters" need functions'],
   ["a part's block marked __parse true", { type: "Gantt", properties: { xAxis: { settings: { renderer: { __parse: true, settings: { minGridDistance: 90 } } } } } }, '"__parse" doesn\'t apply here'],
   // Refs step only through public names
   ["a ref stepping into a private name", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "#s._settings" } }] }, 'steps into "_settings"'],
@@ -159,6 +162,7 @@ const valid = [
   ["gradient stops with Color objects", gradient([{ color: { type: "Color", value: "#ff0000" } }, { color: { type: "Color", value: "#0000ff" }, opacity: 0.5 }])],
   ["HTML text that begins with an address", { type: "PieChart", children: [{ type: "Label", settings: { html: "https://example.com is where the data comes from" } }] }],
   ["a picture from cdn.amcharts.com, and a link in HTML", { type: "PieChart", children: [{ type: "Picture", settings: { src: "https://cdn.amcharts.com/images/logo.png" } }, { type: "Label", settings: { html: '<a href="https://example.com/">source</a>' } }] }],
+  ["a template's block marked __parse false (a template's settings are set as they are)", { type: "XYChart", refs: [{ t: { type: "Template", settings: { renderer: { __parse: false, settings: { minGridDistance: 90 } } } } }] }],
   ["public steps in refs", { type: "PieChart", refs: [{ s: { type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { data: [{ c: "A", v: 1 }] } } }], properties: { series: ["#s"] }, children: [{ type: "Label", settings: { text: "x", fill: "@colors.getIndex(3)" } }, { type: "Label", settings: { text: "y", fill: "#s.get('fill')" } }] }],
 ];
 for (const [label, config] of valid) {
@@ -179,13 +183,16 @@ const timed = [
   ["a number column with a very long text in it", (() => { const c = column(); c.refs[0]["data-0"][0].sales = "1".repeat(300000) + "x"; return c; })()],
   ["HTML with a very long run of spaces", { type: "PieChart", children: [{ type: "Label", settings: { html: "<img src=" + " ".repeat(300000) + "x>" } }] }],
   ["a ref with very many get( in one step", { type: "PieChart", children: [{ type: "Label", settings: { text: "@root." + "get('".repeat(60000) } }] }],
+  ["a Gantt with 4,000 long task ids and no rows for them", { type: "Gantt", settings: { durationUnit: "day" }, properties: { series: { properties: { data: Array.from({ length: 4000 }, (_, i) => ({ id: "x".repeat(2000) + i, start: 1799107200000, duration: 10 })) } }, yAxis: { properties: { data: "#rows" } } }, refs: [{ rows: [{ id: "a", name: "Design" }] }] }],
+  ["40,000 series that nothing uses", { type: "XYChart", refs: [Object.fromEntries(Array.from({ length: 40000 }, (_, i) => [`s${i}`, { type: "ColumnSeries", settings: {} }]))] }],
   ["many refs groups, each using the ones before", { type: "PieChart", refs: Array.from({ length: 3000 }, (_, i) => ({ [`r${i}`]: { a: 1 } })), settings: { userData: "#r0" } }],
 ];
 for (const [label, config] of timed) {
   const t = performance.now();
-  checkConfig(config, index);
+  const r = checkConfig(config, index);
   const ms = performance.now() - t;
   if (ms > 1500) fail(`${label}: the check took ${Math.round(ms)} ms`);
+  if (r.errors.length > 41 || r.warnings.length > 41 || [...r.errors, ...r.warnings].some((e) => e.length > 1000)) fail(`${label}: ${r.errors.length} errors and ${r.warnings.length} warnings, the longest ${Math.max(0, ...r.errors.map((e) => e.length))} characters`);
 }
 
 console.log(failed ? `Chart check: ${failed} FAILED` : "Chart check: all broken configs fail for their reason, the valid ones pass.");

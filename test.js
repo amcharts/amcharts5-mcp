@@ -1,9 +1,11 @@
 import { spawn } from "child_process";
 import vm from "node:vm";
-import { existsSync, readFileSync, readdirSync } from "fs";
-import { dirname } from "path";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "fs";
+import { tmpdir } from "os";
+import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { forSse, rejectBrokenJson } from "./cloudflare/sse-guard.js";
+import { takeDemos, writeDemos } from "./scripts/docs-demos.mjs";
 import { rejectUnknownSession } from "./cloudflare/session-guard.js";
 import { serveStatelessMcp } from "./cloudflare/stateless-mcp.js";
 import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
@@ -1853,20 +1855,63 @@ const tests = [
     },
     label: "hosted /sse: the agents library gets only the headers a client needs, and a streamed body over 1 MiB gets 413",
   },
+  {
+    send: { jsonrpc: "2.0", id: 268, method: "ping" },
+    check: () => {
+      const reaching = ['import("node:fs").catch(() => {})', 'void import /* */ ("node:fs").catch(() => {})', "eval(\"imp\" + \"ort('node:fs')\")", "[][\"const\" + \"ructor\"][\"const\" + \"ructor\"](\"return 1\")()"]
+        .filter((code) => quickStartRuns("```js\n" + code + "\n```"));
+      const started = performance.now();
+      const looping = quickStartRuns("```js\n(function again() { Promise.resolve().then(again); })();\n```");
+      const ms = performance.now() - started;
+      return !reaching.length && !looping && ms < 5000 ? "PASS" : `FAIL (ran: ${reaching.join(" | ")}; promise loop: ${looping}, ${Math.round(ms)} ms)`;
+    },
+    label: "the quick-start check refuses import(), can't turn text into code, and stops a promise loop at its time limit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 269, method: "ping" },
+    check: () => {
+      const dir = new URL("./.github/workflows/", import.meta.url);
+      const loose = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l) && !/uses:\s*[\w.-]+\/[\w.\/-]+@[0-9a-f]{40}(?:\s|$)/.test(l)).map((l) => `${f}: ${l.trim()}`));
+      return loose.length ? `FAIL (${loose.join(" | ")})` : "PASS";
+    },
+    label: "every action the CI workflows use is pinned to a commit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 270, method: "ping" },
+    check: () => {
+      const page = (slug) => `Example: [A demo](https://docs.amcharts.com/embeds/v5/${slug}/)\n\nScripts: index.js\n\nJavaScript:\n\n\`\`\`js\nlet x;\n\`\`\`\n`;
+      const taken = ["a-demo", "../a-demo", "a-demo/../../b", "A-Demo"].map((slug) => takeDemos(page(slug)).demos.map((d) => d.slug).join(","));
+      const root = mkdtempSync(join(tmpdir(), "docs-demos-"));
+      let refused = false;
+      try {
+        writeDemos(root, { path: "concepts/a", title: "A" }, [{ slug: "../../outside", title: "A demo", url: "", scripts: [], js: "let x;" }], {});
+      } catch (error) {
+        refused = /outside/.test(error.message);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+      return taken.join("|") === "a-demo|||" && refused ? "PASS" : `FAIL (taken: ${taken.join("|")}; forged name refused: ${refused})`;
+    },
+    label: "the docs importer takes only plain demo names, and writes no demo outside its folder",
+  },
 ];
 
 // Whether a recipe quick start's setup and recipe have all they need: every
 // name used at the top is defined, sample data included. amCharts is a stand-in
 // that takes any call, so this doesn't check the chart itself. The code comes
-// from the skill, another repo, so it runs in a context of its own, with
-// stand-ins made there and a time limit, and is handed nothing of this process.
+// from the skill, another repo. node:vm is no sandbox: import() gives code an
+// error from this process. So code that says "import" is refused before it
+// runs, and the rest runs in a context of its own, where text can't become
+// code (no eval or Function) to build the word, with stand-ins made there and
+// nothing of this process handed in. Its promise jobs run within the time limit.
 function quickStartRuns(text) {
   const code = [...text.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1]).filter(c => !/^import /m.test(c)).join("\n");
+  if (/\bimport\b/.test(code)) return false;
   // Names a page's script can't declare: window.top and the like
   if (/^(?:const|let|class) (?:top|window|document|location)\b/m.test(code)) return false;
   const standIns = "const anything = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => 0 : anything, apply: () => anything });";
   try {
-    vm.runInNewContext(`"use strict";\n${standIns}\n(function (am5, am5xy, am5themes_Animated, am5themes_ResponsiveMax) {\n${code}\n})(anything, anything, anything, anything);`, Object.create(null), { timeout: 2000 });
+    vm.runInNewContext(`"use strict";\n${standIns}\n(function (am5, am5xy, am5themes_Animated, am5themes_ResponsiveMax) {\n${code}\n})(anything, anything, anything, anything);`, Object.create(null), { timeout: 2000, microtaskMode: "afterEvaluate", contextCodeGeneration: { strings: false, wasm: false } });
     return true;
   } catch (error) {
     console.error(`  ${error}`);

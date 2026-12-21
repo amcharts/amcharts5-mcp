@@ -133,7 +133,7 @@
   function load(src) {
     return new Promise(function (resolve, reject) {
       if (!LIBRARY_FILE.test(src) || src.indexOf("..") >= 0) {
-        var bad = new Error("not an amCharts file: " + String(src).slice(0, 100)); bad.loadFailed = true; reject(bad); return;
+        var bad = new Error("not an amCharts file: " + String(src).slice(0, 100)); bad.loadFailed = true; bad.notLibrary = true; reject(bad); return;
       }
       var s = document.createElement("script");
       s.src = src; s.async = false;
@@ -535,6 +535,12 @@
       .catch(function (e) {
         var why = e && e.message ? e.message : String(e);
         reportedError = true;
+        // Asked for a file from elsewhere: the same call would be refused again
+        if (e && e.notLibrary) {
+          setStatus("The chart page loads amCharts only from cdn.amcharts.com, and was asked for another file.", true);
+          tellModel(theChart() + " didn't draw: the chart page was asked to load " + quoted(why, 200) + ", and it loads only amCharts' own files. Calling show_chart again won't help: tell the person the chart couldn't be shown.");
+          return;
+        }
         if (e && e.loadFailed) {
           setStatus("The chart library didn't load from cdn.amcharts.com: " + why, true);
           tellModel(theChart() + " didn't draw: the amCharts library didn't load in the chat (" + quoted(why, 200) + "). The config is fine; call show_chart again with the same config.");
