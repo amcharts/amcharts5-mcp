@@ -12,7 +12,7 @@ import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadContentFromDisk } from "./src/content-fs.js";
 import { registerTools, serverInfo, SERVER_INSTRUCTIONS } from "./src/tools.js";
-import { buildContent, CHART_RECIPES } from "./src/content.js";
+import { buildContent, CHART_RECIPES, parseSections, splitSubsections } from "./src/content.js";
 import { REPLACED_TUTORIALS } from "./src/replaced-tutorials.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -1323,6 +1323,33 @@ const tests = [
     },
     label: "get_quick_start('react') — the React package and pattern, not 'No reference found'",
   },
+  // Streamlit and Python: amCharts' Python package
+  {
+    send: { jsonrpc: "2.0", id: 271, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "Streamlit app" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const missing = ["pip install streamlit-amcharts", "world_map(", "sankey(", "amchart(", 'list_examples("json-configs")', "timestamps in milliseconds"].filter(s => !text.includes(s));
+      return text.startsWith("# amCharts 5 in Python: Streamlit") && !missing.length ? "PASS" : `FAIL (missing ${missing.join(", ")}: ${text.slice(0, 120)})`;
+    },
+    label: "get_quick_start('Streamlit app') — the streamlit-amcharts package, its three functions and JSON configs",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 272, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "python" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return text.startsWith("# amCharts 5 in Python: Streamlit") && text.includes("Other Python web apps") ? "PASS" : `FAIL (${text.slice(0, 200)})`;
+    },
+    label: "get_quick_start('python') — the Streamlit package, and what other Python web apps do",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 273, method: "tools/call", params: { name: "search_all", arguments: { query: "streamlit" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const first = text.split("\n## ")[1] || "";
+      return first.startsWith("[skill] amCharts 5 → Streamlit (Python)") ? "PASS" : `FAIL (${first.slice(0, 120)})`;
+    },
+    label: "search_all('streamlit') — the skill's Streamlit section first",
+  },
   // get_section takes a chart type as get_chart_reference does
   {
     send: { jsonrpc: "2.0", id: 126, method: "tools/call", params: { name: "get_section", arguments: { chartType: "treemap", heading: "Common configuration" } } },
@@ -1898,6 +1925,17 @@ const tests = [
       return taken.join("|") === "a-demo|||" && refused ? "PASS" : `FAIL (taken: ${taken.join("|")}; forged name refused: ${refused})`;
     },
     label: "the docs importer takes only plain demo names, and writes no demo outside its folder",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 274, method: "ping" },
+    check: () => {
+      const doc = "## Python\n\n```python\n# a comment, not a heading\n## nor this\nx = 1\n```\n\n### Sub\n\n~~~sh\n### a shell comment\n~~~\n\n## Next";
+      const sections = parseSections(doc);
+      const headings = sections.map((x) => x.heading).join("|");
+      const subs = splitSubsections(sections[0]?.body || "").filter((p) => p.heading).map((p) => p.heading).join("|");
+      return headings === "Python|Next" && subs === "Sub" && sections[0].body.includes("# a comment, not a heading") ? "PASS" : `FAIL (sections: ${headings}; subsections: ${subs})`;
+    },
+    label: "a # line inside a code block (a Python or shell comment) is code, not a heading",
   },
 ];
 

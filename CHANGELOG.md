@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
-## [Unreleased]
+## [1.15.0] - Unreleased
 
 ### Added
+- **Streamlit.** `get_quick_start("streamlit")` (or "python") returns how to use `streamlit-amcharts`, amCharts' Python package for Streamlit: world maps and Sankey diagrams from a table, and any chart from a JSON config. The skill has a "Streamlit (Python)" section, and the server instructions and `get_quick_start`'s description name Streamlit with the frameworks.
 - **Cursor plugin 1.0.1** for the Cursor Marketplace: the Claude plugin's short skill and the hosted server, in `cursor-plugin/`, with `.cursor-plugin/marketplace.json` pointing Cursor at it. `npm run build:cursor` writes both, and `npm test` checks them. Cursor's agent window doesn't show `show_chart`'s page, so the skill tells the agent to write code there. Not yet submitted.
+
+### Fixed
+- **A line starting with `#` inside a code block is code, not a heading.** A Python or shell comment no longer ends a section of the docs or the skill, in `get_section` and in search.
 
 ## [1.14.1] - 2026-12-21
 

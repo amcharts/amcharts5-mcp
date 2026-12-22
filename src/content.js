@@ -135,12 +135,24 @@ export function chartKeyOf(input) {
 // in get_section, and as search units
 export const SPLIT_OVER = 6000;
 
+// The open code fence after a line: a line inside a fenced block that looks
+// like a heading (a Python or shell comment) is code, not a heading
+export function nextFence(open, line) {
+  const m = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+  if (!m) return open;
+  if (!open) return m[1];
+  return m[1][0] === open[0] && m[1].length >= open.length && !m[2].trim() ? null : open;
+}
+
 // A section body split at its ### headings: the text before the first one
 // (heading null), then each subsection
 export function splitSubsections(body) {
   const parts = [{ heading: null, text: [] }];
+  let fence = null;
   for (const line of String(body).split("\n")) {
-    const m = /^###\s+(.+)/.exec(line);
+    const inCode = fence !== null;
+    fence = nextFence(fence, line);
+    const m = !inCode && /^###\s+(.+)/.exec(line);
     if (m) parts.push({ heading: m[1].trim(), text: [] });
     else parts[parts.length - 1].text.push(line);
   }
@@ -154,9 +166,12 @@ export function parseSections(content) {
   const lines = content.split("\n");
   let currentHeading = "";
   let currentBody = [];
+  let fence = null;
 
   for (const line of lines) {
-    const headingMatch = line.match(/^(#{1,3})\s+(.+)/);
+    const inCode = fence !== null;
+    fence = nextFence(fence, line);
+    const headingMatch = !inCode && line.match(/^(#{1,3})\s+(.+)/);
     if (headingMatch) {
       const level = headingMatch[1].length;
       const title = headingMatch[2].trim();

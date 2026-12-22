@@ -72,7 +72,7 @@ export function serverInfo(version) {
 export const SERVER_INSTRUCTIONS = `amCharts 5 docs, examples and API reference. These tools are for tasks that use amCharts 5; they don't apply to other chart libraries.
 
 Before writing amCharts 5 code, look it up here: the API differs from amCharts 4 and may be newer than what you remember.
-- A chart: get_quick_start with the chart type ("gauge", "stacked column", "map") returns a working example. With a framework ("react", "vue") it returns how to use amCharts there.
+- A chart: get_quick_start with the chart type ("gauge", "stacked column", "map") returns a working example. With a framework ("react", "vue", "streamlit") it returns how to use amCharts there.
 - A feature or setting: search_all, then get_section or get_api_reference. get_doc("tutorials") lists how-tos.
 - A demo's full code: get_example.
 - A chart of the person's own data, shown in the chat when they want to see it rather than code: show_chart, with an amCharts JSON config (start from list_examples("json-configs")).
@@ -182,6 +182,9 @@ const FRAMEWORK_PAGES = {
   "react native": "react-native", "reactnative": "react-native", "expo": "react-native",
 };
 const FRAMEWORK_NAMES = { "react": "React", "next-js": "Next.js", "vue": "Vue", "nuxt": "Nuxt", "angular": "Angular", "sveltekit": "Svelte", "react-native": "React Native" };
+
+// Asked for as a chart type, these get SKILL.md's Streamlit section: amCharts' Python package
+const PYTHON_NAMES = new Set(["streamlit", "python", "streamlit amcharts"]);
 
 // Mistakes agents made with a working example in hand (each checked in a
 // browser): said where they copy from, as many never read SKILL.md's rules
@@ -481,9 +484,16 @@ export function registerTools(server, content) {
   const exampleWithNote = (key) => exampleText(key) + (key.startsWith("examples/json-configs/") ? "" : WHEN_ADAPTING);
 
   // A framework asked for as a chart type ("react", "Next.js"): SKILL.md's
-  // Frameworks section, with the framework's docs page. Null for anything else.
+  // Frameworks section, with the framework's docs page. "streamlit" and
+  // "python" get its Streamlit section. Null for anything else.
   function frameworkAnswer(asked) {
     const w = String(asked ?? "").trim().toLowerCase().replace(/\./g, " ").replace(/[\s_-]+/g, " ").replace(/ (app|apps|component|components|chart|charts)$/, "").replace(/ v?\d+( \d+)*$/, "").trim();
+    if (PYTHON_NAMES.has(w)) {
+      const streamlit = docs.get("SKILL")?.sections.find(s => /^Streamlit\b/.test(s.heading));
+      if (!streamlit) return null;
+      return `# amCharts 5 in Python: Streamlit\n\n"${echo(String(asked).trim())}" is not a chart type: in a Streamlit app, use amCharts' Python package, as below. ` +
+        `For a chart other than a world map or a Sankey diagram, \`amchart()\` takes a JSON config: list_examples("json-configs") lists them, get_example gives one, and get_chart_reference("json") explains the format.\n\n## ${streamlit.heading}\n\n${streamlit.body.trim()}`;
+    }
     const page = Object.hasOwn(FRAMEWORK_PAGES, w) ? FRAMEWORK_PAGES[w] : null;
     const section = page && docs.get("SKILL")?.sections.find(s => /^Frameworks\b/.test(s.heading));
     if (!section) return null;
@@ -853,7 +863,7 @@ export function registerTools(server, content) {
     "get_quick_start",
     {
       title: "Get quick-start template",
-      description: "Get a working example to start from for a chart type: the reference's example, or the amCharts demo of that name. For a longer request it gives the closest example and says so. For a framework ('react', 'vue', 'angular', 'svelte') it gives how to use amCharts there.",
+      description: "Get a working example to start from for a chart type: the reference's example, or the amCharts demo of that name. For a longer request it gives the closest example and says so. For a framework ('react', 'vue', 'angular', 'svelte', 'streamlit') it gives how to use amCharts there.",
       inputSchema: {
         chartType: z.string().describe("Chart type, e.g. 'pie', 'line', 'stacked column', 'map', 'sankey', 'treemap', or a framework, e.g. 'react'"),
         format: z.enum(["html", "esm"]).optional().default("html").describe("Output format: 'html' for script tags (cdn.amcharts.com, with the npm-CDN equivalent on jsDelivr/unpkg for pages that may load only from npm CDNs), 'esm' for ES module imports"),
