@@ -19,7 +19,8 @@ The amCharts 5 MCP server (npm `@amcharts/amcharts5-mcp`, hosted at https://mcp.
 | Charts in the chat (`show_chart`) | `src/show-chart.js` (the tool and its page resource), `src/chart-check.js` (the config check), `src/chart-page.html` (the page), `src/chart-index.json` (generated: `npm run build:chart-index`). See docs/architecture.md, "Charts in the chat" |
 | Claude plugin | `plugin/`: a short hand-written skill (`plugin/skills/amcharts5/SKILL.md`) that has the assistant look things up on the server, and a hand-written `plugin/README.md`; `npm run build:plugin` writes the other files. See "The Claude plugin" |
 | ChatGPT plugin | `npm run build:openai` builds `dist/openai-plugin-<version>.zip` with the Claude plugin's short skill; its listing is `scripts/openai-listing.json`, its README and icon are `scripts/openai-README.md` and `scripts/openai-icon.png`. See "The ChatGPT plugin" |
-| Tests | `npm test`: example, docs-link and chart-config checks, the two plugins' checks, then `test.js` (tool calls against the server). `npm run check:chart-page` draws `show_chart`'s charts in Chromium; `npm run check:storage` checks the Worker's storage |
+| Cursor plugin | `cursor-plugin/` and `.cursor-plugin/marketplace.json`, all written by `npm run build:cursor` from the Claude plugin's short skill, `scripts/cursor-README.md` and `scripts/openai-icon.png`. See "The Cursor plugin" |
+| Tests | `npm test`: example, docs-link and chart-config checks, the three plugins' checks, then `test.js` (tool calls against the server). `npm run check:chart-page` draws `show_chart`'s charts in Chromium; `npm run check:storage` checks the Worker's storage |
 
 Don't edit generated files by hand; change the generator or its input and rebuild.
 
@@ -71,7 +72,7 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 - **No code and no addresses.** `npm test` finds most of what the directory refuses, and fails when the texts grow over 12 kB. Only the directory's own scan is proof.
 - **True on the live server.** The plugin is published apart from the server, so its texts name only what the live server has. `npm test` checks the names against this branch's server only.
 - **Change it rarely.** The plugin has its own version, `PLUGIN_VERSION` in `scripts/build-plugin.js`. Raise it when one of its texts changes; a server release alone needs no new plugin version.
-- **The ChatGPT plugin shares its skill.** A change to `plugin/skills/amcharts5/SKILL.md` is a change to the ChatGPT plugin too.
+- **The ChatGPT and Cursor plugins share its skill.** A change to `plugin/skills/amcharts5/SKILL.md` is a change to them too.
 
 ## The ChatGPT plugin
 
@@ -81,6 +82,14 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 - **True on the live server**, as for the Claude plugin, the counts in the listing and the README included.
 - **Try it before an upload.** The build also writes `dist/openai-plugin-local/`, the same plugin in OpenAI's older layout (`.codex-plugin/plugin.json` and `.mcp.json`). Install that folder as a local plugin in the ChatGPT desktop app: the app connects a local plugin's server only from that layout. A published plugin gets its server through OpenAI's portal, whose tool names carry a prefix (`amcharts_5.`).
 - **Uploads.** `scripts/openai-plugin-sent.json` records the last ZIP uploaded. After an upload, run `node scripts/build-openai-plugin.js --sent` and commit the record. `npm test` fails when the package changed under the recorded version.
+
+## The Cursor plugin
+
+`npm run build:cursor` writes `cursor-plugin/` and `.cursor-plugin/marketplace.json`, which points Cursor at that folder. Cursor reads the plugin from this public repository: it is submitted at cursor.com/marketplace/publish, and Cursor reviews each update. It holds the Claude plugin's short skill, without the sentences that are only about Claude, or untrue in Cursor, whose docs say it shows MCP Apps such as show_chart's page (`FOR_CURSOR` in `scripts/build-cursor-plugin.js`), with its own README and the ChatGPT plugin's icon. It can't share `plugin/`: the Claude plugin's check refuses any other file there.
+
+- **Its own version.** `PLUGIN_VERSION` in `scripts/build-cursor-plugin.js`. Raise it when one of its files changes: Cursor reads `main`. Locally, `npm test` fails when the files differ from the last fetched `origin/main`'s under the same version.
+- **True on the live server**, as for the Claude plugin.
+- **Try it before submitting.** Copy `cursor-plugin/` to `~/.cursor/plugins/local/amcharts5`, restart Cursor (or run Developer: Reload Window), check under Customize that the skill and the amcharts5 server are there, and ask for a chart of some data to see whether show_chart's chart appears in the chat. Remove the copy afterwards: an installed marketplace copy loads beside it.
 
 ## Making changes
 

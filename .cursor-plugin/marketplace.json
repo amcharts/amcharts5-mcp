@@ -1,0 +1,18 @@
+{
+  "name": "amcharts",
+  "owner": {
+    "name": "amCharts",
+    "email": "contact@amcharts.com"
+  },
+  "metadata": {
+    "description": "amCharts plugins for Cursor",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "amcharts5",
+      "source": "./cursor-plugin",
+      "description": "Build charts and maps with amCharts 5: a short skill and the hosted amCharts MCP server, with the docs, examples and API reference."
+    }
+  ]
+}

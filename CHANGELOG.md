@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [Unreleased]
+
+### Added
+- **Cursor plugin 1.0.0** for the Cursor Marketplace: the Claude plugin's short skill and the hosted server, in `cursor-plugin/`, with `.cursor-plugin/marketplace.json` pointing Cursor at it. `npm run build:cursor` writes both, and `npm test` checks them. Not yet submitted.
+
 ## [1.14.1] - 2026-12-21
 
 ### Fixed

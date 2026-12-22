@@ -28,7 +28,9 @@ function walk(dir, test) {
 walk("extended", (n) => n.endsWith(".md"));
 walk("amcharts5-skill", (n) => n.endsWith(".md") || n === "cursorrules");
 walk("plugin", (n) => /\.(md|json)$/.test(n));
-files.push("README.md", "server.json", "scripts/openai-listing.json", "scripts/openai-README.md", "scripts/build-plugin.js", "scripts/build-openai-plugin.js");
+walk("cursor-plugin", (n) => /\.(md|json)$/.test(n));
+walk(".cursor-plugin", (n) => n.endsWith(".json"));
+files.push("README.md", "server.json", "scripts/openai-listing.json", "scripts/openai-README.md", "scripts/cursor-README.md", "scripts/build-plugin.js", "scripts/build-openai-plugin.js", "scripts/build-cursor-plugin.js");
 
 const found = [];
 for (const f of files) {

@@ -18,7 +18,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node scripts/check-examples.js && node scripts/check-chart-config.mjs && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node scripts/build-openai-plugin.js --check && node test.js",
+    "test": "node scripts/check-examples.js && node scripts/check-chart-config.mjs && node scripts/check-docs-links.js && node scripts/build-plugin.js --check && node scripts/build-openai-plugin.js --check && node scripts/build-cursor-plugin.js --check && node test.js",
     "check:examples": "node scripts/check-examples.js",
     "check:storage": "npm run build:worker && node scripts/check-worker-storage.mjs",
     "check:chart-page": "npm run build:worker && node scripts/check-chart-page.mjs",
@@ -30,6 +30,7 @@
     "build:geodata": "node scripts/generate-geodata-index.cjs",
     "build:plugin": "node scripts/build-plugin.js",
     "build:openai": "node scripts/build-openai-plugin.js",
+    "build:cursor": "node scripts/build-cursor-plugin.js",
     "build:json-configs": "node scripts/build-json-configs.js",
     "build:chart-index": "node scripts/build-chart-index.cjs",
     "dev:worker": "npm run build:worker && wrangler dev",
