@@ -15,8 +15,8 @@
  *   cursor-plugin/.cursor-plugin/plugin.json       the manifest, with PLUGIN_VERSION below
  *   cursor-plugin/mcp.json                         the hosted server
  *   cursor-plugin/skills/amcharts5/SKILL.md        the Claude plugin's short skill
- *                  (plugin/skills/amcharts5/SKILL.md), without what is only
- *                  about Claude or wrong in Cursor (FOR_CURSOR below)
+ *                  (plugin/skills/amcharts5/SKILL.md), without the sentence
+ *                  about Claude's apps (FOR_CURSOR below)
  *   cursor-plugin/assets/logo.png                  from scripts/openai-icon.png
  *   cursor-plugin/README.md                        from scripts/cursor-README.md
  *   cursor-plugin/LICENSE                          the repository's LICENSE
