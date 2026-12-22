@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
-## [1.15.0] - Unreleased
+## [1.15.0] - 2026-12-22
 
 ### Added
 - **Streamlit.** `get_quick_start` with "streamlit" or "python" in the request ("streamlit", "streamlit world map", "python3") returns how to use `streamlit-amcharts`, amCharts' Python package for Streamlit: world maps and Sankey diagrams from a table, and any chart from a JSON config. The skill has a "Streamlit (Python)" section, and the server instructions and `get_quick_start`'s description name Streamlit with the frameworks.
