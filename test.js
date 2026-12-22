@@ -1328,7 +1328,7 @@ const tests = [
     send: { jsonrpc: "2.0", id: 271, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "Streamlit app" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      const missing = ["pip install streamlit-amcharts", "world_map(", "sankey(", "amchart(", 'list_examples("json-configs")', "to_dict(\"records\")\` as it is", "0.1.2 or later"].filter(s => !text.includes(s));
+      const missing = ["pip install streamlit-amcharts", "world_map(", "sankey(", "amchart(", 'list_examples("json-configs")', "to_dict(\"records\")\` as it is", "0.1.3 or later"].filter(s => !text.includes(s));
       return text.startsWith("# amCharts 5 in Python: Streamlit") && !missing.length ? "PASS" : `FAIL (missing ${missing.join(", ")}: ${text.slice(0, 120)})`;
     },
     label: "get_quick_start('Streamlit app') — the streamlit-amcharts package, its three functions and JSON configs",
