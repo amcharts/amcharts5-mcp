@@ -66,7 +66,7 @@ When the user wants to see their data as a chart in the conversation, not code f
 2. Put the user's data into it, without themes or functions. Copy their numbers exactly: they can check them in a table under the chart.
 3. Call show_chart. The server checks the chart first. If it says what to fix, fix that and call show_chart again.
 
-The chart appears only in chat apps that show tool pages.
+The chart appears only in chat apps that show tool pages. In a code editor nobody sees it: write code there instead.
 
 ## Rules for every chart
 

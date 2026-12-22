@@ -1,7 +1,7 @@
 {
   "name": "amcharts5",
   "displayName": "amCharts 5",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build charts and maps with amCharts 5: a short skill and the hosted amCharts MCP server, with the docs, examples and API reference.",
   "author": {
     "name": "amCharts",

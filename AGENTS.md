@@ -85,11 +85,11 @@ Anthropic's plugin directory checks every update automatically. It refuses a cha
 
 ## The Cursor plugin
 
-`npm run build:cursor` writes `cursor-plugin/` and `.cursor-plugin/marketplace.json`, which points Cursor at that folder. Cursor reads the plugin from this public repository: it is submitted at cursor.com/marketplace/publish, and Cursor reviews each update. It holds the Claude plugin's short skill, without the sentences that are only about Claude, or untrue in Cursor, whose docs say it shows MCP Apps such as show_chart's page (`FOR_CURSOR` in `scripts/build-cursor-plugin.js`), with its own README and the ChatGPT plugin's icon. It can't share `plugin/`: the Claude plugin's check refuses any other file there.
+`npm run build:cursor` writes `cursor-plugin/` and `.cursor-plugin/marketplace.json`, which points Cursor at that folder. Cursor reads the plugin from this public repository: it is submitted at cursor.com/marketplace/publish, and Cursor reviews each update. It holds the Claude plugin's short skill, without the sentence about Claude's apps (`FOR_CURSOR` in `scripts/build-cursor-plugin.js`), with its own README and the ChatGPT plugin's icon. It can't share `plugin/`: the Claude plugin's check refuses any other file there.
 
 - **Its own version.** `PLUGIN_VERSION` in `scripts/build-cursor-plugin.js`. Raise it when one of its files changes: Cursor reads `main`. Locally, `npm test` fails when the files differ from the last fetched `origin/main`'s under the same version.
 - **True on the live server**, as for the Claude plugin.
-- **Try it before submitting.** Copy `cursor-plugin/` to `~/.cursor/plugins/local/amcharts5`, restart Cursor (or run Developer: Reload Window), check under Customize that the skill and the amcharts5 server are there, and ask for a chart of some data to see whether show_chart's chart appears in the chat. Remove the copy afterwards: an installed marketplace copy loads beside it.
+- **Try it before submitting.** Copy `cursor-plugin/` to `~/.cursor/plugins/local/amcharts5`, restart Cursor (or run Developer: Reload Window), check under Customize that the skill and the amcharts5 server are there, and ask for an amCharts chart of some data. The agent should write code: Cursor's agent window doesn't show show_chart's page, so the skill tells it that in a code editor nobody sees the chart. Remove the copy afterwards: an installed marketplace copy loads beside it.
 
 ## Making changes
 

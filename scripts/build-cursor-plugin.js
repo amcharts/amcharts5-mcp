@@ -40,14 +40,14 @@ const check = process.argv.includes("--check");
 
 // The plugin has its own version, not the server's: raise it when one of its
 // files changes. Cursor reviews each update.
-const PLUGIN_VERSION = "1.0.0";
+const PLUGIN_VERSION = "1.0.1";
 
-// What the Claude plugin's short skill says that is only about Claude, or not
-// true in Cursor, which shows MCP Apps: [text, replacement]. Each text must be
-// in the skill, so a changed sentence isn't missed.
+// What the Claude plugin's short skill says that is only about Claude:
+// [text, replacement]. Each text must be in the skill, so a changed sentence
+// isn't missed. The skill's "In a code editor nobody sees it" stays: Cursor's
+// agent window doesn't show show_chart's page.
 const FOR_CURSOR = [
   [" In Claude's apps it is listed with the connectors.", ""],
-  [" In a code editor nobody sees it: write code there instead.", ""],
 ];
 
 const DESCRIPTION = "Build charts and maps with amCharts 5: a short skill and the hosted amCharts MCP server, with the docs, examples and API reference.";
