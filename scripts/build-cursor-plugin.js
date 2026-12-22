@@ -15,8 +15,8 @@
  *   cursor-plugin/.cursor-plugin/plugin.json       the manifest, with PLUGIN_VERSION below
  *   cursor-plugin/mcp.json                         the hosted server
  *   cursor-plugin/skills/amcharts5/SKILL.md        the Claude plugin's short skill
- *                  (plugin/skills/amcharts5/SKILL.md), without the sentence
- *                  about Claude's apps (FOR_CURSOR below)
+ *                  (plugin/skills/amcharts5/SKILL.md), without what is only
+ *                  about Claude or about charts in the chat (FOR_CURSOR below)
  *   cursor-plugin/assets/logo.png                  from scripts/openai-icon.png
  *   cursor-plugin/README.md                        from scripts/cursor-README.md
  *   cursor-plugin/LICENSE                          the repository's LICENSE
@@ -42,12 +42,32 @@ const check = process.argv.includes("--check");
 // files changes. Cursor reviews each update.
 const PLUGIN_VERSION = "1.0.1";
 
-// What the Claude plugin's short skill says that is only about Claude:
-// [text, replacement]. Each text must be in the skill, so a changed sentence
-// isn't missed. The skill's "In a code editor nobody sees it" stays: Cursor's
-// agent window doesn't show show_chart's page.
+// What the Claude plugin's short skill says that is only about Claude, or
+// about charts drawn in the chat, which Cursor doesn't show: its agent window
+// ran show_chart and showed nothing. Even told that a code editor shows no
+// chart, the agent took the window for a chat app. [text, replacement]. Each
+// text must be in the skill, so a changed sentence isn't missed.
 const FOR_CURSOR = [
   [" In Claude's apps it is listed with the connectors.", ""],
+  ["\n  Also use it when the user wants a chart of their data drawn right in the chat\n  and names no other tool or library.", ""],
+  ["These steps write code. To show the user's data in the conversation instead, see A chart in the chat below.",
+    "These steps write code. For a chart the user only wants to look at, see A chart to look at below."],
+  [`## A chart in the chat
+
+When the user wants to see their data as a chart in the conversation, not code for their own page or app, draw it with show_chart:
+
+1. Start from a JSON example: list_examples with json lists them, and get_example returns one. The json reference from get_chart_reference has the rules.
+2. Put the user's data into it, without themes or functions. Copy their numbers exactly: they can check them in a table under the chart.
+3. Call show_chart. The server checks the chart first. If it says what to fix, fix that and call show_chart again.
+
+The chart appears only in chat apps that show tool pages. In a code editor nobody sees it: write code there instead.`,
+    `## A chart to look at
+
+Cursor doesn't show charts drawn in the chat, so don't call show_chart here. When the user wants to see their data as a chart, not code for their own project, write it as one HTML page:
+
+1. Call get_quick_start with the chart type. It returns a working page.
+2. Put the user's data into it. Copy their numbers exactly.
+3. Save the page, and tell the user to open it in a browser.`],
 ];
 
 const DESCRIPTION = "Build charts and maps with amCharts 5: a short skill and the hosted amCharts MCP server, with the docs, examples and API reference.";
