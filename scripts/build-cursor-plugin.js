@@ -51,7 +51,7 @@ const FOR_CURSOR = [
   [" In Claude's apps it is listed with the connectors.", ""],
   ["\n  Also use it when the user wants a chart of their data drawn right in the chat\n  and names no other tool or library.", ""],
   ["These steps write code. To show the user's data in the conversation instead, see A chart in the chat below.",
-    "These steps write code. For a chart the user only wants to look at, see A chart to look at below."],
+    "These steps write code for the user's project. For a chart the user only wants to look at, see A chart to look at below."],
   [`## A chart in the chat
 
 When the user wants to see their data as a chart in the conversation, not code for their own page or app, draw it with show_chart:
@@ -63,9 +63,9 @@ When the user wants to see their data as a chart in the conversation, not code f
 The chart appears only in chat apps that show tool pages. In a code editor nobody sees it: write code there instead.`,
     `## A chart to look at
 
-Cursor doesn't show charts drawn in the chat, so don't call show_chart here. When the user wants to see their data as a chart, not code for their own project, write it as one HTML page:
+Cursor doesn't show charts drawn in the chat, so don't call show_chart here. When the user wants to see their data as a chart, not code for their own project, make it one HTML page:
 
-1. Call get_quick_start with the chart type. It returns a working page.
+1. Build the chart with the steps above, as a plain page: one HTML file that loads amCharts with script tags.
 2. Put the user's data into it. Copy their numbers exactly.
 3. Save the page, and tell the user to open it in a browser.`],
 ];
@@ -81,11 +81,19 @@ const problems = [];
 // --- The short skill, without what is only about Claude ---
 let skill = text(join(ROOT, "plugin", "skills", "amcharts5", "SKILL.md"));
 for (const [from, to] of FOR_CURSOR) {
-  if (skill.includes(from)) skill = skill.replace(from, to);
+  if (skill.includes(from)) skill = skill.replace(from, () => to);
   else problems.push(`plugin/skills/amcharts5/SKILL.md no longer has "${from.trim()}": update FOR_CURSOR in scripts/build-cursor-plugin.js`);
 }
 for (const line of skill.split("\n").filter((l) => /\b(Claude|Anthropic)\b/.test(l))) {
   problems.push(`the skill names Claude or Anthropic, which Cursor users don't have; add a replacement to FOR_CURSOR: "${line.slice(0, 120)}"`);
+}
+// Outside "A chart to look at", a sentence about charts in the chat would
+// contradict it: Cursor doesn't show them.
+const lookAt = skill.indexOf("\n## A chart to look at");
+const afterLookAt = lookAt < 0 ? -1 : skill.indexOf("\n## ", lookAt + 1);
+const outside = lookAt < 0 ? skill : skill.slice(0, lookAt) + (afterLookAt < 0 ? "" : skill.slice(afterLookAt));
+for (const line of outside.split("\n").filter((l) => /show_chart|\bchat\b/i.test(l))) {
+  problems.push(`the skill mentions charts in the chat, which Cursor doesn't show; add a replacement to FOR_CURSOR: "${line.slice(0, 120)}"`);
 }
 
 // --- Files: repository-relative path -> contents (a string, or a Buffer for images) ---

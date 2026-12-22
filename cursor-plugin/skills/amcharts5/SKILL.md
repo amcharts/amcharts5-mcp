@@ -23,7 +23,7 @@ amCharts 5 is a JavaScript library for charts and maps. Its API is completely di
 
 ## How to build a chart
 
-These steps write code. For a chart the user only wants to look at, see A chart to look at below.
+These steps write code for the user's project. For a chart the user only wants to look at, see A chart to look at below.
 
 1. Call get_quick_start with the chart type in plain words, such as gauge, stacked column or world map. It returns a working example, or the closest one it has and says so. If it finds nothing, call it with the reference name from the table below. For an app built with React, Vue, Angular, Svelte or React Native, also call it with the framework's name. In a project that imports modules, ask for the esm format; the default is a plain page.
 2. Start from that example. Keep its structure, and put the user's data and wishes into it.
@@ -58,9 +58,9 @@ If the chart type is unclear, start with xy.
 
 ## A chart to look at
 
-Cursor doesn't show charts drawn in the chat, so don't call show_chart here. When the user wants to see their data as a chart, not code for their own project, write it as one HTML page:
+Cursor doesn't show charts drawn in the chat, so don't call show_chart here. When the user wants to see their data as a chart, not code for their own project, make it one HTML page:
 
-1. Call get_quick_start with the chart type. It returns a working page.
+1. Build the chart with the steps above, as a plain page: one HTML file that loads amCharts with script tags.
 2. Put the user's data into it. Copy their numbers exactly.
 3. Save the page, and tell the user to open it in a browser.
 

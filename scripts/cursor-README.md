@@ -32,7 +32,7 @@ Ask for a chart, for example:
 - "Add a date axis with a scrollbar to this line chart."
 - "Turn this budget into a Sankey diagram."
 
-The agent looks up a working example and the documentation on the server, then writes amCharts 5 code for your page or app: a plain page, ES modules, or amCharts' packages for React, Vue, Angular, Svelte and React Native.
+The agent looks up a working example and the documentation on the server, then writes amCharts 5 code for your page or app: a plain page, ES modules, or amCharts' packages for React, Vue, Angular, Svelte and React Native. When you only want to see a chart of your data, it writes one HTML page with the chart for you to open in a browser.
 
 ## What the plugin sends, and privacy
 
