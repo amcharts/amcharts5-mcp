@@ -138,7 +138,7 @@ export const SPLIT_OVER = 6000;
 // The open code fence after a line: a line inside a fenced block that looks
 // like a heading (a Python or shell comment) is code, not a heading
 export function nextFence(open, line) {
-  const m = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+  const m = /^\s*(`{3,}|~{3,})(.*?)\r?$/.exec(line);
   if (!m) return open;
   if (!open) return m[1];
   return m[1][0] === open[0] && m[1].length >= open.length && !m[2].trim() ? null : open;

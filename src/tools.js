@@ -183,8 +183,9 @@ const FRAMEWORK_PAGES = {
 };
 const FRAMEWORK_NAMES = { "react": "React", "next-js": "Next.js", "vue": "Vue", "nuxt": "Nuxt", "angular": "Angular", "sveltekit": "Svelte", "react-native": "React Native" };
 
-// Asked for as a chart type, these get SKILL.md's Streamlit section: amCharts' Python package
-const PYTHON_NAMES = new Set(["streamlit", "python", "streamlit amcharts"]);
+// A request with one of these words ("streamlit sankey", "python3") gets
+// SKILL.md's Streamlit section: amCharts' Python package
+const PYTHON_WORDS = new Set(["streamlit", "python", "python3"]);
 
 // Mistakes agents made with a working example in hand (each checked in a
 // browser): said where they copy from, as many never read SKILL.md's rules
@@ -484,14 +485,14 @@ export function registerTools(server, content) {
   const exampleWithNote = (key) => exampleText(key) + (key.startsWith("examples/json-configs/") ? "" : WHEN_ADAPTING);
 
   // A framework asked for as a chart type ("react", "Next.js"): SKILL.md's
-  // Frameworks section, with the framework's docs page. "streamlit" and
-  // "python" get its Streamlit section. Null for anything else.
+  // Frameworks section, with the framework's docs page. A request with
+  // "streamlit" or "python" in it gets its Streamlit section. Null for anything else.
   function frameworkAnswer(asked) {
     const w = String(asked ?? "").trim().toLowerCase().replace(/\./g, " ").replace(/[\s_-]+/g, " ").replace(/ (app|apps|component|components|chart|charts)$/, "").replace(/ v?\d+( \d+)*$/, "").trim();
-    if (PYTHON_NAMES.has(w)) {
+    if (w.split(/[^a-z0-9]+/).some(word => PYTHON_WORDS.has(word))) {
       const streamlit = docs.get("SKILL")?.sections.find(s => /^Streamlit\b/.test(s.heading));
       if (!streamlit) return null;
-      return `# amCharts 5 in Python: Streamlit\n\n"${echo(String(asked).trim())}" is not a chart type: in a Streamlit app, use amCharts' Python package, as below. ` +
+      return `# amCharts 5 in Python: Streamlit\n\nFor "${echo(String(asked).trim())}", use amCharts' Python package in a Streamlit app, as below. ` +
         `For a chart other than a world map or a Sankey diagram, \`amchart()\` takes a JSON config: list_examples("json-configs") lists them, get_example gives one, and get_chart_reference("json") explains the format.\n\n## ${streamlit.heading}\n\n${streamlit.body.trim()}`;
     }
     const page = Object.hasOwn(FRAMEWORK_PAGES, w) ? FRAMEWORK_PAGES[w] : null;

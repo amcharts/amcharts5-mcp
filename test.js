@@ -12,7 +12,7 @@ import { TOOL_NAMES, appOf } from "./cloudflare/usage.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadContentFromDisk } from "./src/content-fs.js";
 import { registerTools, serverInfo, SERVER_INSTRUCTIONS } from "./src/tools.js";
-import { buildContent, CHART_RECIPES, parseSections, splitSubsections } from "./src/content.js";
+import { buildContent, CHART_RECIPES, nextFence, parseSections, splitSubsections } from "./src/content.js";
 import { REPLACED_TUTORIALS } from "./src/replaced-tutorials.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -1342,6 +1342,30 @@ const tests = [
     label: "get_quick_start('python') — the Streamlit package, and what other Python web apps do",
   },
   {
+    send: { jsonrpc: "2.0", id: 276, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "streamlit world map" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return text.startsWith("# amCharts 5 in Python: Streamlit") && text.includes("world_map(") ? "PASS" : `FAIL (${text.slice(0, 160)})`;
+    },
+    label: "get_quick_start('streamlit world map') — the Streamlit package, not the JavaScript map",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 277, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "Python3" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return text.startsWith("# amCharts 5 in Python: Streamlit") ? "PASS" : `FAIL (${text.slice(0, 160)})`;
+    },
+    label: "get_quick_start('Python3') — the Streamlit package",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 278, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "pandas" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !text.includes("Streamlit") ? "PASS" : `FAIL (${text.slice(0, 160)})`;
+    },
+    label: "get_quick_start('pandas') — not taken for Streamlit",
+  },
+  {
     send: { jsonrpc: "2.0", id: 273, method: "tools/call", params: { name: "search_all", arguments: { query: "streamlit" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
@@ -1933,9 +1957,25 @@ const tests = [
       const sections = parseSections(doc);
       const headings = sections.map((x) => x.heading).join("|");
       const subs = splitSubsections(sections[0]?.body || "").filter((p) => p.heading).map((p) => p.heading).join("|");
-      return headings === "Python|Next" && subs === "Sub" && sections[0].body.includes("# a comment, not a heading") ? "PASS" : `FAIL (sections: ${headings}; subsections: ${subs})`;
+      const crlf = parseSections(doc.replace(/\n/g, "\r\n")).map((x) => x.heading.trim()).join("|");
+      return headings === "Python|Next" && subs === "Sub" && crlf === "Python|Next" && sections[0].body.includes("# a comment, not a heading") ? "PASS" : `FAIL (sections: ${headings}; subsections: ${subs}; with CRLF: ${crlf})`;
     },
-    label: "a # line inside a code block (a Python or shell comment) is code, not a heading",
+    label: "a # line inside a code block (a Python or shell comment) is code, not a heading, also with CRLF line ends",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 275, method: "ping" },
+    check: () => {
+      // A code block left open would hide every heading after it
+      const open = [];
+      const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (e.name.endsWith(".md") && readFileSync(p, "utf8").split("\n").reduce(nextFence, null) !== null) open.push(p);
+      });
+      ["extended", join("amcharts5-skill", "amcharts5-skill"), "plugin"].forEach((d) => walk(join(ROOT, d)));
+      return open.length ? `FAIL (${open.slice(0, 5).join(", ")})` : "PASS";
+    },
+    label: "no docs page, skill file or plugin text leaves a code block open",
   },
 ];
 
