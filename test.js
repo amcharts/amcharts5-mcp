@@ -1381,6 +1381,27 @@ const tests = [
     label: "show_chart(line series tooltip, no cursor) — drawn, with a warning that the tooltip never opens",
   },
   {
+    send: { jsonrpc: "2.0", id: 288, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "XYChart", refs: [{ d: [{ c: "A", v: 1 }] }, { x: { type: "CategoryAxis", settings: { categoryField: "c", renderer: { type: "AxisRendererX" } }, properties: { data: "#d" } }, y: { type: "ValueAxis", settings: { renderer: { type: "AxisRendererY" } } } }], properties: { xAxes: ["#x"], yAxes: ["#y"], series: [
+      { type: "ColumnSeries", settings: { name: "Html", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d", columns: { properties: { template: { settings: { tooltipHTML: "<b>{valueY}</b>" } } } } } },
+      { type: "LineSeries", settings: { name: "Own", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltipText: "{valueY}", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d" } },
+    ] } } } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !r.result?.isError && !text.includes("never opens") ? "PASS" : `FAIL (${text.slice(0, 300)})`;
+    },
+    label: "show_chart(tooltipHTML on columns, tooltipText on the series, no cursor) — no warning: both tooltips open",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 289, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "chatbot that makes pie charts" } } },
+    check: (r) => { const t = r.result?.content?.[0]?.text || ""; return t.startsWith("If an AI assistant in the person's own product") && t.includes('get_quick_start("ai kit")') && /PieChart/.test(t) ? "PASS" : `FAIL (${t.slice(0, 160)})`; },
+    label: "get_quick_start('chatbot that makes pie charts') — a pie chart, with a line pointing to the AI Kit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 290, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "pie" } } },
+    check: (r) => { const t = r.result?.content?.[0]?.text || ""; return /PieChart/.test(t) && !t.includes('"ai kit"') ? "PASS" : `FAIL (${t.slice(0, 160)})`; },
+    label: "get_quick_start('pie') — no AI Kit line",
+  },
+  {
     send: { jsonrpc: "2.0", id: 281, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "PieChart", root: { settings: { calculateSize: 1 } }, properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { enableDispose: false, data: [{ c: "A", v: 1 }] } }] } } } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";

@@ -671,9 +671,12 @@ export function checkConfig(config, index) {
     for (const item of Object.values(v)) gantts(item);
   })(config);
 
-  // An XY series' own tooltip opens only with a cursor, or over columns or
-  // bullets that have tooltipText: without either it never opens
+  // An XY series' own tooltip opens only with a cursor, or over the series
+  // when it, or its columns or strokes template, has tooltipText or
+  // tooltipHTML. A bullet's tooltipText opens a plain tooltip with the
+  // bullet's own text, not the series' one
   if (config.type === "XYChart" && !(isObject(config.settings) && config.settings.cursor != null)) {
+    const hasTip = (s) => isObject(s) && (s.tooltipText != null || s.tooltipHTML != null);
     (function tips(v) {
       spend();
       if (Array.isArray(v)) return v.forEach(tips);
@@ -682,11 +685,17 @@ export function checkConfig(config, index) {
       if (typeof v.type === "string" && /Series$/.test(v.type) && index.classes[v.type]?.module === "xy" &&
         isObject(tip) && isObject(tip.settings) && (tip.settings.labelText != null || tip.settings.labelHTML != null)) {
         const p = isObject(v.properties) ? v.properties : {};
-        const template = isObject(p.columns) && isObject(p.columns.properties) && isObject(p.columns.properties.template) ? p.columns.properties.template : null;
-        const columnsText = template && isObject(template.settings) ? template.settings.tooltipText : undefined;
-        if (columnsText == null && p.bullets === undefined) {
+        // A list or template given as a ref ("#tpl") isn't looked into: it may have the text
+        const templateTip = (part) => {
+          if (p[part] === undefined) return false;
+          if (!isObject(p[part])) return true;
+          const t = isObject(p[part].properties) ? p[part].properties.template : undefined;
+          return t !== undefined && (!isObject(t) || hasTip(t.settings));
+        };
+        if (!hasTip(v.settings) && !templateTip("columns") && !templateTip("strokes")) {
           const name = typeof v.settings.name === "string" ? ` ${q(v.settings.name, 40)}` : "";
-          say(warnings, "XYChart", `the tooltip of the ${v.type}${name} never opens: add "cursor": {"type": "XYCursor"} to the chart's "settings", or "tooltipText" to the template of its columns or bullets.`);
+          const columns = index.classes[v.type]?.properties?.columns?.kind === "listTemplate" ? `, or "tooltipText" to the settings of its columns' template` : "";
+          say(warnings, "XYChart", `the tooltip of the ${v.type}${name} never opens: add "cursor": {"type": "XYCursor"} to the chart's "settings"${columns}.`);
         }
       }
       for (const item of Object.values(v)) tips(item);

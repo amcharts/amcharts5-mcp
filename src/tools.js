@@ -204,6 +204,12 @@ const CHART_NAMES = new Set(["pie", "donut", "funnel", "pyramid", "candlestick",
 const asWords = (keys) => keys.map((k) => k.replace(/-/g, " ?")).join("|");
 const CHART_REQUEST = new RegExp(`\\b(?:(?:${asWords([...CHART_NAMES])})s?\\b|(?:${asWords(Object.keys(CHART_TYPE_MAP).filter((k) => !CHART_NAMES.has(k) && !NOT_CHART_TYPES.has(k)))})s?(?= (?:charts?|graphs?|diagrams?|plots?|maps?)\\b|$))`);
 for (const k of CHART_NAMES) if (!Object.hasOwn(CHART_TYPE_MAP, k)) throw new Error(`CHART_NAMES: "${k}" isn't a chart type`);
+const kitWords = (asked) => String(asked ?? "").toLowerCase().replace(/[./@_\s-]+/g, " ").trim();
+const kitAsked = (asked) => { const w = kitWords(asked); return KIT_NAMES.test(w) || (AI_WORDS.test(w) && !CHART_REQUEST.test(w)); };
+// An assistant named in a request for a chart ("chatbot that makes pie
+// charts"): the chart, with a line that points to the AI Kit
+const KIT_NOTE = `If an AI assistant in the person's own product is to make this chart for its users, get_quick_start("ai kit") explains how.\n\n`;
+const kitNoted = (asked) => { const w = kitWords(asked); return !kitAsked(asked) && AI_WORDS.test(w); };
 
 // Mistakes agents made with a working example in hand (each checked in a
 // browser): said where they copy from, as many never read SKILL.md's rules
@@ -507,8 +513,7 @@ export function registerTools(server, content) {
   // "streamlit" or "python" in it gets its Streamlit section. Null for anything else.
   function frameworkAnswer(asked) {
     const w = String(asked ?? "").trim().toLowerCase().replace(/\./g, " ").replace(/[\s_-]+/g, " ").replace(/ (app|apps|component|components|chart|charts)$/, "").replace(/ v?\d+( \d+)*$/, "").trim();
-    const kitAsked = String(asked ?? "").toLowerCase().replace(/[./@_\s-]+/g, " ").trim();
-    if (KIT_NAMES.test(kitAsked) || (AI_WORDS.test(kitAsked) && !CHART_REQUEST.test(kitAsked))) {
+    if (kitAsked(asked)) {
       const kit = docs.get("SKILL")?.sections.find(s => /^AI Kit\b/.test(s.heading));
       if (!kit) return null;
       return `# amCharts AI Kit\n\nFor "${echo(String(asked).trim())}": the AI Kit is for a product whose own AI assistant makes and changes charts for its users. ` +
@@ -898,155 +903,163 @@ export function registerTools(server, content) {
       annotations: READ_ONLY,
     },
     async ({ chartType, format }) => {
-      // "react", "Next.js": the framework's package and pattern
-      const framework = frameworkAnswer(chartType);
-      if (framework) return { content: [{ type: "text", text: framework }] };
-      // "horizontal histogram" gets the recipe too; "radial histogram" is a demo
-      const recipe = recipeQuickStart(chartType, format, !demoNamed(chartType));
-      if (recipe) return { content: [{ type: "text", text: recipe }] };
-      const key = chartKeyOf(chartType);
-      const doc = docs.get(key);
-      if (!doc) {
-        // A demo named so ("dumbbell" → "Dumbbell Plot")
-        const demo = demoNamed(chartType);
-        if (demo) {
-          const esm = format === "esm" ? ` It loads amCharts with script tags: with ES modules, import the same packages instead (\`index.js\` is \`@amcharts/amcharts5\`, \`xy.js\` is \`@amcharts/amcharts5/xy\`, \`themes/Animated.js\` is \`@amcharts/amcharts5/themes/Animated\`).` : "";
-          const kind = demoKind(demo.key) === "the example" ? "an example written for the amCharts skill" : "an amCharts demo";
-          return { content: [{ type: "text", text: demoQuickStart(demo, `\n\nThis is ${kind}.${esm} More like it: search_all(${JSON.stringify(echo(chartType.trim()))}); the chart types: list_chart_types.`) }] };
-        }
-        return {
-          content: [{ type: "text", text: `No reference or demo found for "${echo(chartType)}". search_all(${JSON.stringify(echo(String(chartType).trim()))}) searches the docs and examples; list_chart_types lists the chart types.` }],
-        };
-      }
-      if (key === "ui-elements") {
-        return { content: [{ type: "text", text: `UI elements (buttons, sliders, scrollbars, modals) are not a chart type: they go on any chart. get_chart_reference("ui-elements") has them; for a chart to start from, call get_quick_start with a chart type (list_chart_types lists them).` }] };
-      }
-
-      // Grab the imports section first so we can exclude it from the setup match.
-      const importSection = doc.sections.find(s =>
-        /import/i.test(s.heading)
-      );
-
-      // A complete, runnable example: the one whose title names what was asked
-      // ("funnel", "donut", "chord"), else the reference's first. html gives the
-      // page as it is; esm the page's script under the ES module imports.
-      const { example, named, closest, headNamed } = pickExample(doc, chartType) || {};
-      if (example) {
-        const others = doc.sections.filter(s => s !== example && /^Example\b/i.test(s.heading) && /```html/.test(s.body));
-        // The reference's longer examples, kept in the MCP's examples
-        const extra = moreExamples(doc);
-        // What else there is, leaving out the longer example given as the answer
-        const moreBut = (given) => {
-          const rest = extra.filter(e => e.path !== given);
-          const longer = rest.length ? ` Longer examples: ${rest.map(e => `${e.title}: get_example(path: "${e.path}")`).join("; ")}.` : "";
-          return others.length
-            ? `\n\nOther examples here: ${others.map(s => `get_section("${key}", ${JSON.stringify(s.heading)})`).join(", ")}.${longer} The whole reference: get_chart_reference("${key}").`
-            : `\n\n${longer ? longer.trim() + " " : ""}The whole reference: get_chart_reference("${key}").`;
-        };
-        const more = moreBut(null);
-        // Asked for a type no example here shows ("candlestick", "waterfall"): say so,
-        // or name the longer example that shows it ("map sankey")
-        const asked = chartType.trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
-        // the family's own words, also as "world maps" or "World Map chart"
-        const plain = singularOf(asked.replace(/ (charts?|diagrams?|graphs?)$/, ""), " ");
-        const family = [asked, plain].some(a => a === key || FAMILY_WORDS.has(a));
-        // A demo whose title is the whole request ("rotating globe" → "Rotating
-        // Globe") comes before a longer example that shares a word with it
-        const longerMatch = !named && moreExampleNamed(extra, chartType);
-        const titled = longerMatch && !family ? demoNamed(chartType, true, key) : null;
-        const wholeDemo = titled?.whole ? titled : null;
-        const longerNamed = wholeDemo ? null : longerMatch;
-        // else an amCharts demo named so ("stacked column" → "Stacked Column Chart").
-        // The demo or the longer example itself, or under ES modules a pointer to
-        // it: given the closest example and a pointer, a model started from the
-        // closest ("rotating globe with line series" got a flat US map)
-        const demo = wholeDemo || (!named && !family && !longerNamed ? demoNamed(chartType, headNamed, key) : null);
-        if (demo && format !== "esm") return { content: [{ type: "text", text: demoQuickStart(demo, more) }] };
-        if (longerNamed && format !== "esm" && examples.has(longerNamed.path)) {
-          // Matched on a word of the request ("globe with sankey"), not all of it
-          const lead = longerNamed.whole ? "" : `> The closest complete example to "${echo(chartType.trim())}": it may leave out part of what was asked. search_all(${JSON.stringify(echo(chartType.trim()))}) finds others.\n\n`;
-          return { content: [{ type: "text", text: demoQuickStart({ key: longerNamed.path, title: examples.get(longerNamed.path).title }, moreBut(longerNamed.path), lead) }] };
-        }
-        const below = `below is this reference's ${closest ? "closest" : "first"} example${format === "esm" ? " under ES module imports" : ""}`;
-        const unnamed = longerNamed
-          ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(longerNamed.path, longerNamed.title)}: get_example(path: "${longerNamed.path}"). It loads amCharts with script tags; ${below}.\n\n`
-          : demo
-          ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(demo.key, demo.title)}: get_example(path: "${demo.key}"). It loads amCharts with script tags; ${below}.\n\n`
-          : !named && !family
-            ? `> No example in this reference is named "${echo(chartType.trim())}"; this is ${closest ? "the closest" : "its first"}. How to make one: get_chart_reference("${key}") or search_all("${echo(chartType.trim())}").\n\n`
-            : "";
-        const title = `# Quick Start: ${example.heading.replace(/^Example\s*\d*:\s*/i, "")}\n*(source: skill/${key}.md, ${doc.title}: "${example.heading}")*\n\n${unnamed}`;
-        if (format === "esm") {
-          const esm = importSection ? extractImportBlock(importSection.body, "esm") : "";
-          const code = scriptOf(example.body);
-          if (esm && code) {
-            // Geodata the example uses beyond what the reference imports
-            const imported = new Set([...esm.matchAll(/import\s+(?:\*\s+as\s+)?(\w+)/g)].map(m => m[1]));
-            const geodata = [...new Set(code.match(/\bam5geodata_\w+/g) || [])].filter(n => !imported.has(n))
-              .map(n => `import ${n} from "@amcharts/amcharts5-geodata/${n.slice("am5geodata_".length).replace(/_/g, "/")}";`);
-            // The page's elements the code looks up: the chart's div, and e.g. a stock toolbar's
-            const ids = [...new Set([...example.body.matchAll(/<div id="([^"]+)"/g)].map(m => m[1]))];
-            const div = ids.length ? `\n\nThe code draws into ${ids.map(id => `\`<div id="${id}">\``).join(" and ")} on the page${ids.includes("chartdiv") ? `; the chart's div needs a height (e.g. \`style="height: 500px"\`)` : ""}.` : "";
-            const text = title + `## Imports (ES modules)\n${esm}\n` + (geodata.length ? "```js\n" + geodata.join("\n") + "\n```\n" : "") +
-              `\n## Code\n\`\`\`js\n${code}\n\`\`\`${div}${WHEN_ADAPTING}${more}${FRAMEWORK_NOTE}`;
-            return { content: [{ type: "text", text }] };
-          }
-        } else {
-          // Where the same files are for pages that block cdn.amcharts.com: the
-          // note with a whole address and the map files' package, as for demos
-          // (a short pointer alone had an assistant drop dist/ and guess the
-          // map file's place); else the reference's own pointer
-          const cdn = importSection ? extractImportBlock(importSection.body, "html") : "";
-          const pointer = cdn.split(/```[\s\S]*?```/).join("\n").split("\n").map(l => l.trim()).filter(Boolean).join("\n");
-          const npmNote = npmCdnNote(example.body) || (pointer ? `\n\n${pointer}` : "");
-          return { content: [{ type: "text", text: title + example.body.trim() + npmNote + WHEN_ADAPTING + more }] };
-        }
-      }
-
-      // A JSON config: where it goes, then the first complete config
-      if (key === "json") {
-        const where = doc.sections.find(s => /^Where a config goes/i.test(s.heading));
-        const complete = doc.sections.find(s => /^Complete configs/i.test(s.heading));
-        const first = complete && splitSubsections(complete.body).find(p => p.heading);
-        if (where && first) {
-          const text = `# Quick Start: ${doc.title}\n*(source: skill/json.md)*\n\n## ${where.heading}\n${where.body.trim()}\n\n## ${first.heading}\n${first.text}\n\n` +
-            `The rules a config follows, and more complete configs: get_chart_reference("json").`;
-          return { content: [{ type: "text", text }] };
-        }
-      }
-
-      // Find the setup/core pattern section — must NOT be the imports section
-      // (headings like "Required imports" otherwise win and the actual core
-      // setup pattern is never shown, making esm/html identical).
-      const setupSection = doc.sections.find(s =>
-        s !== importSection && /setup|core.*pattern|basic|quick.*start/i.test(s.heading)
-      );
-
-      if (!setupSection) {
-        // Fallback: return first few sections
-        const intro = doc.sections.slice(0, 4).map(s => `## ${s.heading}\n${s.body}`).join("\n\n");
-        return { content: [{ type: "text", text: intro + (format === "esm" ? FRAMEWORK_NOTE : "") }] };
-      }
-
-      let text = `# Quick Start: ${doc.title}\n\n`;
-      if (importSection && importSection !== setupSection) {
-        // Import sections contain both an "ES modules" and a "CDN / script tags"
-        // sub-block. Emit only the one matching the requested format so esm and
-        // html actually differ (instead of relabeling the same body).
-        const esm = extractImportBlock(importSection.body, "esm");
-        const cdn = extractImportBlock(importSection.body, "html");
-        if (format === "esm") {
-          text += `## Imports (ES modules)\n${esm || importSection.body}\n\n`;
-        } else {
-          text += `## Imports (CDN / script tags)\n${cdn || importSection.body}\n\n`;
-        }
-      }
-      text += `## ${setupSection.heading}\n${setupSection.body}`;
-      if (format === "esm") text += FRAMEWORK_NOTE;
-
-      return { content: [{ type: "text", text }] };
+      const answer = await quickStart(chartType, format);
+      const [first, ...rest] = answer.content ?? [];
+      if (!kitNoted(chartType) || first?.type !== "text") return answer;
+      return { ...answer, content: [{ ...first, text: KIT_NOTE + first.text }, ...rest] };
     }
   );
+
+  // get_quick_start's answer, before the AI Kit note
+  async function quickStart(chartType, format) {
+    // "react", "Next.js": the framework's package and pattern
+    const framework = frameworkAnswer(chartType);
+    if (framework) return { content: [{ type: "text", text: framework }] };
+    // "horizontal histogram" gets the recipe too; "radial histogram" is a demo
+    const recipe = recipeQuickStart(chartType, format, !demoNamed(chartType));
+    if (recipe) return { content: [{ type: "text", text: recipe }] };
+    const key = chartKeyOf(chartType);
+    const doc = docs.get(key);
+    if (!doc) {
+      // A demo named so ("dumbbell" → "Dumbbell Plot")
+      const demo = demoNamed(chartType);
+      if (demo) {
+        const esm = format === "esm" ? ` It loads amCharts with script tags: with ES modules, import the same packages instead (\`index.js\` is \`@amcharts/amcharts5\`, \`xy.js\` is \`@amcharts/amcharts5/xy\`, \`themes/Animated.js\` is \`@amcharts/amcharts5/themes/Animated\`).` : "";
+        const kind = demoKind(demo.key) === "the example" ? "an example written for the amCharts skill" : "an amCharts demo";
+        return { content: [{ type: "text", text: demoQuickStart(demo, `\n\nThis is ${kind}.${esm} More like it: search_all(${JSON.stringify(echo(chartType.trim()))}); the chart types: list_chart_types.`) }] };
+      }
+      return {
+        content: [{ type: "text", text: `No reference or demo found for "${echo(chartType)}". search_all(${JSON.stringify(echo(String(chartType).trim()))}) searches the docs and examples; list_chart_types lists the chart types.` }],
+      };
+    }
+    if (key === "ui-elements") {
+      return { content: [{ type: "text", text: `UI elements (buttons, sliders, scrollbars, modals) are not a chart type: they go on any chart. get_chart_reference("ui-elements") has them; for a chart to start from, call get_quick_start with a chart type (list_chart_types lists them).` }] };
+    }
+
+    // Grab the imports section first so we can exclude it from the setup match.
+    const importSection = doc.sections.find(s =>
+      /import/i.test(s.heading)
+    );
+
+    // A complete, runnable example: the one whose title names what was asked
+    // ("funnel", "donut", "chord"), else the reference's first. html gives the
+    // page as it is; esm the page's script under the ES module imports.
+    const { example, named, closest, headNamed } = pickExample(doc, chartType) || {};
+    if (example) {
+      const others = doc.sections.filter(s => s !== example && /^Example\b/i.test(s.heading) && /```html/.test(s.body));
+      // The reference's longer examples, kept in the MCP's examples
+      const extra = moreExamples(doc);
+      // What else there is, leaving out the longer example given as the answer
+      const moreBut = (given) => {
+        const rest = extra.filter(e => e.path !== given);
+        const longer = rest.length ? ` Longer examples: ${rest.map(e => `${e.title}: get_example(path: "${e.path}")`).join("; ")}.` : "";
+        return others.length
+          ? `\n\nOther examples here: ${others.map(s => `get_section("${key}", ${JSON.stringify(s.heading)})`).join(", ")}.${longer} The whole reference: get_chart_reference("${key}").`
+          : `\n\n${longer ? longer.trim() + " " : ""}The whole reference: get_chart_reference("${key}").`;
+      };
+      const more = moreBut(null);
+      // Asked for a type no example here shows ("candlestick", "waterfall"): say so,
+      // or name the longer example that shows it ("map sankey")
+      const asked = chartType.trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/^(a|an|the) /, "");
+      // the family's own words, also as "world maps" or "World Map chart"
+      const plain = singularOf(asked.replace(/ (charts?|diagrams?|graphs?)$/, ""), " ");
+      const family = [asked, plain].some(a => a === key || FAMILY_WORDS.has(a));
+      // A demo whose title is the whole request ("rotating globe" → "Rotating
+      // Globe") comes before a longer example that shares a word with it
+      const longerMatch = !named && moreExampleNamed(extra, chartType);
+      const titled = longerMatch && !family ? demoNamed(chartType, true, key) : null;
+      const wholeDemo = titled?.whole ? titled : null;
+      const longerNamed = wholeDemo ? null : longerMatch;
+      // else an amCharts demo named so ("stacked column" → "Stacked Column Chart").
+      // The demo or the longer example itself, or under ES modules a pointer to
+      // it: given the closest example and a pointer, a model started from the
+      // closest ("rotating globe with line series" got a flat US map)
+      const demo = wholeDemo || (!named && !family && !longerNamed ? demoNamed(chartType, headNamed, key) : null);
+      if (demo && format !== "esm") return { content: [{ type: "text", text: demoQuickStart(demo, more) }] };
+      if (longerNamed && format !== "esm" && examples.has(longerNamed.path)) {
+        // Matched on a word of the request ("globe with sankey"), not all of it
+        const lead = longerNamed.whole ? "" : `> The closest complete example to "${echo(chartType.trim())}": it may leave out part of what was asked. search_all(${JSON.stringify(echo(chartType.trim()))}) finds others.\n\n`;
+        return { content: [{ type: "text", text: demoQuickStart({ key: longerNamed.path, title: examples.get(longerNamed.path).title }, moreBut(longerNamed.path), lead) }] };
+      }
+      const below = `below is this reference's ${closest ? "closest" : "first"} example${format === "esm" ? " under ES module imports" : ""}`;
+      const unnamed = longerNamed
+        ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(longerNamed.path, longerNamed.title)}: get_example(path: "${longerNamed.path}"). It loads amCharts with script tags; ${below}.\n\n`
+        : demo
+        ? `> The complete example for "${echo(chartType.trim())}" is ${titleOf(demo.key, demo.title)}: get_example(path: "${demo.key}"). It loads amCharts with script tags; ${below}.\n\n`
+        : !named && !family
+          ? `> No example in this reference is named "${echo(chartType.trim())}"; this is ${closest ? "the closest" : "its first"}. How to make one: get_chart_reference("${key}") or search_all("${echo(chartType.trim())}").\n\n`
+          : "";
+      const title = `# Quick Start: ${example.heading.replace(/^Example\s*\d*:\s*/i, "")}\n*(source: skill/${key}.md, ${doc.title}: "${example.heading}")*\n\n${unnamed}`;
+      if (format === "esm") {
+        const esm = importSection ? extractImportBlock(importSection.body, "esm") : "";
+        const code = scriptOf(example.body);
+        if (esm && code) {
+          // Geodata the example uses beyond what the reference imports
+          const imported = new Set([...esm.matchAll(/import\s+(?:\*\s+as\s+)?(\w+)/g)].map(m => m[1]));
+          const geodata = [...new Set(code.match(/\bam5geodata_\w+/g) || [])].filter(n => !imported.has(n))
+            .map(n => `import ${n} from "@amcharts/amcharts5-geodata/${n.slice("am5geodata_".length).replace(/_/g, "/")}";`);
+          // The page's elements the code looks up: the chart's div, and e.g. a stock toolbar's
+          const ids = [...new Set([...example.body.matchAll(/<div id="([^"]+)"/g)].map(m => m[1]))];
+          const div = ids.length ? `\n\nThe code draws into ${ids.map(id => `\`<div id="${id}">\``).join(" and ")} on the page${ids.includes("chartdiv") ? `; the chart's div needs a height (e.g. \`style="height: 500px"\`)` : ""}.` : "";
+          const text = title + `## Imports (ES modules)\n${esm}\n` + (geodata.length ? "```js\n" + geodata.join("\n") + "\n```\n" : "") +
+            `\n## Code\n\`\`\`js\n${code}\n\`\`\`${div}${WHEN_ADAPTING}${more}${FRAMEWORK_NOTE}`;
+          return { content: [{ type: "text", text }] };
+        }
+      } else {
+        // Where the same files are for pages that block cdn.amcharts.com: the
+        // note with a whole address and the map files' package, as for demos
+        // (a short pointer alone had an assistant drop dist/ and guess the
+        // map file's place); else the reference's own pointer
+        const cdn = importSection ? extractImportBlock(importSection.body, "html") : "";
+        const pointer = cdn.split(/```[\s\S]*?```/).join("\n").split("\n").map(l => l.trim()).filter(Boolean).join("\n");
+        const npmNote = npmCdnNote(example.body) || (pointer ? `\n\n${pointer}` : "");
+        return { content: [{ type: "text", text: title + example.body.trim() + npmNote + WHEN_ADAPTING + more }] };
+      }
+    }
+
+    // A JSON config: where it goes, then the first complete config
+    if (key === "json") {
+      const where = doc.sections.find(s => /^Where a config goes/i.test(s.heading));
+      const complete = doc.sections.find(s => /^Complete configs/i.test(s.heading));
+      const first = complete && splitSubsections(complete.body).find(p => p.heading);
+      if (where && first) {
+        const text = `# Quick Start: ${doc.title}\n*(source: skill/json.md)*\n\n## ${where.heading}\n${where.body.trim()}\n\n## ${first.heading}\n${first.text}\n\n` +
+          `The rules a config follows, and more complete configs: get_chart_reference("json").`;
+        return { content: [{ type: "text", text }] };
+      }
+    }
+
+    // Find the setup/core pattern section — must NOT be the imports section
+    // (headings like "Required imports" otherwise win and the actual core
+    // setup pattern is never shown, making esm/html identical).
+    const setupSection = doc.sections.find(s =>
+      s !== importSection && /setup|core.*pattern|basic|quick.*start/i.test(s.heading)
+    );
+
+    if (!setupSection) {
+      // Fallback: return first few sections
+      const intro = doc.sections.slice(0, 4).map(s => `## ${s.heading}\n${s.body}`).join("\n\n");
+      return { content: [{ type: "text", text: intro + (format === "esm" ? FRAMEWORK_NOTE : "") }] };
+    }
+
+    let text = `# Quick Start: ${doc.title}\n\n`;
+    if (importSection && importSection !== setupSection) {
+      // Import sections contain both an "ES modules" and a "CDN / script tags"
+      // sub-block. Emit only the one matching the requested format so esm and
+      // html actually differ (instead of relabeling the same body).
+      const esm = extractImportBlock(importSection.body, "esm");
+      const cdn = extractImportBlock(importSection.body, "html");
+      if (format === "esm") {
+        text += `## Imports (ES modules)\n${esm || importSection.body}\n\n`;
+      } else {
+        text += `## Imports (CDN / script tags)\n${cdn || importSection.body}\n\n`;
+      }
+    }
+    text += `## ${setupSection.heading}\n${setupSection.body}`;
+    if (format === "esm") text += FRAMEWORK_NOTE;
+
+    return { content: [{ type: "text", text }] };
+  }
 
   // --- Tool: search_all ---
   registerTool(
