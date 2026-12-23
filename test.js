@@ -1392,6 +1392,28 @@ const tests = [
     label: "show_chart(tooltipHTML on columns, tooltipText on the series, no cursor) — no warning: both tooltips open",
   },
   {
+    send: { jsonrpc: "2.0", id: 291, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "XYChart", refs: [{ d: [{ c: "A", v: 1 }] }, { x: { type: "CategoryAxis", settings: { categoryField: "c", renderer: { type: "AxisRendererX" } }, properties: { data: "#d" } }, y: { type: "ValueAxis", settings: { renderer: { type: "AxisRendererY" } } } }], properties: { xAxes: ["#x"], yAxes: ["#y"], series: [
+      { type: "LineSeries", settings: { name: "Bullets", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d", bullets: [{ type: "Bullet", settings: { sprite: { type: "Circle", settings: { radius: 5, tooltipText: "{valueY}" } } } }] } },
+      { type: "ColumnSeries", settings: { name: "Bare", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d" } },
+      { type: "LineSeries", settings: { name: "Strokes", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d", strokes: { properties: { template: { settings: { tooltipText: "{valueY}" } } } } } },
+      { type: "LineSeries", settings: { name: "Fills", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d", fills: { properties: { template: { settings: { visible: true, tooltipText: "{valueY}" } } } } } },
+    ] } } } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const ok = !r.result?.isError &&
+        text.includes('the tooltip of the LineSeries "Bullets" never opens: add "cursor": {"type": "XYCursor"} to the chart\'s "settings".') &&
+        text.includes('the tooltip of the ColumnSeries "Bare" never opens: add "cursor": {"type": "XYCursor"} to the chart\'s "settings", or "tooltipText" to the settings of its columns\' template.') &&
+        !text.includes('"Strokes" never opens') && !text.includes('"Fills" never opens');
+      return ok ? "PASS" : `FAIL (${text.slice(0, 400)})`;
+    },
+    label: "show_chart(series tooltips, no cursor) — warns for bullets with tooltipText and a bare column series (with the columns advice), not for strokes or fills with tooltipText",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 292, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "streamlit llm pie chart" } } },
+    check: (r) => { const t = r.result?.content?.[0]?.text || ""; return t.startsWith("# amCharts 5 in Python: Streamlit") ? "PASS" : `FAIL (${t.slice(0, 160)})`; },
+    label: "get_quick_start('streamlit llm pie chart') — the Streamlit answer, without the AI Kit line",
+  },
+  {
     send: { jsonrpc: "2.0", id: 289, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "chatbot that makes pie charts" } } },
     check: (r) => { const t = r.result?.content?.[0]?.text || ""; return t.startsWith("If an AI assistant in the person's own product") && t.includes('get_quick_start("ai kit")') && /PieChart/.test(t) ? "PASS" : `FAIL (${t.slice(0, 160)})`; },
     label: "get_quick_start('chatbot that makes pie charts') — a pie chart, with a line pointing to the AI Kit",

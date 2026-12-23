@@ -207,7 +207,8 @@ for (const k of CHART_NAMES) if (!Object.hasOwn(CHART_TYPE_MAP, k)) throw new Er
 const kitWords = (asked) => String(asked ?? "").toLowerCase().replace(/[./@_\s-]+/g, " ").trim();
 const kitAsked = (asked) => { const w = kitWords(asked); return KIT_NAMES.test(w) || (AI_WORDS.test(w) && !CHART_REQUEST.test(w)); };
 // An assistant named in a request for a chart ("chatbot that makes pie
-// charts"): the chart, with a line that points to the AI Kit
+// charts"): the chart, with a line that points to the AI Kit. Not on a
+// framework's answer ("streamlit llm pie chart")
 const KIT_NOTE = `If an AI assistant in the person's own product is to make this chart for its users, get_quick_start("ai kit") explains how.\n\n`;
 const kitNoted = (asked) => { const w = kitWords(asked); return !kitAsked(asked) && AI_WORDS.test(w); };
 
@@ -905,7 +906,7 @@ export function registerTools(server, content) {
     async ({ chartType, format }) => {
       const answer = await quickStart(chartType, format);
       const [first, ...rest] = answer.content ?? [];
-      if (!kitNoted(chartType) || first?.type !== "text") return answer;
+      if (!kitNoted(chartType) || first?.type !== "text" || frameworkAnswer(chartType)) return answer;
       return { ...answer, content: [{ ...first, text: KIT_NOTE + first.text }, ...rest] };
     }
   );

@@ -672,7 +672,7 @@ export function checkConfig(config, index) {
   })(config);
 
   // An XY series' own tooltip opens only with a cursor, or over the series
-  // when it, or its columns or strokes template, has tooltipText or
+  // when it, or its columns, strokes or fills template, has tooltipText or
   // tooltipHTML. A bullet's tooltipText opens a plain tooltip with the
   // bullet's own text, not the series' one
   if (config.type === "XYChart" && !(isObject(config.settings) && config.settings.cursor != null)) {
@@ -692,7 +692,7 @@ export function checkConfig(config, index) {
           const t = isObject(p[part].properties) ? p[part].properties.template : undefined;
           return t !== undefined && (!isObject(t) || hasTip(t.settings));
         };
-        if (!hasTip(v.settings) && !templateTip("columns") && !templateTip("strokes")) {
+        if (!hasTip(v.settings) && !["columns", "strokes", "fills"].some(templateTip)) {
           const name = typeof v.settings.name === "string" ? ` ${q(v.settings.name, 40)}` : "";
           const columns = index.classes[v.type]?.properties?.columns?.kind === "listTemplate" ? `, or "tooltipText" to the settings of its columns' template` : "";
           say(warnings, "XYChart", `the tooltip of the ${v.type}${name} never opens: add "cursor": {"type": "XYCursor"} to the chart's "settings"${columns}.`);
