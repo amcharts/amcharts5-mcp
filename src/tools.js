@@ -189,11 +189,21 @@ const FRAMEWORK_NAMES = { "react": "React", "next-js": "Next.js", "vue": "Vue", 
 const PYTHON_WORDS = new Set(["streamlit", "python", "python3"]);
 
 // A request for an AI assistant in the user's own product that makes charts
-// ("ai kit", "chatbot", "plugins/ai") gets SKILL.md's AI Kit section, unless it
-// also names a chart type: "LLM token usage line chart" is a chart about AI
-const AI_KIT = /\b(ai ?kit|ai ?toolkit|ai assistants?|ai chat|ai agents?|ai tools?|chat ?bots?|llms?|livechart|am5plugins ai|plugins ai)\b/;
+// gets SKILL.md's AI Kit section. The kit's own names always do ("AI kit for a
+// map"); words for an assistant ("chatbot", "LLM") do unless the request is for
+// a chart: "LLM token usage line chart", "word cloud of chatbot topics"
+const KIT_NAMES = /\b(ai ?kit|ai ?toolkit|livechart|am5plugins ai|plugins ai)\b/;
+const AI_WORDS = /\b(ai assistants?|ai chat|ai agents?|ai tools?|chat ?bots?|llms?)\b/;
 const NOT_CHART_TYPES = new Set(["json", "json-config", "config", "serialized", "ui", "ui-elements", "button", "slider", "controls"]);
-const CHART_TYPE_WORDS = new RegExp(`\\b(${Object.keys(CHART_TYPE_MAP).filter((k) => !NOT_CHART_TYPES.has(k)).map((k) => k.replace(/-/g, " ?")).join("|")})s?\\b`);
+// Chart types that name a chart by themselves; the others ("line", "stock",
+// "country") count only before "chart", "graph"… or at the end of the request
+const CHART_NAMES = new Set(["pie", "donut", "funnel", "pyramid", "candlestick", "ohlc", "scatter", "connected-scatter", "waterfall", "histogram",
+  "calendar-heat-map", "calendar-heatmap", "stacked-bar", "stacked-column", "stacked-area", "choropleth", "bubble-map", "point-map",
+  "treemap", "sunburst", "force-directed", "org-chart", "sankey", "chord", "alluvial", "radar", "gauge", "radial-heat-map", "radial-heatmap",
+  "speedometer", "bollinger", "bollinger-bands", "serpentine", "gantt", "project-timeline", "wordcloud", "word-cloud", "tag-cloud", "venn"]);
+const asWords = (keys) => keys.map((k) => k.replace(/-/g, " ?")).join("|");
+const CHART_REQUEST = new RegExp(`\\b(?:(?:${asWords([...CHART_NAMES])})s?\\b|(?:${asWords(Object.keys(CHART_TYPE_MAP).filter((k) => !CHART_NAMES.has(k) && !NOT_CHART_TYPES.has(k)))})s?(?= (?:charts?|graphs?|diagrams?|plots?|maps?)\\b|$))`);
+for (const k of CHART_NAMES) if (!Object.hasOwn(CHART_TYPE_MAP, k)) throw new Error(`CHART_NAMES: "${k}" isn't a chart type`);
 
 // Mistakes agents made with a working example in hand (each checked in a
 // browser): said where they copy from, as many never read SKILL.md's rules
@@ -498,7 +508,7 @@ export function registerTools(server, content) {
   function frameworkAnswer(asked) {
     const w = String(asked ?? "").trim().toLowerCase().replace(/\./g, " ").replace(/[\s_-]+/g, " ").replace(/ (app|apps|component|components|chart|charts)$/, "").replace(/ v?\d+( \d+)*$/, "").trim();
     const kitAsked = String(asked ?? "").toLowerCase().replace(/[./@_\s-]+/g, " ").trim();
-    if (AI_KIT.test(kitAsked) && !CHART_TYPE_WORDS.test(kitAsked)) {
+    if (KIT_NAMES.test(kitAsked) || (AI_WORDS.test(kitAsked) && !CHART_REQUEST.test(kitAsked))) {
       const kit = docs.get("SKILL")?.sections.find(s => /^AI Kit\b/.test(s.heading));
       if (!kit) return null;
       return `# amCharts AI Kit\n\nFor "${echo(String(asked).trim())}": the AI Kit is for a product whose own AI assistant makes and changes charts for its users. ` +

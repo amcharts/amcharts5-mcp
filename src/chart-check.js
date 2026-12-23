@@ -671,6 +671,28 @@ export function checkConfig(config, index) {
     for (const item of Object.values(v)) gantts(item);
   })(config);
 
+  // An XY series' own tooltip opens only with a cursor, or over columns or
+  // bullets that have tooltipText: without either it never opens
+  if (config.type === "XYChart" && !(isObject(config.settings) && config.settings.cursor != null)) {
+    (function tips(v) {
+      spend();
+      if (Array.isArray(v)) return v.forEach(tips);
+      if (!isObject(v) || v.__parse === false) return;
+      const tip = isObject(v.settings) ? v.settings.tooltip : undefined;
+      if (typeof v.type === "string" && /Series$/.test(v.type) && index.classes[v.type]?.module === "xy" &&
+        isObject(tip) && isObject(tip.settings) && (tip.settings.labelText != null || tip.settings.labelHTML != null)) {
+        const p = isObject(v.properties) ? v.properties : {};
+        const template = isObject(p.columns) && isObject(p.columns.properties) && isObject(p.columns.properties.template) ? p.columns.properties.template : null;
+        const columnsText = template && isObject(template.settings) ? template.settings.tooltipText : undefined;
+        if (columnsText == null && p.bullets === undefined) {
+          const name = typeof v.settings.name === "string" ? ` ${q(v.settings.name, 40)}` : "";
+          say(warnings, "XYChart", `the tooltip of the ${v.type}${name} never opens: add "cursor": {"type": "XYCursor"} to the chart's "settings", or "tooltipText" to the template of its columns or bullets.`);
+        }
+      }
+      for (const item of Object.values(v)) tips(item);
+    })(config);
+  }
+
   const files = new Set();
   for (const p of packages) for (const f of PACKAGE_FILES[p] || []) files.add(f);
   return {

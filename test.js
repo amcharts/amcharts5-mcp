@@ -1358,6 +1358,29 @@ const tests = [
     label: "get_quick_start('@amcharts/amcharts5/plugins/ai') — the AI Kit",
   },
   {
+    send: { jsonrpc: "2.0", id: 284, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "AI kit for a map" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# amCharts AI Kit") ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 120)})`,
+    label: "get_quick_start('AI kit for a map') — the kit's own name wins over a chart word",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 285, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "AI assistant for a financial app" } } },
+    check: (r) => (r.result?.content?.[0]?.text || "").startsWith("# amCharts AI Kit") ? "PASS" : `FAIL (${(r.result?.content?.[0]?.text || "").slice(0, 120)})`,
+    label: "get_quick_start('AI assistant for a financial app') — the AI Kit, not a stock chart",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 286, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "word cloud of chatbot topics" } } },
+    check: (r) => { const t = r.result?.content?.[0]?.text || ""; return !t.startsWith("# amCharts AI Kit") && /WordCloud/.test(t) ? "PASS" : `FAIL (${t.slice(0, 120)})`; },
+    label: "get_quick_start('word cloud of chatbot topics') — a word cloud about chatbots, not the AI Kit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 287, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "XYChart", refs: [{ d: [{ c: "A", v: 1 }] }, { x: { type: "CategoryAxis", settings: { categoryField: "c", renderer: { type: "AxisRendererX" } }, properties: { data: "#d" } }, y: { type: "ValueAxis", settings: { renderer: { type: "AxisRendererY" } } } }], properties: { xAxes: ["#x"], yAxes: ["#y"], series: [{ type: "LineSeries", settings: { name: "Sales", xAxis: "#x", yAxis: "#y", valueYField: "v", categoryXField: "c", tooltip: { type: "Tooltip", settings: { labelText: "{valueY}" } } }, properties: { data: "#d" } }] } } } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !r.result?.isError && text.includes('the tooltip of the LineSeries "Sales" never opens') ? "PASS" : `FAIL (${text.slice(0, 300)})`;
+    },
+    label: "show_chart(line series tooltip, no cursor) — drawn, with a warning that the tooltip never opens",
+  },
+  {
     send: { jsonrpc: "2.0", id: 281, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "PieChart", root: { settings: { calculateSize: 1 } }, properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { enableDispose: false, data: [{ c: "A", v: 1 }] } }] } } } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
