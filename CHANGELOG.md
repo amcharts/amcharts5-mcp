@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **JSON configs from others** (`references/json.md`, cursorrules): `properties` configure only lists, templates and chart objects; `root.settings` can't set `tooltipContainerBounds`, `calculateSize` or `renderer`; `onWarning` receives the parser's warnings. A pie config without `percent.js` now fails with the parser's own message.
 - **`show_chart`'s check** warns when a config sets an object's own values (`events`, `enableDispose`, `uid`…) in `properties`, or a root setting the page decides, or `sanitizeHTML` as anything but `true`: the parser leaves these out.
+- **XY tooltips** (`references/xy.md`, `references/json.md`, cursorrules): a series' tooltip opens only with a cursor, or over columns or bullets that have `tooltipText`. `show_chart`'s check warns when one would never open.
 - **`show_chart`'s page** gets the parser's warnings through `onWarning`, so the assistant no longer reads the console's hint about `trusted: true`, which doesn't apply in the chat.
 
 ## [1.15.0] - 2026-12-22
