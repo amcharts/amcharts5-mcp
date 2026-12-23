@@ -1,7 +1,7 @@
 ---
 title: "getRootById"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Returns the `Root` whose container element has this `id`.

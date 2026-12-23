@@ -1,7 +1,7 @@
 ---
 title: "ease.out"
 type: "function"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Turns an easing around, so it starts fast and ends slowly. The easings here ease in (start slowly) unless wrapped in `out()` or `inOut()`.

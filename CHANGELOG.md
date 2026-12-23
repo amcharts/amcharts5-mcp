@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`check:chart-page` against an unreleased library:** `LIBRARY_BUILD=<folder>` serves the library's script files from a release build instead of the CDN.
 
 ### Changed
+- **amCharts 5.26.0.** The skill, the API reference, the JSON configs, `show_chart`'s page and the versioned CDN links the server gives are for amCharts 5.26.0, with react-native 5.0.12. The API reference has pages for the AI Kit (`LiveChart`, `checkConfig`, `getTools`…) and the JSON parser's `onWarning`.
 - **JSON configs from others** (`references/json.md`, cursorrules): `properties` configure only lists, templates and chart objects; `root.settings` can't set `tooltipContainerBounds`, `calculateSize` or `renderer`; `onWarning` receives the parser's warnings. A pie config without `percent.js` now fails with the parser's own message.
 - **`show_chart`'s check** warns when a config sets an object's own values (`events`, `enableDispose`, `uid`…) in `properties`, or a root setting the page decides, or `sanitizeHTML` as anything but `true`: the parser leaves these out.
 - **XY tooltips** (`references/xy.md`, `references/json.md`, cursorrules): a series' tooltip opens only with a cursor, or over the series when it, or its columns template, has `tooltipText`; a bullet's `tooltipText` shows the bullet's own text instead. `show_chart`'s check warns when a series tooltip would never open.

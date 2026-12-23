@@ -2,7 +2,7 @@
 title: "ArcDiagramNodes"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/arcdiagramnodes/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Holds the nodes of an `ArcDiagram` series.

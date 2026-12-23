@@ -2,7 +2,7 @@
 title: "DateAxis"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/dateaxis/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 An axis of dates and times, placing each data item at its time.

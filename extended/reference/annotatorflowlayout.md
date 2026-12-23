@@ -2,7 +2,7 @@
 title: "AnnotatorFlowLayout"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/annotatorflowlayout/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Places children in rows, starting a new row when one is full, or with `vertical`, in columns. Unlike `GridLayout`, children keep their own widths and margins.

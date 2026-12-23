@@ -2,7 +2,7 @@
 title: "GanttDateAxis"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/ganttdateaxis/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 A date axis of a `Gantt` chart. The Gantt has two, both above the plot area: `xAxis` with the larger time units and `xAxisMinor` below it.

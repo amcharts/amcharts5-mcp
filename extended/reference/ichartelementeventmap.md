@@ -2,7 +2,7 @@
 title: "IChartElementEventMap"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/ichartelementeventmap/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 The events of `<am5-chart>`.

@@ -2,7 +2,7 @@
 title: "DrawingSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/drawingseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Base class for the series that hold the drawings of a `StockChart`.

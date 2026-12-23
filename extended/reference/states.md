@@ -2,7 +2,7 @@
 title: "States"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/states/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 The `State` objects of an element, by name, such as `"hover"` or `"hidden"`.

@@ -2,7 +2,7 @@
 title: "ColorPickerButton"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/colorpickerbutton/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 A `Container` subclass.

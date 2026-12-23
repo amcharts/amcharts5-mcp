@@ -2,7 +2,7 @@
 title: "PolylineSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/polylineseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Draws a line through any number of points (a polyline).

@@ -2,7 +2,7 @@
 title: "SerialChart"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/serialchart/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 A base class for all series-based charts.

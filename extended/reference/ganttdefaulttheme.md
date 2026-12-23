@@ -2,7 +2,7 @@
 title: "GanttDefaultTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/ganttdefaulttheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Built-in theme rules: `Gantt` adds this theme to its default themes, so its rules apply to that element and everything inside it.

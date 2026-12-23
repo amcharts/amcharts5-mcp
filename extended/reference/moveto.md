@@ -2,7 +2,7 @@
 title: "MoveTo"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/moveto/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 An `Op` subclass.

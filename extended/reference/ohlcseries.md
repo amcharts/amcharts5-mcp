@@ -2,7 +2,7 @@
 title: "OHLCSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/ohlcseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 A series that shows open, high, low and close values as OHLC bars (`OHLC`).

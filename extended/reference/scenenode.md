@@ -2,7 +2,7 @@
 title: "SceneNode"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/scenenode/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 A renderer-neutral display object: state, place in the tree, transform and bounds. Backends paint it.

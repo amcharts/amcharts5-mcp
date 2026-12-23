@@ -1,7 +1,7 @@
 ---
 title: "ease"
 type: "namespace"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Helpers exported as `am5.ease`.

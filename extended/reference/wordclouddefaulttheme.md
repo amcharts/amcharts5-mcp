@@ -2,7 +2,7 @@
 title: "WordCloudDefaultTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/wordclouddefaulttheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Built-in theme rules: `WordCloud` adds this theme to its default themes, so its rules apply to that element and everything inside it.

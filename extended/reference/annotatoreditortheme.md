@@ -2,7 +2,7 @@
 title: "AnnotatorEditorTheme"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/annotatoreditortheme/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 The annotator's toolbar, grips and pop-ups.

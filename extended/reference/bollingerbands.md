@@ -2,7 +2,7 @@
 title: "BollingerBands"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/bollingerbands/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Bollinger Bands indicator: a moving average of `field` over `period`, with bands `standardDeviations` standard deviations above and below it. Drawn over the main series.

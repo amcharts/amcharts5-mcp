@@ -2,7 +2,7 @@
 title: "EndGroup"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/endgroup/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 An `Op` subclass.

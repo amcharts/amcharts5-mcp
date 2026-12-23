@@ -2,7 +2,7 @@
 title: "AnnotationCap"
 type: "type"
 source: "https://docs.amcharts.com/v5/reference/annotationcap/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 What a line has at its end.

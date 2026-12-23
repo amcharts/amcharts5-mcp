@@ -2,7 +2,7 @@
 title: "IAverageSeriesDataItem"
 type: "interface"
 source: "https://docs.amcharts.com/v5/reference/iaverageseriesdataitem/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 ## Inheritance

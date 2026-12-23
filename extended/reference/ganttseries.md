@@ -2,7 +2,7 @@
 title: "GanttSeries"
 type: "class"
 source: "https://docs.amcharts.com/v5/reference/ganttseries/"
-generatedFrom: "@amcharts/amcharts5@5.25.4"
+generatedFrom: "@amcharts/amcharts5@5.26.0"
 ---
 
 Series of a `Gantt` chart: draws the task bars, their progress and the links between tasks, and lets the user drag and resize them.
