@@ -109,12 +109,13 @@ const libraryVersion = JSON.parse(readFileSync(`${ROOT}/node_modules/@amcharts/a
 const servedFiles = ["extended", "amcharts5-skill/amcharts5-skill"].flatMap(dir =>
   readdirSync(`${ROOT}/${dir}`, { recursive: true }).filter(f => /\.(md|json)$/.test(String(f))).map(f => `${ROOT}/${dir}/${f}`));
 const servedTexts = [...servedFiles, `${ROOT}/amcharts5-skill/cursorrules`].map(file => ({ file: file.slice(ROOT.length + 1), text: readFileSync(file, "utf8") }));
-// cdnjs publishes a release later than npm, so its links in the docs copy may
-// name an older version until the docs move them; never a newer one
+// cdnjs publishes a release later than npm, so its links in the docs pages may
+// name an older version until the docs move them; never a newer one. Not in
+// examples or the API reference, which follow the pin
 const pinNumber = (v) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
 const stalePins = servedTexts.flatMap(({ file, text }) =>
   [...text.matchAll(/(@amcharts\/amcharts5@|ajax\/libs\/amcharts5\/|cdn\.amcharts\.com\/lib\/version\/)(\d+\.\d+\.\d+)/g)]
-    .filter(m => m[2] !== libraryVersion && !(m[1] === "ajax/libs/amcharts5/" && file.startsWith("extended/") && pinNumber(m[2]) < pinNumber(libraryVersion)))
+    .filter(m => m[2] !== libraryVersion && !(m[1] === "ajax/libs/amcharts5/" && file.startsWith("extended/") && !/^extended\/(examples|reference)[\\/]/.test(file) && pinNumber(m[2]) < pinNumber(libraryVersion)))
     .map(m => `${file}: ${m[2]}`));
 // SKILL.md names the pinned release once, in "Latest release covered here". Its "New in" list and
 // cursorrules' copy name the newest release that added settings: one list in each, the same release, not newer than the pin
