@@ -2,7 +2,7 @@
 title: "Positioning series bullets by data field"
 source: "https://docs.amcharts.com/embeds/v5/positioning-series-bullets-by-data-field/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 docsPages: ["concepts/common-elements/bullets"]
 ---
 
@@ -43,6 +43,11 @@ var chart = root.container.children.push(
   })
 );
 
+// Add cursor
+// https://docs.amcharts.com/v5/charts/xy-chart/cursor/
+var cursor = chart.set("cursor", am5xy.XYCursor.new(root, {}));
+cursor.lineY.set("visible", false);
+
 // Create axes
 // https://docs.amcharts.com/v5/charts/xy-chart/axes/
 var xAxis = chart.xAxes.push(
@@ -78,7 +83,7 @@ var series = chart.series.push(
     tooltip: am5.Tooltip.new(root, {
       pointerOrientation: "horizontal",
       labelText:
-        "open: {openValueY}\nlow: {lowValueY}\nhigh: {highValueY}\nclose: {valueY},\nmediana: {mediana}"
+        "open: {openValueY}\nlow: {lowValueY}\nhigh: {highValueY}\nclose: {valueY}"
     })
   })
 );

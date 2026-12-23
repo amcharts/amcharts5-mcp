@@ -2,7 +2,7 @@
 title: "Resizing exported chart"
 source: "https://docs.amcharts.com/embeds/v5/resizing-exported-chart/"
 category: "docs-demos"
-scraped: "2026-11-16"
+scraped: "2026-12-23"
 docsPages: ["concepts/exporting/exporting-images"]
 ---
 
@@ -42,6 +42,11 @@ var chart = root.container.children.push(
     layout: root.verticalLayout
   })
 );
+
+// Add cursor
+// https://docs.amcharts.com/v5/charts/xy-chart/cursor/
+var cursor = chart.set("cursor", am5xy.XYCursor.new(root, {}));
+cursor.lineY.set("visible", false);
 
 // Create axes
 // https://docs.amcharts.com/v5/charts/xy-chart/axes/

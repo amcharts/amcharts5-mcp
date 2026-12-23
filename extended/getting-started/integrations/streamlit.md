@@ -14,7 +14,7 @@ See them in the [live example](https://amcharts.streamlit.app/) ([its code](http
 pip install streamlit-amcharts
 ```
 
-It needs Python 3.10 or later and Streamlit 1.51 or later.
+It needs Python 3.10 or later and Streamlit 1.51 or later. This page describes version 0.1.3 or later: to update, run `pip install -U streamlit-amcharts`.
 
 ## World map
 
@@ -75,15 +75,19 @@ amchart({
 
 To use the app's own colors, write `"$primary"`, `"$secondary"`, `"$background"` or `"$text"` where the config takes a color, e.g. `"fill": "$primary"`.
 
+Dates in the data can be Python, pandas or NumPy dates. A date without a time zone shows as it is in your data, wherever the app is viewed from.
+
 ## Clicks
 
 All three functions return what was clicked last, or `None`:
 
-| Function      | Returns                                                                         |
-| ------------- | ------------------------------------------------------------------------------- |
-| `world_map()` | The country as your table writes it (one not in the table: its two-letter code) |
-| `sankey()`    | The node's name                                                                 |
-| `amchart()`   | The category of the column or slice, a map area's id (such as `"US-CA"`), the node's name, the word in a word cloud, or a date-axis column's date. Clicks on lines and bullets return `None` |
+| Function      | Returns                                                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `world_map()` | The country as your table writes it (one not in the table: its two-letter code)                                                                                |
+| `sankey()`    | The node's name                                                                                                                                                |
+| `amchart()`   | The category of a column or slice, a map area's id (`"US-CA"` on a map of US states), a node's name, a word in a word cloud, or a column's date on a date axis |
+
+A date without a time zone comes back as your data has it: `"2024-01-17"`, or `"2024-01-17T10:30:00"` with a time of day. Other dates come back in UTC, such as `"2024-01-17T00:00:00.000Z"`. Lines and bullets don't report clicks.
 
 A click runs the app again, with the new value:
 

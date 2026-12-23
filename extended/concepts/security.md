@@ -1,7 +1,7 @@
 ---
 title: "Security"
 source: "https://docs.amcharts.com/v5/concepts/security/"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 ---
 
 > How amCharts 5 handles security, how to use it safely, and how to get security updates.
@@ -27,6 +27,8 @@ Turn it off only if every piece of HTML in your charts comes from you, never fro
 ### Load data and configs from sources you trust
 
 Data values are shown as text, so they can't run code. But a [JSON config](https://docs.amcharts.com/v5/concepts/serializing/) can set any setting of the chart, including URLs it loads data from. Load configs only from sources you trust, and use the parser's [`trusted` option](https://docs.amcharts.com/v5/concepts/serializing/#trusted-configs) only for configs you wrote yourself.
+
+Configs written by an AI model are untrusted too: text the model reads can steer it. The [AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/#security)'s `LiveChart` loads pictures and links only from your own site unless you list others, and keeps a config's HTML inside the chart.
 
 ### Keep formula escaping on in exports
 
@@ -58,7 +60,7 @@ See "[Content Security Policy](https://docs.amcharts.com/v5/getting-started/root
 ### Pin the version you load
 
 * **npm:** your lockfile pins the version. Upgrade when you choose to.
-* **CDN:** `https://cdn.amcharts.com/lib/5/` always serves the latest version. For a fixed version, use `https://cdn.amcharts.com/lib/version/5.25.4/` (with the version you want). Versioned files never change.
+* **CDN:** `https://cdn.amcharts.com/lib/5/` always serves the latest version. For a fixed version, use `https://cdn.amcharts.com/lib/version/5.26.0/` (with the version you want). Versioned files never change.
 * **Subresource integrity:** to have the browser check each file, load amCharts from [cdnjs](https://cdnjs.com/libraries/amcharts5), which lists an `integrity` hash for each file.
 
 ## Security updates

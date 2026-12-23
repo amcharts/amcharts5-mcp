@@ -1,7 +1,7 @@
 ---
 title: "Radar axes"
 source: "https://docs.amcharts.com/v5/charts/radar-chart/radar-axes/"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 ---
 
 Radar chart reuses same axes types as XY chart. However it uses different axis renderers. While those are very similar to XY renderers in configuration, there some differences. This tutorial will address those.

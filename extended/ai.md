@@ -1,10 +1,12 @@
 ---
 title: "amCharts + AI"
 source: "https://docs.amcharts.com/v5/ai/"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 ---
 
 AI models know amCharts 5 well - but *how* you use them makes a big difference. This guide covers the key scenarios and how to get the most out of each one.
+
+Does your product have its own AI assistant that should draw charts for your users? Use the [amCharts AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/). This page is about AI that writes amCharts code for developers.
 
 > **Using Claude or ChatGPT?** Install the amCharts 5 plugin for [Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude) or [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt): our MCP server and a short skill that uses it, in one step.
 >
@@ -140,7 +142,7 @@ cdnjs URLs always need a version number. Any 5.x version works; the latest one i
 
 Since version 5.22.0, the npm packages work too, with maps of every detail:
 
-* The library on jsDelivr or unpkg: `https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/index.js`. See "[npm package](https://docs.amcharts.com/v5/getting-started/#npm-package)".
+* The library on jsDelivr or unpkg: `https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/index.js`. See "[npm package](https://docs.amcharts.com/v5/getting-started/#npm-package)".
 * Maps on jsDelivr or unpkg: `https://cdn.jsdelivr.net/npm/@amcharts/amcharts5-geodata@5.2.0/dist/worldHigh.js`. `worldLow.js` and `usaLow.js` are also in the library's `dist/geodata/`.
 
 ### Web search availability by platform
@@ -328,6 +330,8 @@ This guarantees the AI has the right information, regardless of its training dat
 
 If you're building tools or applications that use AI to generate amCharts code programmatically (via the Claude API, OpenAI API, or Gemini API), you can enable web search as a tool to get the same quality boost.
 
+For your product's own AI assistant to draw charts for your users, rather than write code, use the [amCharts AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/).
+
 ### Claude API
 
 ```js
@@ -452,5 +456,6 @@ Not all AI models produce equally good chart code. Based on our testing, here ar
 3. **The single biggest improvement** in any scenario is making sure the AI has access to the [amCharts 5 documentation](https://docs.amcharts.com/v5/), whether through MCP, web search, doc indexing, the skill, the [bundled docs](https://docs.amcharts.com/v5/ai/#docs-that-come-with-the-library), or pasting docs into the prompt.
 4. **Always specify amCharts 5** in your prompts to avoid confusion with older versions. An `AGENTS.md` with our rules file does this for every prompt.
 5. **For MCP-compatible tools** (Claude Code, Claude Desktop, Cursor, Windsurf, VS Code + Copilot, Codex CLI, Gemini CLI), add the [MCP server](https://docs.amcharts.com/v5/ai/mcp/) - it's the most comprehensive and context-efficient option available.
+6. **Your product's own AI assistant** can make and change charts for your users with the [amCharts AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/).
 
 Still unsure where to start? Open [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com), browse our [demo gallery](https://www.amcharts.com/demos/) where most demos include sample AI prompts you can copy, and see the results for yourself.

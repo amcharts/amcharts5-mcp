@@ -2,7 +2,7 @@
 title: "Selectively displaying bullets"
 source: "https://docs.amcharts.com/embeds/v5/selectively-displaying-bullets/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 docsPages: ["concepts/common-elements/bullets"]
 ---
 

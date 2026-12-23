@@ -2,7 +2,7 @@
 title: "Column series with label bullets"
 source: "https://docs.amcharts.com/embeds/v5/column-series-with-label-bullets/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 docsPages: ["charts/xy-chart/series","concepts/common-elements/bullets"]
 ---
 

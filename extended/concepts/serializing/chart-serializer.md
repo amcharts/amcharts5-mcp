@@ -1,10 +1,8 @@
 ---
 title: "Chart Serializer"
 source: "https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/"
-scraped: "2026-11-16"
+scraped: "2026-12-23"
 ---
-
-> Use ChartSerializer to serialize the whole chart objects into JSON which can be stored and parsed back into a functional object.
 
 Use ChartSerializer to serialize the whole chart objects into JSON which can be stored and [parsed back](https://docs.amcharts.com/v5/concepts/serializing/#parsing) into a functional object.
 
@@ -66,15 +64,15 @@ var json = serializer.serializeAll(chart)
 
 There is a number of settings, that serializer supports:
 
-| Setting              | Type                     | Default      | Comment                                                                                                                     |
-| -------------------- | ------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `removeEmptyObjects` | `boolean`                | `true`       | Remove the empty objects from the resulting JSON.                                                                           |
-| `maxDepth`           | `number`                 | `10`         | Maximum depth of recursion when traversing the target object.                                                               |
-| `includeStates`      | `boolean`                | `true`       | Include element and template states.                                                                                        |
-| `includeAdapters`    | `boolean`                | `true`       | Include adapters in the output.                                                                                             |
-| `includeRoot`        | `boolean`                | `false`      | Include settings and exportable properties from the related `Root` element. \* NOTE: This option will not include themes.\* |
-| `functionsAs`        | `"string" \| "function"` | `"function"` | Export functions as references or stringify them.                                                                           |
-| `resources`          | `object`                 |              | Geodata and locales to write by name, e.g. `{ am5geodata_worldLow }`. See "Maps and locales" below.                         |
+| Setting              | Type                     | Default      | Comment                                                                                                                                                                                                           |
+| -------------------- | ------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `removeEmptyObjects` | `boolean`                | `true`       | Remove the empty objects from the resulting JSON.                                                                                                                                                                 |
+| `maxDepth`           | `number`                 | `10`         | Maximum depth of recursion when traversing the target object.                                                                                                                                                     |
+| `includeStates`      | `boolean`                | `true`       | Include element and template states.                                                                                                                                                                              |
+| `includeAdapters`    | `boolean`                | `true`       | Include adapters in the output.                                                                                                                                                                                   |
+| `includeRoot`        | `boolean`                | `false`      | Include settings and exportable properties from the related `Root` element, except `renderer`, `tooltipContainerBounds` and `calculateSize`, which the page sets. \* NOTE: This option will not include themes.\* |
+| `functionsAs`        | `"string" \| "function"` | `"function"` | Export functions as references or stringify them.                                                                                                                                                                 |
+| `resources`          | `object`                 |              | Geodata and locales to write by name, e.g. `{ am5geodata_worldLow }`. See "Maps and locales" below.                                                                                                               |
 
 The below instructs serializer to also include the `Root` object's settings, and to output functions as strings:
 

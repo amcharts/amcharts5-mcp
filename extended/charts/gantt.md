@@ -1,10 +1,8 @@
 ---
 title: "Gantt Chart"
 source: "https://docs.amcharts.com/v5/charts/gantt/"
-scraped: "2026-12-07"
+scraped: "2026-12-23"
 ---
-
-> A Gantt chart is a project management tool that visually represents a project's schedule. It uses horizontal bars to show the timeline, dependencies, and progress of tasks, making it easy to track and manage projects from start to finish.
 
 A [Gantt chart](https://en.wikipedia.org/wiki/Gantt_chart) is a project management tool that visually represents a project's schedule. It uses horizontal bars to show the timeline, dependencies, and progress of tasks, making it easy to track and manage projects from start to finish.
 
@@ -24,12 +22,15 @@ import am5plugins_colorPicker from "@amcharts/amcharts5/plugins/colorPicker";
 For vanilla JavaScript applications and web pages, you can use "script" version:
 
 ```html
-<script src="https://cdn.amcharts.com/lib/5/index.js"></script><script src="https://cdn.amcharts.com/lib/5/xy.js"></script><script src="https://cdn.amcharts.com/lib/5/gantt.js"></script><script src="https://cdn.amcharts.com/lib/5/plugins/colorPicker.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/plugins/colorPicker.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/gantt.js"></script>
 ```
 
 > **More info:** For more information on installing amCharts 5 as well as loading modules refer to our "[Getting started](https://docs.amcharts.com/v5/getting-started/)" tutorial.
 
-> **Important:** Gantt chart uses a Color Picker, which is an external plugin, hence the need to include it.
+> **Important:** Gantt chart uses a Color Picker, which is an external plugin, hence the need to include it. Load `plugins/colorPicker.js` before `gantt.js`.
 
 ## Instantiating the chart
 

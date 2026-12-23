@@ -1,7 +1,7 @@
 ---
 title: "Serializing / JSON config"
 source: "https://docs.amcharts.com/v5/concepts/serializing/"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 ---
 
 amCharts 5 charts or individual objects can be serialized into and parsed back from simple JavaScript objects or JSON-compatible strings. This tutorial explains how those features can be used.
@@ -335,6 +335,9 @@ Let's add X and Y axes, as well as data to the `refs` section, so that we can fi
     panY: false,
     wheelX: "panX",
     wheelY: "zoomX",
+    cursor: {
+      type: "XYCursor"
+    },
     scrollbarX: {
       type: "Scrollbar",
       settings: {
@@ -361,7 +364,7 @@ Let's add X and Y axes, as well as data to the `refs` section, so that we can fi
           tooltip: {
             type: "Tooltip",
             settings: {
-              labelText: "{valueX}: {valueY}"
+              labelText: "{valueX.formatDate()}: {valueY}"
             }
           },
         },
@@ -507,6 +510,8 @@ A top-level `root` section applies settings and properties to the chart's `Root`
   // ...
 }
 ```
+
+A config that isn't [trusted](https://docs.amcharts.com/v5/concepts/serializing/#trusted-configs) can't set `tooltipContainerBounds`, `calculateSize` or `renderer` in its `root` section, and can't turn off HTML sanitation.
 
 ### Opening animation
 
@@ -917,12 +922,13 @@ parser.parse(config, {
 
 ### Trusted configs
 
-By default, the parser limits what a config can do:
+By default, the parser treats a config as data, so one from users, other sites or an AI model can't run script:
 
 * References and `properties` reach only chart objects and plain data.
-* The `root` section sets only the properties that [ChartSerializer](https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/) writes, and can't turn off [HTML sanitation](https://docs.amcharts.com/v5/getting-started/root-element/#html-sanitation).
+* `properties` configure only an object's lists, templates and chart objects. Anything else in `properties`, such as `events`, `adapters`, `states`, `enableDispose`, `classNames`, methods, or data the page passed in (geodata), is skipped. A list of chart objects, such as `series`, is added to, not replaced, and takes only chart objects.
+* The `root` section sets only the properties that [ChartSerializer](https://docs.amcharts.com/v5/concepts/serializing/chart-serializer/) writes. It can't set `tooltipContainerBounds`, `calculateSize` or `renderer`, which the page decides, and can't turn off [HTML sanitation](https://docs.amcharts.com/v5/getting-started/root-element/#html-sanitation).
 
-Anything refused is named in a browser console warning.
+Anything skipped is named in a [warning](https://docs.amcharts.com/v5/concepts/serializing/#warnings).
 
 To lift these limits, set `trusted: true` in parse options:
 
@@ -944,9 +950,41 @@ parser.parse(config, {
 });
 ```
 
-> **Important:** Use `trusted` only for configs you wrote yourself, never for ones that come from users or other sites.
+> **Important:** Use `trusted` only for configs you wrote yourself, never for ones that come from users, other sites or an AI model.
 
-> **Note:** `trusted` is available since version 5.22.0.
+> **Note:** `trusted` is available since version 5.22.0. The limits on `properties`, and on `tooltipContainerBounds`, `calculateSize` and `renderer` in the `root` section, apply since version 5.26.0.
+
+### Warnings
+
+The parser names what it skips, and refs whose path comes out empty (such as `"#s.nothing"`), in a browser console warning. A ref to a name the config doesn't define fails the parse instead. To handle the warnings yourself, for example to show them or pass them to an AI model, set `onWarning`:
+
+TypeScript:
+
+```ts
+const warnings: string[] = [];
+parser.parse(config, {
+  parent: root.container,
+  onWarning: (message) => {
+    warnings.push(message);
+  }
+});
+```
+
+JavaScript:
+
+```js
+var warnings = [];
+parser.parse(config, {
+  parent: root.container,
+  onWarning: function(message) {
+    warnings.push(message);
+  }
+});
+```
+
+Refs in bullets are resolved as the bullets are made, so `onWarning` may be called after `parse()` has finished.
+
+> **Note:** `onWarning` is available since version 5.26.0.
 
 ### Post-parse handler
 

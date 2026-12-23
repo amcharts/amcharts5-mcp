@@ -1,7 +1,7 @@
 ---
 title: "Bullets"
 source: "https://docs.amcharts.com/v5/concepts/common-elements/bullets/"
-scraped: "2026-12-15"
+scraped: "2026-12-23"
 ---
 
 This tutorial will look into all aspects of using bullets on series.

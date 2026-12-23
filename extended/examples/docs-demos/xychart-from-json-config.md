@@ -2,7 +2,7 @@
 title: "XYChart from JSON config"
 source: "https://docs.amcharts.com/embeds/v5/xychart-from-json-config/"
 category: "docs-demos"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 docsPages: ["concepts/serializing"]
 ---
 

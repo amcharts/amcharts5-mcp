@@ -2,7 +2,7 @@
 title: "LineSeries stroke/fill settings via JSON config"
 source: "https://docs.amcharts.com/embeds/v5/lineseries-strokefill-settings-via-json-config/"
 category: "docs-demos"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 docsPages: ["concepts/serializing"]
 ---
 

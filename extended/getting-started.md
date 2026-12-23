@@ -1,7 +1,7 @@
 ---
 title: "Getting started"
 source: "https://docs.amcharts.com/v5/getting-started/"
-scraped: "2026-12-21"
+scraped: "2026-12-23"
 ---
 
 During the course of this tutorial we'll get acquainted with the general concepts behind amCharts 5, terminology used, and other things to get you started.
@@ -73,17 +73,17 @@ Since version 5.22.0, the npm package `@amcharts/amcharts5` has the same files i
 * A sandbox or online code editor allows npm CDNs but not ours. AI chat sandboxes such as Claude artifacts also allow cdnjs, but it has only low-detail maps; jsDelivr and unpkg have every map.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/index.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/xy.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/themes/Animated.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/themes/ResponsiveMax.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/xy.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/themes/Animated.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/themes/ResponsiveMax.js"></script>
 ```
 
 | Source         | URL prefix                                                      |
 | -------------- | --------------------------------------------------------------- |
 | `node_modules` | `/node_modules/@amcharts/amcharts5/dist/`                       |
-| jsDelivr       | `https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.25.4/dist/` |
-| unpkg          | `https://unpkg.com/@amcharts/amcharts5@5.25.4/dist/`            |
+| jsDelivr       | `https://cdn.jsdelivr.net/npm/@amcharts/amcharts5@5.26.0/dist/` |
+| unpkg          | `https://unpkg.com/@amcharts/amcharts5@5.26.0/dist/`            |
 
 * Pin the version and load every file from the same one.
 * Use plain `<script>` tags, not `type="module"`. The exporting plugin's PDF, Excel and annotation code loads on first use from the `deps/` folder next to `index.js`, wherever that is served from.
@@ -102,7 +102,7 @@ Besides the library itself, both the npm package and the ZIP download include:
 * **Examples** - ready-made charts of every type, with comments explaining most settings. In the ZIP download, open `examples/index.html` for a gallery that shows each chart above its source code, drawn on canvas or as SVG. In the npm package, they come as plain source files (`examples/<name>/index.ts`).
 * **Docs for AI coding agents** - an `AGENTS.md` file and a `docs/` folder with a reference for every chart type. Tools like Claude Code, Cursor, or Copilot can read them, so they work from docs that match the version you installed.
 
-> **More info:** For more on using AI to build charts, see "[amCharts + AI](https://docs.amcharts.com/v5/ai/)". In Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) adds our MCP server and a short skill that uses it.
+> **More info:** For more on using AI to build charts, see "[amCharts + AI](https://docs.amcharts.com/v5/ai/)". In Claude and ChatGPT, the amCharts 5 plugin ([Claude](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-claude), [ChatGPT](https://docs.amcharts.com/v5/ai/#the-amcharts-5-plugin-for-chatgpt)) adds our MCP server and a short skill that uses it. For an AI assistant in your own product, see the [amCharts AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/).
 
 ## Modules
 

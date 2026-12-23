@@ -2,7 +2,7 @@
 title: "Radar chart axis labels"
 source: "https://docs.amcharts.com/embeds/v5/radar-chart-axis-labels-2/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 docsPages: ["charts/radar-chart/radar-axes"]
 ---
 
@@ -174,7 +174,7 @@ function createSeries(name, field, xAxis) {
     })
   );
 
-  series.get("tooltip").label.set("text", "[bold]{name}[/]\n{valueX.formatDate()}: {valueY}");
+  series.columns.template.set("tooltipText", "[bold]{name}[/]\n{valueX.formatDate()}: {valueY}");
   series.data.setAll(data);
 }
 

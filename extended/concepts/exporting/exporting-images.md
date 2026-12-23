@@ -1,10 +1,8 @@
 ---
 title: "Exporting to image formats"
 source: "https://docs.amcharts.com/v5/concepts/exporting/exporting-images/"
-scraped: "2026-11-16"
+scraped: "2026-12-23"
 ---
-
-> This tutorial looks at configuration options for chart snapshot export with Exporting plugin.
 
 This tutorial looks at configuration options for chart snapshot export with [Exporting](https://docs.amcharts.com/v5/concepts/exporting/) plugin.
 

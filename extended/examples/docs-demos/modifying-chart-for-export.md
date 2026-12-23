@@ -2,7 +2,7 @@
 title: "Modifying chart for export"
 source: "https://docs.amcharts.com/embeds/v5/modifying-chart-for-export/"
 category: "docs-demos"
-scraped: "2026-11-16"
+scraped: "2026-12-23"
 docsPages: ["concepts/exporting/exporting-images"]
 ---
 

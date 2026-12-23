@@ -2,7 +2,7 @@
 title: "Line series with bullets"
 source: "https://docs.amcharts.com/embeds/v5/line-series-with-bullets/"
 category: "docs-demos"
-scraped: "2026-11-25"
+scraped: "2026-12-23"
 docsPages: ["charts/xy-chart/series","concepts/common-elements/bullets"]
 ---
 

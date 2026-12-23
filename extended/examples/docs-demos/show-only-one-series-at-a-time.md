@@ -2,7 +2,7 @@
 title: "Show only one series at a time"
 source: "https://docs.amcharts.com/embeds/v5/show-only-one-series-at-a-time/"
 category: "docs-demos"
-scraped: "2026-12-14"
+scraped: "2026-12-23"
 docsPages: ["tutorials/show-only-one-series-at-a-time"]
 ---
 
@@ -88,6 +88,11 @@ var chart = root.container.children.push(
 );
 
 var easing = am5.ease.linear;
+
+// Add cursor
+// https://docs.amcharts.com/v5/charts/xy-chart/cursor/
+var cursor = chart.set("cursor", am5xy.XYCursor.new(root, {}));
+cursor.lineY.set("visible", false);
 
 // Create axes
 // https://docs.amcharts.com/v5/charts/xy-chart/axes/
