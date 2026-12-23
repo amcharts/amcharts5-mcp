@@ -1,7 +1,7 @@
 ---
 title: "Integrations"
 source: "https://docs.amcharts.com/v5/getting-started/integrations/"
-scraped: "2026-12-14"
+scraped: "2026-12-23"
 ---
 
 Packages and tutorials for using amCharts 5 with frameworks.
@@ -23,6 +23,10 @@ Each package's README has the full API, and its [folder on GitHub](https://githu
 > **Note:** With a commercial license, call `am5.addLicense()` once when the app starts, before any chart is made. In React Native, use the `licenses` prop.
 > 
 > Without one, charts show the amCharts logo. You can choose its corner: see "[Logo position](https://docs.amcharts.com/v5/getting-started/root-element/#logo-position)".
+
+## Streamlit
+
+Our Python package [`streamlit-amcharts`](https://pypi.org/project/streamlit-amcharts/) draws world maps and Sankey diagrams from a table, and any other chart from a JSON config, in Streamlit apps. See "[Using amCharts 5 with Streamlit](https://docs.amcharts.com/v5/getting-started/integrations/streamlit/)".
 
 ## Figma
 

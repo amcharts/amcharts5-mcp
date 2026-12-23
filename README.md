@@ -8,6 +8,8 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that g
 
 Works with **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code + GitHub Copilot**, and any other MCP-compatible AI tool.
 
+Building an AI assistant into your own product? That is the [amCharts AI Kit](https://docs.amcharts.com/v5/ai/ai-kit/), part of the library, not this server. The MCP server and the plugins help AI write amCharts code. The AI Kit lets your product's own assistant draw charts for your users.
+
 ## Why?
 
 Instead of loading the entire amCharts reference into the AI's context window, the MCP server lets the AI **query exactly what it needs** — a specific chart type reference, a code example, or an API lookup. This means better answers with less context waste.

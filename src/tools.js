@@ -73,6 +73,7 @@ export const SERVER_INSTRUCTIONS = `amCharts 5 docs, examples and API reference.
 
 Before writing amCharts 5 code, look it up here: the API differs from amCharts 4 and may be newer than what you remember.
 - A chart: get_quick_start with the chart type ("gauge", "stacked column", "map") returns a working example. With a framework ("react", "vue", "streamlit") it returns how to use amCharts there.
+- An AI assistant in the person's own product that makes charts for its users: get_quick_start("ai kit").
 - A feature or setting: search_all, then get_section or get_api_reference. get_doc("tutorials") lists how-tos.
 - A demo's full code: get_example.
 - A chart of the person's own data, shown in the chat when they want to see it rather than code: show_chart, with an amCharts JSON config (start from list_examples("json-configs")).
@@ -186,6 +187,13 @@ const FRAMEWORK_NAMES = { "react": "React", "next-js": "Next.js", "vue": "Vue", 
 // A request with one of these words ("streamlit sankey", "python3") gets
 // SKILL.md's Streamlit section: amCharts' Python package
 const PYTHON_WORDS = new Set(["streamlit", "python", "python3"]);
+
+// A request for an AI assistant in the user's own product that makes charts
+// ("ai kit", "chatbot", "plugins/ai") gets SKILL.md's AI Kit section, unless it
+// also names a chart type: "LLM token usage line chart" is a chart about AI
+const AI_KIT = /\b(ai ?kit|ai ?toolkit|ai assistants?|ai chat|ai agents?|ai tools?|chat ?bots?|llms?|livechart|am5plugins ai|plugins ai)\b/;
+const NOT_CHART_TYPES = new Set(["json", "json-config", "config", "serialized", "ui", "ui-elements", "button", "slider", "controls"]);
+const CHART_TYPE_WORDS = new RegExp(`\\b(${Object.keys(CHART_TYPE_MAP).filter((k) => !NOT_CHART_TYPES.has(k)).map((k) => k.replace(/-/g, " ?")).join("|")})s?\\b`);
 
 // Mistakes agents made with a working example in hand (each checked in a
 // browser): said where they copy from, as many never read SKILL.md's rules
@@ -489,6 +497,14 @@ export function registerTools(server, content) {
   // "streamlit" or "python" in it gets its Streamlit section. Null for anything else.
   function frameworkAnswer(asked) {
     const w = String(asked ?? "").trim().toLowerCase().replace(/\./g, " ").replace(/[\s_-]+/g, " ").replace(/ (app|apps|component|components|chart|charts)$/, "").replace(/ v?\d+( \d+)*$/, "").trim();
+    const kitAsked = String(asked ?? "").toLowerCase().replace(/[./@_\s-]+/g, " ").trim();
+    if (AI_KIT.test(kitAsked) && !CHART_TYPE_WORDS.test(kitAsked)) {
+      const kit = docs.get("SKILL")?.sections.find(s => /^AI Kit\b/.test(s.heading));
+      if (!kit) return null;
+      return `# amCharts AI Kit\n\nFor "${echo(String(asked).trim())}": the AI Kit is for a product whose own AI assistant makes and changes charts for its users. ` +
+        `Its model writes JSON configs: get_chart_reference("json") explains the format, and list_examples("json-configs") lists examples. ` +
+        `To write a chart into the project's own code instead, call get_quick_start with the chart type.\n\n## ${kit.heading}\n\n${kit.body.trim()}`;
+    }
     if (w.split(/[^a-z0-9]+/).some(word => PYTHON_WORDS.has(word))) {
       const streamlit = docs.get("SKILL")?.sections.find(s => /^Streamlit\b/.test(s.heading));
       if (!streamlit) return null;
@@ -864,7 +880,7 @@ export function registerTools(server, content) {
     "get_quick_start",
     {
       title: "Get quick-start template",
-      description: "Get a working example to start from for a chart type: the reference's example, or the amCharts demo of that name. For a longer request it gives the closest example and says so. For a framework ('react', 'vue', 'angular', 'svelte', 'streamlit') it gives how to use amCharts there.",
+      description: "Get a working example to start from for a chart type: the reference's example, or the amCharts demo of that name. For a longer request it gives the closest example and says so. For a framework ('react', 'vue', 'angular', 'svelte', 'streamlit') it gives how to use amCharts there; for 'ai kit', how a product's own AI assistant can make charts.",
       inputSchema: {
         chartType: z.string().describe("Chart type, e.g. 'pie', 'line', 'stacked column', 'map', 'sankey', 'treemap', or a framework, e.g. 'react'"),
         format: z.enum(["html", "esm"]).optional().default("html").describe("Output format: 'html' for script tags (cdn.amcharts.com, with the npm-CDN equivalent on jsDelivr/unpkg for pages that may load only from npm CDNs), 'esm' for ES module imports"),

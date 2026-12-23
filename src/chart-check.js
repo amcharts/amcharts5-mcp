@@ -18,6 +18,11 @@ const VALUE_TYPES = new Set(["Color", "Percent", "Template", "GeoRectangle", "Ge
 const AT_REFS = new Set(["root", "colors", "series", "axis", "self"]);
 // What "root" may set in "properties" (the parser refuses the rest)
 const ROOT_PROPERTIES = ["locale", "utc", "fps", "tabindex", "numberFormatter", "dateFormatter", "durationFormatter", "interfaceColors"];
+// Root settings the page decides: the parser leaves them out of a config
+const PAGE_ROOT_SETTINGS = ["tooltipContainerBounds", "calculateSize", "renderer"];
+// What every chart object holds that isn't a list, template or chart object,
+// so the parser never sets it from "properties"
+const OWN_VALUES = new Set(["events", "states", "adapters", "root", "uid", "enableDispose", "inited", "dataItems", "mainDataItems", "minorDataItems", "series", "isOpen", "allColumnsData"]);
 // A package's files, in the order they load after index.js and plugins/json.js
 const PACKAGE_FILES = {
   xy: ["xy.js"],
@@ -506,9 +511,13 @@ export function checkConfig(config, index) {
       spend();
       const at = `${path}.${key}`;
       const part = own(cls?.properties, key) ? cls.properties[key] : undefined;
+      if (part?.kind === "value" && OWN_VALUES.has(key)) {
+        say(warnings, path, `${q(key)} isn't set from "properties": a config configures only an object's lists, templates and chart objects, not its methods, events or own values.`);
+        continue;
+      }
       if (cls && !part && !hasSetting(cls, key)) {
         const hint = warnings.length < 40 ? closest(key, Object.keys(cls.properties)) : null;
-        say(warnings, path, `${q(key)} isn't a part of ${name}; the parser leaves it out.${hint ? ` Did you mean "${hint}"?` : ""}`);
+        say(warnings, path, `${q(key)} isn't a part of ${name}, so it does nothing.${hint ? ` Did you mean "${hint}"?` : ""}`);
       }
       // A setting named here works only as a block that configures the object
       // the setting already holds (an axis's renderer), or as an axis's
@@ -587,6 +596,10 @@ export function checkConfig(config, index) {
   else if (isObject(config.root)) {
     const r = config.root;
     for (const k of Object.keys(r)) if (k !== "settings" && k !== "properties") say(warnings, "root", `${q(k)} isn't read: "root" takes "settings" and "properties".`);
+    if (isObject(r.settings)) {
+      for (const k of PAGE_ROOT_SETTINGS) if (own(r.settings, k)) say(warnings, "root.settings", `${q(k)} isn't set: the page decides it, so the parser leaves it out of a config.`);
+      if (own(r.settings, "sanitizeHTML") && r.settings.sanitizeHTML !== true) say(warnings, "root.settings", `"sanitizeHTML" is set only as true: a config can't turn HTML sanitizing off.`);
+    }
     if (r.settings !== undefined) settings(r.settings, "root.settings", null, null, ROOT);
     if (isObject(r.properties)) {
       for (const [k, v] of Object.entries(r.properties)) {

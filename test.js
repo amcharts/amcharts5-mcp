@@ -1323,6 +1323,48 @@ const tests = [
     },
     label: "get_quick_start('react') — the React package and pattern, not 'No reference found'",
   },
+  // The AI Kit: an AI assistant in the user's own product
+  {
+    send: { jsonrpc: "2.0", id: 279, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "AI chatbot that makes charts" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      const missing = ["checkConfig(config)", "LiveChart.new(root", "getTools(format)", "plugins/ai-server.mjs", "sends nothing to amCharts", 'get_chart_reference("json")', "examples/ai-chat"].filter(s => !text.includes(s));
+      return text.startsWith("# amCharts AI Kit") && !missing.length ? "PASS" : `FAIL (missing ${missing.join(", ")}: ${text.slice(0, 120)})`;
+    },
+    label: "get_quick_start('AI chatbot that makes charts') — the AI Kit section, with the JSON reference",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 280, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "line" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !text.startsWith("# amCharts AI Kit") && /LineSeries/.test(text) ? "PASS" : `FAIL (${text.slice(0, 120)})`;
+    },
+    label: "get_quick_start('line') — a line chart, not the AI Kit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 282, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "LLM token usage line chart" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !text.startsWith("# amCharts AI Kit") && /LineSeries/.test(text) ? "PASS" : `FAIL (${text.slice(0, 120)})`;
+    },
+    label: "get_quick_start('LLM token usage line chart') — a line chart about AI, not the AI Kit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 283, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "@amcharts/amcharts5/plugins/ai" } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return text.startsWith("# amCharts AI Kit") ? "PASS" : `FAIL (${text.slice(0, 120)})`;
+    },
+    label: "get_quick_start('@amcharts/amcharts5/plugins/ai') — the AI Kit",
+  },
+  {
+    send: { jsonrpc: "2.0", id: 281, method: "tools/call", params: { name: "show_chart", arguments: { config: { type: "PieChart", root: { settings: { calculateSize: 1 } }, properties: { series: [{ type: "PieSeries", settings: { valueField: "v", categoryField: "c" }, properties: { enableDispose: false, data: [{ c: "A", v: 1 }] } }] } } } } },
+    check: (r) => {
+      const text = r.result?.content?.[0]?.text || "";
+      return !r.result?.isError && text.includes('"enableDispose" isn\'t set from "properties"') && text.includes('"calculateSize" isn\'t set: the page decides it') ? "PASS" : `FAIL (${text.slice(0, 300)})`;
+    },
+    label: "show_chart(own value in properties, a page root setting) — drawn, with warnings that the parser leaves them out",
+  },
   // Streamlit and Python: amCharts' Python package
   {
     send: { jsonrpc: "2.0", id: 271, method: "tools/call", params: { name: "get_quick_start", arguments: { chartType: "Streamlit app" } } },
@@ -1369,10 +1411,11 @@ const tests = [
     send: { jsonrpc: "2.0", id: 273, method: "tools/call", params: { name: "search_all", arguments: { query: "streamlit" } } },
     check: (r) => {
       const text = r.result?.content?.[0]?.text || "";
-      const first = text.split("\n## ")[1] || "";
-      return first.startsWith("[skill] amCharts 5 → Streamlit (Python)") ? "PASS" : `FAIL (${first.slice(0, 120)})`;
+      const top = text.split("\n## ").slice(1, 4);
+      const has = (t) => top.some((h) => h.startsWith(t));
+      return has("[docs] Using amCharts 5 with Streamlit") && has("[skill] amCharts 5 → Streamlit (Python)") ? "PASS" : `FAIL (${top.map((h) => h.split("\n")[0]).join(" | ")})`;
     },
-    label: "search_all('streamlit') — the skill's Streamlit section first",
+    label: "search_all('streamlit') — the Streamlit docs page and the skill's Streamlit section in the top three",
   },
   // get_section takes a chart type as get_chart_reference does
   {

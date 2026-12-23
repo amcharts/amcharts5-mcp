@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
+## [1.16.0] - Unreleased
+
+### Added
+- **amCharts 5.26.0.** The skill covers its AI Kit, for products whose own AI assistant makes and changes charts: a section "AI Kit (an AI assistant in your product)" and a row in "Which reference to read". `get_quick_start("ai kit")` (also "AI assistant", "chatbot", "LLM") returns it, and the server instructions point there.
+- **Docs:** the new "Using amCharts 5 with Streamlit" page, and the Integrations page's Streamlit section. Our copy's click table is corrected for `amchart()` (reported to the docs team).
+- **`check:chart-page` against an unreleased library:** `LIBRARY_BUILD=<folder>` serves the library's script files from a release build instead of the CDN.
+
+### Changed
+- **JSON configs from others** (`references/json.md`, cursorrules): `properties` configure only lists, templates and chart objects; `root.settings` can't set `tooltipContainerBounds`, `calculateSize` or `renderer`; `onWarning` receives the parser's warnings. A pie config without `percent.js` now fails with the parser's own message.
+- **`show_chart`'s check** warns when a config sets an object's own values (`events`, `enableDispose`, `uid`…) in `properties`, or a root setting the page decides, or `sanitizeHTML` as anything but `true`: the parser leaves these out.
+- **`show_chart`'s page** gets the parser's warnings through `onWarning`, so the assistant no longer reads the console's hint about `trusted: true`, which doesn't apply in the chat.
+
 ## [1.15.0] - 2026-12-22
 
 ### Added

@@ -5,6 +5,9 @@
 // page's declared domains, the handshake, then the tool input and result.
 //   npm run check:chart-page            (or: node scripts/check-chart-page.mjs [outDir] [--all])
 //   --all also draws every JSON config we ship; ONLY=<regex> runs the matching page cases.
+//   LIBRARY_BUILD=<folder> serves the pinned version's library files from a
+//   release build's script files (e.g. amcharts-d3/public/dist/script) instead
+//   of the CDN, to check an unreleased library. Geodata still loads from the CDN.
 // Checks: the chart draws, the folded values open and the Chart Maker link
 // works, nothing loads from anywhere but cdn.amcharts.com, nothing navigates
 // the frame, and no injected script runs. The CSP here is this check's own copy
@@ -12,7 +15,7 @@
 // Needs Chromium for Playwright once: npx playwright install chromium
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, statSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -23,6 +26,8 @@ const out = args[0] || mkdtempSync(join(tmpdir(), "amcharts5-chart-page-"));
 mkdirSync(out, { recursive: true });
 let failed = 0;
 const fail = (m) => { failed++; console.log("  FAIL " + m); };
+const LIBRARY_BUILD = process.env.LIBRARY_BUILD || "";
+if (LIBRARY_BUILD && !existsSync(join(LIBRARY_BUILD, "index.js"))) throw new Error(`LIBRARY_BUILD: no index.js in ${LIBRARY_BUILD}`);
 const ok = (c, m) => (c ? 0 : fail(m));
 // Each show_chart call's arguments and result, for the page cases
 const calls = {};
@@ -138,9 +143,9 @@ const CSP = `default-src 'none'; script-src 'unsafe-inline' ${CDN}; style-src 'u
 const framed = PAGE.replace("<head>", `<head>\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 // The control: the same page parsing the config as trusted code, where the
 // attack must run. It proves the harness would notice a script that runs.
-const TRUSTED_CALL = "parse(JSON.parse(configText), { parent: root.container })";
+const TRUSTED_CALL = "parent: root.container,";
 if (framed.split(TRUSTED_CALL).length !== 2) throw new Error("chart-page.html's parse call changed; update the control");
-const framedTrusted = framed.replace(TRUSTED_CALL, "parse(JSON.parse(configText), { parent: root.container, trusted: true })");
+const framedTrusted = framed.replace(TRUSTED_CALL, "parent: root.container, trusted: true,");
 // The other control: the page without its link guard, where a config's link
 // must navigate the frame away. It proves the link tests would notice.
 const GUARDS = ['["click", "auxclick"].forEach(', "window.open = function ()"];
@@ -317,6 +322,11 @@ for (const run of runs) {
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("popup", (p) => errors.push("popup " + p.url()));
+  if (LIBRARY_BUILD) await page.route(/^https:\/\/cdn\.amcharts\.com\/lib\/version\/[^/]+\//, (route) => {
+    const file = join(LIBRARY_BUILD, new URL(route.request().url()).pathname.replace(/^\/lib\/version\/[^/]+\//, ""));
+    if (!existsSync(file) || !statSync(file).isFile()) return route.fulfill({ status: 404, body: "not in the build" });
+    return route.fulfill({ status: 200, contentType: "application/javascript", headers: { "access-control-allow-origin": "*" }, body: readFileSync(file) });
+  });
   if (run.hang) await page.route((u) => u.href.endsWith("/" + run.hang), () => {});
   await page.setContent(hostHtml(run.theme, run.width, run.openai, run.noDownloads));
   const html = run.control === "trusted" ? framedTrusted : run.control === "unguarded" ? framedUnguarded : run.control === "unlimited" ? unlimited : run.forged?.noHostCsp ? PAGE : run.openai ? framedOpenai(saved) : framed;

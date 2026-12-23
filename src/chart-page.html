@@ -473,8 +473,12 @@
     var themes = [am5themes_Animated.new(root), am5themes_ResponsiveMax.new(root)];
     if (renderedDark) themes.push(am5themes_Dark.new(root));
     root.setThemes(themes);
-    // Never trusted: a config from the assistant is data
-    return am5plugins_json.JsonParser.new(root).parse(JSON.parse(configText), { parent: root.container });
+    // Never trusted: a config from the assistant is data. What the parser
+    // leaves out comes to onWarning, without the console's hint about trusted
+    return am5plugins_json.JsonParser.new(root).parse(JSON.parse(configText), {
+      parent: root.container,
+      onWarning: function (message) { refused.push(String(message)); }
+    });
   }
 
   function maybeDraw() {
