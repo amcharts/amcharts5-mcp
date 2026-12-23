@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Entries for versions up to 1.2.0 were reconstructed from git history.
 
-## [1.16.0] - Unreleased
+## [1.16.0] - 2026-12-23
 
 ### Added
 - **amCharts 5.26.0.** The skill covers its AI Kit, for products whose own AI assistant makes and changes charts: a section "AI Kit (an AI assistant in your product)" and a row in "Which reference to read". `get_quick_start("ai kit")` (also "AI assistant", "chatbot", "LLM") returns it, and the server instructions point there. A request that names an assistant and a chart ("chatbot that makes pie charts") gets the chart, with a line pointing to `get_quick_start("ai kit")`.
